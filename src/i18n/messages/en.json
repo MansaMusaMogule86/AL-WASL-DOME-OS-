@@ -116,8 +116,8 @@
     "role": "Role",
     "mfa": "Two-factor",
     "mfaOn": "Verified",
-    "phaseTitle": "Foundation release",
-    "phaseBody": "Bookings, customers and finance modules arrive in later phases. This release provides secure staff access, roles and the audit trail."
+    "phaseTitle": "Facilities & bookings engine",
+    "phaseBody": "Facilities, availability and the booking engine are live (Phase 02). The reception calendar, customers and memberships arrive in Phase 03; payments and invoices in Phase 04."
   },
   "staff": {
     "title": "Staff",

@@ -129,6 +129,9 @@ if [ "$QUICK" = 0 ]; then
 fi
 
 # -------------------------------------------------------------------- report
+# Determine cleanliness BEFORE writing the report (the report file itself is excluded).
+DIRTY=""
+if [ -n "$(git status --porcelain -- . ':(exclude)docs/verification/LAST_RUN.md')" ]; then DIRTY=" + uncommitted changes"; fi
 {
   echo "# Verification run"
   echo
@@ -136,7 +139,7 @@ fi
   echo
   echo "| Field | Value |"
   echo "|---|---|"
-  echo "| Commit | \`$(git rev-parse --short HEAD)\`$(git diff --quiet && git diff --cached --quiet || echo ' + uncommitted changes') |"
+  echo "| Commit | \`$(git rev-parse --short HEAD)\`$DIRTY |"
   echo "| Date (UTC) | $(date -u '+%Y-%m-%d %H:%M') |"
   echo "| Node / pnpm | $(node -v) / $(pnpm -v) |"
   echo "| Overall | $([ "$failed" = 0 ] && echo '**PASS**' || echo '**FAIL**') |"

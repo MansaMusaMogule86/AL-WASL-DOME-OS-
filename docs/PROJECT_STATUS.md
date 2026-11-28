@@ -1,13 +1,28 @@
 # Project Status
 
-_Last updated: 2026-11-28 (local verification gate adopted; Phase 01 gate PASS)_
+_Last updated: 2026-11-29 (Phase 02 implemented; gate PASS; awaiting B-02 for sign-off)_
 
 | Phase | Status |
 |---|---|
 | 00 Architecture & specification | **Approved** ("Go", 2026-11-28) |
 | 01 Foundation | **COMPLETE — gate PASS (`docs/verification/LAST_RUN.md`, commit `6c98aad`). Awaiting client sign-off.** |
-| 02 Facilities, availability, booking engine | Not started — blocked on Phase 01 acceptance and B-02 |
+| 02 Facilities, availability, booking engine | **IMPLEMENTED — gate PASS (`pnpm verify`, commit `db723c7`). Sign-off requires the client-confirmed facility layout (B-02, D-034).** |
 | 03–11 | Not started |
+
+## Phase 02 acceptance criteria (IMPLEMENTATION_ROADMAP.md)
+
+| Criterion | Evidence | Status |
+|---|---|---|
+| Phase 00 spike tests ported | `tests/db/booking-engine.test.ts` "overlap integrity" + validation suites | ✔ |
+| Race test ≥ 100 concurrent attempts, 0 overlaps | `booking-race.test.ts`: 240 attempts per run, 0 overlaps, every loser 23P01; found and fixed a deadlock (D-038) | ✔ |
+| Late-payment scenario handled | re-confirm when free; `slot_unavailable` when taken, no double booking | ✔ |
+| Asia/Dubai boundary tests | booking across local midnight, overnight availability window, local-date reference | ✔ |
+| RLS tests | new tables in catalogue invariants; cross-org booking/availability refused; read-only roles | ✔ |
+| Gate: client confirms seeded facility configuration | template ready (`docs/templates/facility-config.al-wasl.UNCONFIRMED.json`); importer requires sign-off | **OPEN — B-02** |
+
+Gate run (2026-11-28 22:25 UTC, commit `db723c7`): **PASS** — unit 139, DB 129 on plain PostgreSQL, 129 on real Supabase
+direct, 129 through the Supavisor pooler, demo seed, E2E 26/26 (incl. booking API + facilities page axe en/ar), gitleaks clean.
+UI walkthrough screenshots were produced from `pnpm dev` against the same local stack (demo data).
 
 ## Phase 01 acceptance criteria (IMPLEMENTATION_ROADMAP.md)
 
@@ -72,6 +87,11 @@ verifiers, so rotating `app_server`'s password needs a pooler refresh — runboo
 | B-07 | Accountant review (VAT, revenue recognition, wallet) | Client | Phase 04 |
 | B-08 | Native Arabic review of UI copy (R-25) | Client | Launch |
 | ~~B-09~~ | ~~GitHub Actions jobs not starting~~ — **resolved by D-032** (client declined paid GitHub; local gate `pnpm verify`) | — | — |
+
+## Known UI follow-ups (from the walkthrough)
+- Next.js's development indicator overlaps the "Collapse sidebar" button in `pnpm dev` only (not present in production builds).
+- On phones the resources table scrolls horizontally and the "Demo data" badge wraps; acceptable for staff use, to be refined
+  with the reception calendar in Phase 03.
 
 ## Next phase
 Phase 02 (facilities, availability, booking engine) after client sign-off of Phase 01 and resolution of **B-02**.
