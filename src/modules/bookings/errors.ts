@@ -1,0 +1,50 @@
+/**
+ * Maps database SQLSTATEs raised by the booking engine (migration 0800) to API
+ * problem codes (docs/API_CONTRACTS.md). Pure module — unit-tested.
+ */
+export interface ApiError {
+  status: number;
+  code: string;
+  title: string;
+}
+
+const MAP: Record<string, ApiError> = {
+  "23P01": { status: 409, code: "SLOT_UNAVAILABLE", title: "The requested time is no longer available." },
+  "42501": { status: 403, code: "FORBIDDEN", title: "You do not have permission for this action." },
+  AW010: { status: 422, code: "MISALIGNED_SLOT", title: "The time must align to the resource's slot length." },
+  AW011: { status: 422, code: "OUTSIDE_OPERATING_HOURS", title: "The venue is not open at this time." },
+  AW012: { status: 409, code: "CLOSED", title: "The facility is closed for this period." },
+  AW013: { status: 422, code: "IN_PAST", title: "Bookings cannot start in the past." },
+  AW014: { status: 422, code: "INVALID_DURATION", title: "The duration is not allowed for this resource." },
+  AW015: { status: 409, code: "RESOURCE_UNAVAILABLE", title: "This resource is not available for booking." },
+  AW016: { status: 422, code: "NO_PRICE", title: "No price is configured for part of this period." },
+  AW020: { status: 409, code: "INVALID_TRANSITION", title: "The booking cannot change to that status now." },
+  AW021: { status: 409, code: "IDEMPOTENCY_CONFLICT", title: "This Idempotency-Key was used with different parameters." },
+  AW022: { status: 409, code: "RECURRING_CONFLICT", title: "One or more occurrences cannot be booked." },
+  AW023: { status: 404, code: "NOT_FOUND", title: "Not found." },
+  AW024: { status: 422, code: "REASON_REQUIRED", title: "A reason is required for this action." },
+  AW030: { status: 409, code: "PRICING_CONFLICT", title: "Pricing rules overlap at the same priority." },
+  AW031: { status: 409, code: "RESOURCE_IN_USE", title: "The resource has upcoming bookings." },
+  "22023": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
+  "22P02": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
+};
+
+export const INTERNAL: ApiError = { status: 500, code: "INTERNAL", title: "Something went wrong." };
+
+/** Extract a SQLSTATE from postgres.js / Drizzle errors (Drizzle wraps in `cause`). */
+export function sqlStateOf(e: unknown): string | undefined {
+  const err = e as { code?: unknown; cause?: { code?: unknown } } | null;
+  const code = err?.cause?.code ?? err?.code;
+  return typeof code === "string" && /^[0-9A-Z]{5}$/.test(code) ? code : undefined;
+}
+
+export function mapDbError(e: unknown): ApiError {
+  const state = sqlStateOf(e);
+  return (state && MAP[state]) || INTERNAL;
+}
+
+/** Transient errors worth one retry (serialization failure / deadlock). */
+export function isRetryable(e: unknown): boolean {
+  const s = sqlStateOf(e);
+  return s === "40001" || s === "40P01";
+}

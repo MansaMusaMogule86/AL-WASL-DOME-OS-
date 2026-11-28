@@ -1,0 +1,42 @@
+{
+  "_README": "TEMPLATE — NOT CONFIRMED (B-02). Reported layout only. Fill every pricePerSlotMinor (fils, e.g. 15000 = AED 150.00 per slot) and operating hours with Al Wasl management, then set confirmedBy/confirmedOn. The importer rejects nulls and missing sign-off. Validate with: pnpm facilities:import -- --file <file> --dry-run",
+  "organizationSlug": "al-wasl-dome",
+  "isDemo": false,
+  "confirmedBy": null,
+  "confirmedOn": null,
+  "venue": { "nameEn": "Al Wasl Dome", "nameAr": "الوصل دوم" },
+  "units": [
+    { "code": "IN-1", "nameEn": "Indoor area 1", "nameAr": "المنطقة الداخلية 1" },
+    { "code": "IN-2", "nameEn": "Indoor area 2", "nameAr": "المنطقة الداخلية 2" },
+    { "code": "IN-3", "nameEn": "Indoor area 3", "nameAr": "المنطقة الداخلية 3" },
+    { "code": "OUT-1", "nameEn": "Outdoor area 1 (count to confirm)", "nameAr": "المنطقة الخارجية 1" },
+    { "code": "PARTY-1", "nameEn": "Fun sports party area", "nameAr": "منطقة الحفلات" }
+  ],
+  "facilities": [
+    {
+      "sport": "football", "category": "indoor_football", "nameEn": "Indoor football", "nameAr": "كرة قدم داخلية",
+      "resources": [
+        { "code": "PITCH-1", "nameEn": "Pitch 1 (6-a-side)", "nameAr": "ملعب 1 (سداسي)", "units": ["IN-1"], "capacityPlayers": 12 },
+        { "code": "PITCH-2", "nameEn": "Pitch 2 (6-a-side)", "nameAr": "ملعب 2 (سداسي)", "units": ["IN-2"], "capacityPlayers": 12 },
+        { "code": "PITCH-3", "nameEn": "Pitch 3 (6-a-side)", "nameAr": "ملعب 3 (سداسي)", "units": ["IN-3"], "capacityPlayers": 12 },
+        { "code": "FULL-DOME", "nameEn": "Full Dome (9-a-side)", "nameAr": "القبة كاملة (تساعي)", "units": ["IN-1", "IN-2", "IN-3"], "capacityPlayers": 18, "status": "inactive" }
+      ]
+    },
+    {
+      "sport": "football", "category": "outdoor_football", "nameEn": "Outdoor football", "nameAr": "كرة قدم خارجية",
+      "resources": [
+        { "code": "OUTDOOR-5", "nameEn": "Outdoor 5-a-side", "nameAr": "ملعب خارجي خماسي", "units": ["OUT-1"], "capacityPlayers": 10 }
+      ]
+    },
+    {
+      "sport": "multi_sport", "category": "party_area", "nameEn": "Fun sports party area", "nameAr": "منطقة الحفلات",
+      "resources": [
+        { "code": "PARTY", "nameEn": "Party area", "nameAr": "منطقة الحفلات", "units": ["PARTY-1"], "slotMinutes": 60, "minDurationMinutes": 120, "maxDurationMinutes": 240 }
+      ]
+    }
+  ],
+  "operatingHours": [ { "weekdays": [1, 2, 3, 4, 5, 6, 7], "opens": null, "closes": null } ],
+  "pricing": [
+    { "resource": "PITCH-1", "name": "Standard", "weekdays": [1, 2, 3, 4, 5, 6, 7], "start": null, "end": null, "pricePerSlotMinor": null }
+  ]
+}

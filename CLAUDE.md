@@ -6,8 +6,9 @@ Developed by Mansas Moguls for Al Wasl Dome (Dubai, UAE).
 ## Current status
 
 - **Phase 00** (architecture) — approved ("Go", 2026-11-28).
-- **Phase 01** (foundation) — implemented; gate status in `docs/PROJECT_STATUS.md`. **Do not begin Phase 02** until
-  Phase 01 is accepted and blocker B-02 (physical facility layout) is resolved.
+- **Phase 01** (foundation) — complete; gate PASS.
+- **Phase 02** (facilities, availability, booking engine) — implemented (D-034); sign-off requires the client-confirmed
+  facility layout (B-02) loaded with `pnpm facilities:import`. **Do not begin Phase 03** before Phase 02 sign-off.
 - Open client decisions: D-010 payment provider, D-015 brand assets, D-016 hosting region / PDPL.
 
 ## Source of truth
@@ -55,6 +56,9 @@ If code and a document disagree, stop and reconcile: either the code is wrong or
 - Tables live in schema `app` (not `public`); security helpers in `app_private`. Migrations: `supabase/migrations/*.sql`
   (SQL is the source of truth; `src/db/schema` mirrors it and `tests/db/schema-drift.test.ts` enforces it).
 - Every page calls `requireStaff()` / `authorize(locale, permission)`; layouts are not a security boundary.
+- REST routes use `handle(request, permission, …)` (`src/lib/api/handler.ts`): problem+json, same-origin check, rate limit.
+- Booking writes go ONLY through the SQL functions in migration 0800 (never direct INSERT/UPDATE); facility layouts are
+  data, never code (D-034).
 - Server Actions return translation keys, never raw provider/database errors.
 - New UI strings go in both `src/i18n/messages/en.json` and `ar.json` (`pnpm i18n:check`).
 - Dependencies: exact versions; pnpm refuses releases younger than 14 days (`pnpm-workspace.yaml`).
@@ -74,7 +78,8 @@ If code and a document disagree, stop and reconcile: either the code is wrong or
 | `pnpm test:e2e` | Playwright; `E2E_SUPABASE=1` enables the full MFA journey (needs a running Supabase stack) |
 | `pnpm check:bundle-secrets` | After `build`: fails if server secrets appear in client bundles |
 | `pnpm org:bootstrap -- --slug … --owner-email …` | Operator: create a REAL organization (needs `ADMIN_DATABASE_URL`) |
-| `pnpm seed:demo` | DEMO organization + staff (local Supabase only) |
+| `pnpm seed:demo` | DEMO organization + staff + DEMO facility layout (local Supabase only) |
+| `pnpm facilities:import -- --file … [--dry-run]` | Operator: load a facility layout (real imports need client sign-off + explicit prices) |
 
 In this cloud sandbox Playwright needs `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` (`pnpm verify` sets it automatically).
 Supabase images are pulled from docker.io (`SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`, set by `pnpm verify`).

@@ -38,6 +38,13 @@ Changing a decision requires a new entry that supersedes the old one.
 | D-031 | Dependencies added only when used: RHF, TanStack Table, drizzle-kit, Recharts deferred to the phase that needs them | ACCEPTED |
 | D-032 | Quality gate = `pnpm verify` (local, free) instead of paid hosted CI; GitHub workflow manual-only | ACCEPTED (client: no paid GitHub) |
 | D-033 | postgres.js `max_pipeline: 1` + Supavisor password-cache handling for transaction-mode pooling | VERIFIED (77/77 via real pooler) |
+| D-034 | Phase 02 engine built before B-02; facility layouts are DATA (`pnpm facilities:import`); Phase 02 gate still requires the confirmed layout | ACCEPTED (client: "next") |
+| D-035 | Phase 02 permission grants (receptionist: read/create/modify/cancel; operations: facilities + blocks; recurring/override: owner, manager) | ACCEPTED |
+| D-036 | Recurring series materialised in full, ≤ 26 weeks; all-or-nothing unless skipConflicts | VERIFIED (tests) |
+| D-037 | Late payment: `confirm_late_payment` returns `confirmed` / `slot_unavailable` (never raises on conflict) | VERIFIED (tests) |
+| D-038 | Per-unit transaction advisory locks (unit-id order) before allocation — removes exclusion-constraint deadlocks | VERIFIED (race: 0 deadlocks in 1 200+ attempts) |
+| D-039 | Engine errors as custom SQLSTATEs (AWxxx) mapped to API problem codes in one module | ACCEPTED |
+| D-040 | Bookings carry contact name/phone until the customer CRM (Phase 03) adds `customer_id` | ACCEPTED |
 
 ---
 
@@ -208,3 +215,48 @@ Verified against Supabase's Supavisor 2.9.13 in **transaction mode**:
    asserted to arrive from the pooler's address (`tests/db/pooling.test.ts`).
 3. **Password rotation:** Supavisor caches the password verifier. After `ALTER ROLE app_server PASSWORD …` the new password
    is rejected until the pooler refreshes (local: container restart). → Rotation runbook in SECURITY.md §14.
+
+---
+
+## Phase 02 decisions (2026-11-29)
+
+### D-034 Build the engine before the layout is confirmed
+**Context:** the client asked to proceed ("next") while B-02 (does the Full Dome occupy the three indoor pitches, outdoor
+count, party-area sharing) is unanswered. **Decision:** nothing about Al Wasl's layout is in code. Units, resources,
+mappings, hours and prices are rows, loaded from a validated JSON file by `pnpm facilities:import`
+(`src/modules/facilities/config.ts`). Real imports require `confirmedBy` + `confirmedOn` and explicit prices (nulls rejected).
+A template with the *reported* layout is in `docs/templates/facility-config.al-wasl.UNCONFIRMED.json` (Full Dome `inactive`).
+Demo data uses the reported layout with prices labelled "DEMO … (not a real price)". **The Phase 02 gate keeps the
+roadmap's criterion "client confirms facility configuration"** — the phase cannot be signed off without it.
+
+### D-035 Phase 02 grants
+Matrix rows "bookings.create/modify/cancel" → owner, manager, receptionist; "operations.blocks" → owner, manager, operations
+(operations creates maintenance blocks, not customer bookings — matrix note 5); "facilities.manage" → owner, manager,
+operations; "pricing.manage" → owner, manager; "bookings.recurring" and "bookings.override" (past-dated corrections,
+late-payment reactivation) → owner, manager only (no matrix row existed; least privilege). "bookings.read" → every staff role.
+
+### D-036 Recurring series
+Occurrences are created as ordinary bookings when the series is created (each passes the exclusion constraint). Maximum span
+26 weeks (DB check). Preview runs the real booking function for each occurrence inside a rolled-back sub-transaction, so it
+can never disagree with creation. Default all-or-nothing; `skipConflicts` books the rest and reports counts.
+
+### D-037 Late payment
+A payment confirmed after its hold expired calls `app.confirm_late_payment`. If the ground is still free the allocations are
+re-activated and the booking confirmed; if not, it returns `slot_unavailable` without raising, so the Phase 04 payment flow
+records the payment and starts a refund. Requires `bookings.override` and a reason (audited).
+
+### D-038 Deadlock-free allocation
+The race test (240 concurrent attempts) produced `40P01` deadlocks: PostgreSQL exclusion constraints let two transactions
+insert conflicting rows and then wait on each other. Ordering inserts alone was not enough. `create_booking_core` and
+`confirm_late_payment` now take `pg_advisory_xact_lock` on each physical unit of the resource, in unit-id order, before
+inserting allocations. Same-ground writers queue for milliseconds and the loser gets a clean `23P01`; different units do
+not contend. Verified: 5 consecutive race runs (1 200 attempts) and the gate run — 0 deadlocks, 0 overlaps. The API also
+retries once on `40001`/`40P01` as defence in depth.
+
+### D-039 Error codes
+`AW010`–`AW031` (see migration 0800 header) + standard `23P01`/`42501`; `src/modules/bookings/errors.ts` maps them to
+RFC 9457 problem codes. Raw database messages are never returned.
+
+### D-040 Customer link
+Phase 02 bookings store `contact_name`/`contact_phone`. Phase 03 adds `customers` and `bookings.customer_id`
+(nullable for maintenance/internal kinds) via migration — no rebuild.

@@ -66,3 +66,20 @@ Notes:
 Enforcement points per permission: Server Action/Route Handler (`authorize`), RLS policy (`has_permission`),
 and UI (navigation only). Phase 01 test suite asserts the matrix: for every role × permission, an allowed and a
 denied case at the DB (RLS) level.
+
+## Phase 02 implementation (D-035)
+Seeded permissions: `facilities.manage`, `pricing.manage`, `bookings.read`, `bookings.create`, `bookings.modify`,
+`bookings.cancel`, `bookings.recurring`, `bookings.override`, `operations.blocks`.
+
+| Permission | Owner | Manager | Accountant | Receptionist | Operations | Marketing | Auditor |
+|---|---|---|---|---|---|---|---|
+| bookings.read | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| bookings.create / modify / cancel | ✔ | ✔ | — | ✔ | — | — | — |
+| bookings.recurring | ✔ | ✔ | — | — | — | — | — |
+| bookings.override (past corrections, late payment) | ✔ | ✔ | — | — | — | — | — |
+| operations.blocks (maintenance) | ✔ | ✔ | — | — | ✔ | — | — |
+| facilities.manage | ✔ | ✔ | — | — | ✔ | — | — |
+| pricing.manage | ✔ | ✔ | — | — | — | — | — |
+
+All require an MFA (aal2) session, enforced in the database. Verified by `tests/db/permission-matrix.test.ts`
+(every role × permission) and `tests/db/booking-engine.test.ts`.

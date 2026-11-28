@@ -15,7 +15,8 @@
     "check:bundle-secrets": "tsx scripts/check-bundle-secrets.ts",
     "org:bootstrap": "tsx scripts/bootstrap-org.mts",
     "seed:demo": "tsx scripts/seed-demo.mts",
-    "verify": "scripts/verify.sh"
+    "verify": "scripts/verify.sh",
+    "facilities:import": "tsx scripts/facilities-import.mts"
   },
   "dependencies": {
     "@sentry/nextjs": "11.12.0",

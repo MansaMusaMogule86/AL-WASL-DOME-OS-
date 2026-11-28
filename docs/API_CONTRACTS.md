@@ -42,3 +42,32 @@ customer portal, partners, mobile/PWA and integrations. Both call the same modul
 2. Insert `webhook_events (provider, provider_event_id)` — unique; duplicate → return 200 immediately.
 3. Return 2xx quickly; processing by outbox/worker; handler idempotent.
 4. Never trust payload amounts without re-fetching the object from the provider API where the provider supports it.
+
+## As built — Phase 02 (2026-11-29)
+
+OpenAPI 3.1 is generated from the request Zod schemas: `GET /api/v1/openapi.json` (`src/modules/bookings/openapi.ts`).
+Authentication: Supabase session cookie, staff role, **aal2 (MFA)**; mutations require a same-origin `Origin` header
+(CSRF) and are rate limited. Permission per route is checked in the app and again by the database.
+
+| Method | Path | Permission | Notes |
+|---|---|---|---|
+| GET | `/api/v1/resources` | bookings.read | resources + facility + unit codes |
+| GET | `/api/v1/availability?resourceId&date&channel` | bookings.read | slot grid for a business date (Asia/Dubai); status `available/booked/closed/past/unavailable`; price per slot |
+| GET | `/api/v1/bookings?from&to[&resourceId&status]` | bookings.read | ≤ 31 days |
+| POST | `/api/v1/bookings` | bookings.create | **Idempotency-Key required**; `holdMinutes` creates a hold; 201 + Location |
+| GET | `/api/v1/bookings/{id}` | bookings.read | |
+| POST | `/api/v1/bookings/{id}/transition` | per transition (DB) | `confirmed`, `pending_payment`, `cancelled` (reason), `checked_in`, `completed`, `no_show` |
+| POST | `/api/v1/bookings/{id}/move` | bookings.modify | atomic; reason required |
+| POST | `/api/v1/bookings/{id}/late-payment` | bookings.override | 200 `confirmed` or 409 `slot_unavailable` (refund) |
+| POST | `/api/v1/blocks` | operations.blocks | maintenance block; Idempotency-Key; reason |
+| POST | `/api/v1/recurring-bookings/preview` | bookings.recurring | no writes |
+| POST | `/api/v1/recurring-bookings` | bookings.recurring | all-or-nothing unless `skipConflicts` |
+
+Problem codes: `UNAUTHENTICATED 401`, `MFA_REQUIRED 403`, `FORBIDDEN 403`, `CSRF 403`, `RATE_LIMITED 429`, `NOT_FOUND 404`,
+`INVALID_JSON 400`, `IDEMPOTENCY_KEY_REQUIRED 400`, `VALIDATION_FAILED 422`, `SLOT_UNAVAILABLE 409`, `MISALIGNED_SLOT 422`,
+`OUTSIDE_OPERATING_HOURS 422`, `CLOSED 409`, `IN_PAST 422`, `INVALID_DURATION 422`, `RESOURCE_UNAVAILABLE 409`,
+`NO_PRICE 422`, `INVALID_TRANSITION 409`, `IDEMPOTENCY_CONFLICT 409`, `RECURRING_CONFLICT 409`, `REASON_REQUIRED 422`,
+`INTERNAL 500`. Money: `{ "amountMinor": "30000", "currency": "AED" }` (string integers).
+
+Deviations from the Phase 00 contract: holds use `POST /bookings` with `holdMinutes` (no separate `/bookings/holds`);
+status changes use one `/transition` endpoint (no separate `/confirm`, `/cancel`). Partner API keys: not yet (Phase 08).

@@ -287,3 +287,21 @@ Implemented in `supabase/migrations/2026112800{0100..0500}_*.sql`; mirrored in `
 | Profiles | Created by trigger on `auth.users` insert | |
 
 `is_demo` exists on organizations and venues in Phase 01; other tables gain it when created.
+
+## 7. Phase 02 implementation notes (as built)
+
+| Table | Notes |
+|---|---|
+| `sports` | global catalogue (`football`, `multi_sport`) |
+| `facilities`, `physical_units`, `facility_resources`, `facility_resource_mappings` | composite tenant FKs; mapping changes blocked while upcoming allocations exist (AW031) |
+| `operating_hours` | ISO weekday, `closes_next_day`; exclusion constraint prevents overlapping validity per venue/weekday |
+| `availability_rules` | Phase 02 supports `closed` periods (venue- or resource-wide) |
+| `pricing_rules` | price per slot in minor units; same-priority overlaps rejected by trigger (AW030); `00:00` end = midnight |
+| `bookings` | contact name/phone (customer FK in Phase 03, D-040), price snapshot, idempotency key (unique per org), `moved_from_booking_id`, `recurring_booking_id`, cancellation fields required together |
+| `booking_resource_allocations` | the exclusion constraint (D-002); no direct writes |
+| `booking_items` | per-slot price lines; `total = quantity × unit` check |
+| `booking_status_history` | trigger-written, append-only |
+| `recurring_bookings` | ≤ 26 weeks (D-036) |
+
+Configuration tables: members read; `facilities.manage` / `pricing.manage` write (no demo rows via the app). Booking tables:
+`bookings.read` select only.

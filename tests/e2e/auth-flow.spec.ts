@@ -7,9 +7,9 @@
 import { randomBytes } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { createClient } from "@supabase/supabase-js";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import postgres from "postgres";
-import { totp } from "./support/totp";
+import { enrolMfa as enrol, signIn, TotpBook, verifyMfa as verify } from "./support/staff";
 
 const enabled = process.env.E2E_SUPABASE === "1";
 test.skip(!enabled, "requires a running Supabase stack (CI job supabase-e2e)");
@@ -20,44 +20,8 @@ test.setTimeout(90_000);
 const run = randomBytes(4).toString("hex");
 const owner = { email: `owner-${run}@example.com`, password: `Owner-${randomBytes(6).toString("hex")}A1` };
 const recep = { email: `recep-${run}@example.com`, password: `Recep-${randomBytes(6).toString("hex")}A1` };
-const secrets: Record<string, string> = {};
 let inviteUrl = "";
-const lastCode: Record<string, string> = {};
-
-/** Never submit the same TOTP twice (servers may reject replays): wait for the next window. */
-async function freshCode(key: string): Promise<string> {
-  let code = totp(secrets[key]!);
-  while (code === lastCode[key]) {
-    await new Promise((r) => setTimeout(r, 1000));
-    code = totp(secrets[key]!);
-  }
-  lastCode[key] = code;
-  return code;
-}
-
-async function signIn(page: Page, who: { email: string; password: string }, locale = "en") {
-  await page.goto(`/${locale}/sign-in`);
-  await page.getByLabel(locale === "en" ? "Email" : "البريد الإلكتروني").fill(who.email);
-  await page.getByLabel(locale === "en" ? "Password" : "كلمة المرور").fill(who.password);
-  await page.getByRole("button", { name: locale === "en" ? "Sign in" : "تسجيل الدخول" }).click();
-}
-
-/** Second sign-in: verify with an existing factor and WAIT for the aal2 redirect. */
-async function verifyMfa(page: Page, key: string, locale: "en" | "ar" = "en") {
-  await expect(page).toHaveURL(new RegExp(`/${locale}/mfa$`));
-  await page.getByLabel(locale === "en" ? "6-digit code" : "رمز من 6 أرقام").fill(await freshCode(key));
-  await page.getByRole("button", { name: locale === "en" ? "Verify" : "تحقق" }).click();
-  await expect(page).toHaveURL(new RegExp(`/${locale}/app$`));
-}
-
-async function enrolMfa(page: Page, key: string) {
-  await expect(page).toHaveURL(/\/en\/mfa$/);
-  await page.getByRole("button", { name: "Show QR code" }).click();
-  const secret = (await page.getByTestId("totp-secret").textContent())!.trim();
-  secrets[key] = secret;
-  await page.getByLabel("6-digit code").fill(await freshCode(key));
-  await page.getByRole("button", { name: "Verify" }).click();
-}
+const totps = new TotpBook();
 
 test.beforeAll(async () => {
   if (!enabled) return;
@@ -77,7 +41,7 @@ test("owner without MFA is forced to enrol before reaching the dashboard", async
   await expect(page).toHaveURL(/\/en\/mfa$/);
   await page.goto("/en/app/staff");
   await expect(page).toHaveURL(/\/en\/mfa$/); // still gated at aal1
-  await enrolMfa(page, "owner");
+  await enrol(page, totps, "owner");
   await expect(page).toHaveURL(/\/en\/app$/);
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
   await expect(page.getByText("Verified")).toBeVisible();
@@ -85,7 +49,7 @@ test("owner without MFA is forced to enrol before reaching the dashboard", async
 
 test("owner invites a receptionist", async ({ page }) => {
   await signIn(page, owner);
-  await verifyMfa(page, "owner");
+  await verify(page, totps, "owner");
   await page.goto("/en/app/staff");
   await page.getByRole("button", { name: "Invite staff member" }).click();
   await page.getByLabel("Invitee email").fill(recep.email);
@@ -102,7 +66,7 @@ test("receptionist accepts, enrols MFA and is limited by role", async ({ page })
   await page.getByLabel("Password").fill(recep.password);
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByRole("button", { name: "Accept invitation" }).click();
-  await enrolMfa(page, "recep");
+  await enrol(page, totps, "recep");
   await expect(page).toHaveURL(/\/en\/app$/);
 
   // Permission-aware navigation: no Staff / Audit entries for receptionists.
@@ -120,7 +84,7 @@ test("receptionist accepts, enrols MFA and is limited by role", async ({ page })
 
 test("owner sees the audit trail of these changes", async ({ page }) => {
   await signIn(page, owner);
-  await verifyMfa(page, "owner");
+  await verify(page, totps, "owner");
   await page.goto("/en/app/audit");
   await expect(page.getByText("organization_invitations.insert").first()).toBeVisible();
   await expect(page.getByText("organization_members.insert").first()).toBeVisible();
@@ -129,7 +93,7 @@ test("owner sees the audit trail of these changes", async ({ page }) => {
 
 test("shell renders RTL in Arabic and passes axe (AC7)", async ({ page }) => {
   await signIn(page, owner, "ar");
-  await verifyMfa(page, "owner", "ar");
+  await verify(page, totps, "owner", "ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   const viewport = page.viewportSize()!;
   const sidebar = await page.locator("aside").boundingBox();

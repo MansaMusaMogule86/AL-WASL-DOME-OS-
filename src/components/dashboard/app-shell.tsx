@@ -3,6 +3,7 @@
 import { Command } from "cmdk";
 import {
   KeyboardIcon,
+  CalendarRangeIcon,
   LayoutDashboardIcon,
   LogOutIcon,
   MenuIcon,
@@ -29,6 +30,7 @@ import type { NavIcon, NavItem } from "./nav";
 
 const ICONS: Record<NavIcon, typeof UsersIcon> = {
   overview: LayoutDashboardIcon,
+  facilities: CalendarRangeIcon,
   staff: UsersIcon,
   audit: ScrollTextIcon,
 };
@@ -313,6 +315,7 @@ export function AppShell({ locale, nav, organizationName, roleName, userLabel, i
             {[
               ["Ctrl / ⌘ K", ts("palette")],
               ["g o", ts("overview")],
+              ["g f", ts("facilities")],
               ["g s", ts("staff")],
               ["g a", ts("audit")],
               ["[", ts("sidebar")],

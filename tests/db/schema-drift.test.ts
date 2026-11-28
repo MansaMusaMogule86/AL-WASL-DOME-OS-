@@ -30,11 +30,13 @@ describe("Drizzle schema matches the database", () => {
         "timestamp with time zone": "timestamptz",
         bigint: "int8",
         integer: "int4",
+        smallint: "int2",
+        "smallint[]": "_int2",
         boolean: "bool",
         char: "bpchar",
       };
       const normalize = (t: string) => {
-        const base = t.split("(")[0]!.trim();
+        const base = t.replace(/\(\d+(,\s*\d+)?\)/, "").trim();
         return aliases[base] ?? base;
       };
       const drizzle = cfg.columns

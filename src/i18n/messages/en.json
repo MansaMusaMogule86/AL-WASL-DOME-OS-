@@ -35,7 +35,8 @@
     "preferences": "Preferences",
     "openMenu": "Open menu",
     "userMenu": "Account menu",
-    "demoOrg": "Demonstration organization"
+    "demoOrg": "Demonstration organization",
+    "facilities": "Facilities"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -44,7 +45,8 @@
     "staff": "Go to staff",
     "audit": "Go to audit log",
     "help": "Show this help",
-    "sidebar": "Toggle sidebar"
+    "sidebar": "Toggle sidebar",
+    "facilities": "Go to facilities"
   },
   "home": {
     "title": "Al Wasl Dome",
@@ -185,5 +187,41 @@
     "errorTitle": "Something went wrong",
     "errorBody": "The error has been recorded. Please try again.",
     "validation": "Please check the highlighted fields."
+  },
+  "facilities": {
+    "title": "Facilities & availability",
+    "subtitle": "Bookable resources, the ground they occupy, and the day's availability.",
+    "resources": "Resources",
+    "resource": "Resource",
+    "units": "Occupies",
+    "slot": "Slot",
+    "duration": "Duration",
+    "buffer": "Changeover",
+    "status": "Status",
+    "minutes": "{count} min",
+    "durationRange": "{min}–{max} min",
+    "active": "Active",
+    "inactive": "Inactive",
+    "availability": "Availability",
+    "date": "Date",
+    "show": "Show",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "today": "Today",
+    "empty": "No facilities are configured yet.",
+    "emptyHint": "An operator loads the confirmed layout with pnpm facilities:import.",
+    "legend": "Legend",
+    "summary": "{available} available · {booked} booked · {closed} closed",
+    "slotLabel": "{time}: {status}",
+    "noHours": "Closed all day (no operating hours).",
+    "state": {
+      "available": "Available",
+      "booked": "Booked",
+      "closed": "Closed",
+      "past": "Past",
+      "unavailable": "Unavailable"
+    },
+    "unconfirmedTitle": "Demonstration layout",
+    "unconfirmedBody": "This layout is demonstration data based on the reported facility. Al Wasl's confirmed layout (blocker B-02) has not been loaded."
   }
 }

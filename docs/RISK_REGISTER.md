@@ -5,7 +5,7 @@ Likelihood/Impact: L/M/H. Owner: role responsible. Review every phase gate.
 | ID | Risk | L | I | Mitigation | Owner |
 |---|---|---|---|---|---|
 | R-01 | Double booking from race conditions | L | H | DB exclusion constraint (D-002), proven in spike; race tests in CI | Tech lead |
-| R-02 | Wrong physical model (full dome ≠ 3 pitches, party area shares space) | M | H | Mapping is configuration; activation gated on written confirmation (B-02) | Product / client |
+| R-02 | Wrong physical model (full dome ≠ 3 pitches, party area shares space) | M | H | Layout is data (D-034); template ships Full Dome `inactive`; real import requires client sign-off. **Still open until B-02.** | Product / client |
 | R-03 | RLS bypass via privileged ORM connection | M | H | `withRls` (D-004), RLS forced, DB-level authz tests; lint banning raw `db` in request code | Tech lead |
 | R-04 | Cross-tenant data leakage (Track B) | L | H | Composite FKs + RLS + tests | Tech lead |
 | R-05 | Financial misstatement (VAT, revenue recognition, wallet) | M | H | Ledger design + accountant review ⚖ before Phase 04 gate | Client accountant |
@@ -34,6 +34,7 @@ Likelihood/Impact: L/M/H. Owner: role responsible. Review every phase gate.
 | R-28 | TypeScript held at 6.0.3 while 7.x is current | L | L | Re-run D-008 matrix when typescript-eslint supports 7 | Tech lead |
 | R-30 | Password rotation of `app_server` rejected by pooler cache → app outage | M | M | Rotation runbook (SECURITY.md §14); test on the first hosted project | Tech lead |
 | R-31 | No automatic CI on push (D-032) → an unverified change could be signed off | M | M | Gate requires committed `docs/verification/LAST_RUN.md` PASS for the signed-off commit; `pnpm verify --quick` before push; free options: public repo or self-hosted runner | Tech lead |
+| R-32 | PostgreSQL exclusion constraints can deadlock under concurrent conflicting inserts | — | — | **Mitigated:** per-unit advisory locks (D-038); race test in every gate run | Tech lead |
 | R-29 | Rate limiting falls back to per-instance memory if Upstash is not configured | M | M | Configure Upstash before production; Supabase Auth limits remain | Tech lead |
 
 ## Technical debt log

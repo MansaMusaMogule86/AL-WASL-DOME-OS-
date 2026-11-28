@@ -62,10 +62,35 @@ step "bundle secret scan (canary)" env DATABASE_URL=postgres://app_server:verify
 step "dependency audit (prod, high+)" pnpm audit --prod --audit-level high
 step "DB tests — plain PostgreSQL + shim" pnpm -s test:db
 
+docker_ready() {
+  docker info >/dev/null 2>&1 && return 0
+  # Headless sandboxes (no Docker Desktop): start the daemon if we can.
+  if [ "$(id -u)" = "0" ] && command -v dockerd >/dev/null 2>&1; then
+    (dockerd >"$LOGDIR/dockerd.log" 2>&1 &)
+    for _ in $(seq 1 30); do docker info >/dev/null 2>&1 && return 0; sleep 1; done
+  fi
+  echo "Docker is not running. Start Docker Desktop (or dockerd) and re-run." >&2
+  return 1
+}
+
+skip_rest() {
+  for name in "$@"; do
+    printf '▶ %-48s✘ skipped (prerequisite failed)\n' "$name"
+    results+=("| $name | ✘ **NOT RUN** (prerequisite failed) | – | |")
+  done
+  failed=1
+}
+
 if [ "$QUICK" = 0 ]; then
   # ------------------------------------------------------------ real Supabase
+  SUPABASE_STEPS=("DB tests — real Supabase, direct" "DB tests — real Supabase via Supavisor pooler"
+                  "demo seed (local stack)" "E2E — public + full MFA staff journey" "gitleaks (full history)")
+  step "Docker available" docker_ready
   step "start local Supabase (incl. pooler)" $SB start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,postgres-meta
   eval "$($SB status -o env 2>/dev/null | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY|DB_URL)=')"
+  if [ -z "${DB_URL:-}" ] || [ -z "${API_URL:-}" ]; then
+    skip_rest "${SUPABASE_STEPS[@]}"
+  else
   APP_PW="$(openssl rand -hex 24)"
   POOLER="supabase_pooler_al-wasl-dome-os"
 
@@ -100,7 +125,7 @@ if [ "$QUICK" = 0 ]; then
 
   step "gitleaks (full history)" docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.21.2 detect --source /repo --no-banner --redact
   step "stop local Supabase" $SB stop --no-backup
-  # Leave no usable app_server login behind (stack is stopped anyway).
+  fi
 fi
 
 # -------------------------------------------------------------------- report

@@ -51,7 +51,7 @@ reviewed corrective migrations starts before the first real data is stored.
 **As-built deviations:** migrations in `supabase/migrations` (D-028); app schema `app` (D-019); invitations table (D-021);
 shadcn registry unavailable → hand-authored components (D-024); Cache Components off (D-025).
 
-## Phase 02 — Database foundation: facilities, availability, booking engine
+## Phase 02 — Database foundation: facilities, availability, booking engine — IMPLEMENTED 2026-11-29 (gate: PROJECT_STATUS.md; layout confirmation pending B-02, D-034)
 Deps: Phase 01; **B-02 resolved** (physical layout). Tasks: facilities/physical units/resources/mappings, operating hours,
 availability rules, pricing rules, bookings + allocations (D-002), state machine functions, holds + pg_cron sweep,
 recurring preview/create, blocks, availability API, idempotency keys, booking REST endpoints, OpenAPI.

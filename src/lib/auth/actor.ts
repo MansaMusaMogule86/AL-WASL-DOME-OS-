@@ -82,11 +82,15 @@ async function hasVerifiedTotp(): Promise<boolean> {
   return data?.nextLevel === "aal2";
 }
 
+export type StaffResolution =
+  | { kind: "sign-in" | "mfa-enroll" | "mfa-verify" | "no-access" }
+  | { kind: "ok"; actor: StaffActor };
+
 /**
- * Resolve the staff actor or redirect to the right step. Every dashboard page
- * calls this (layouts alone are not a security boundary in the App Router).
+ * Resolve the staff actor without side effects (no redirects). Used by pages via
+ * requireStaff() and by REST route handlers via src/lib/api/auth.ts.
  */
-export const requireStaff = cache(async (locale: Locale): Promise<StaffActor> => {
+export const resolveStaff = cache(async (): Promise<StaffResolution> => {
   const claims = await getVerifiedClaims();
   const memberships = claims ? await getMemberships(claims) : [];
   const decision = decideStaffAccess({
@@ -95,8 +99,34 @@ export const requireStaff = cache(async (locale: Locale): Promise<StaffActor> =>
     hasVerifiedFactor: claims && claims.aal !== "aal2" ? await hasVerifiedTotp() : false,
     requestedOrganizationId: (await cookies()).get(ORG_COOKIE)?.value ?? null,
   });
+  if (decision.kind !== "ok") return { kind: decision.kind };
 
-  switch (decision.kind) {
+  const organization = memberships.find((m) => m.organizationId === decision.organizationId)!;
+  const rows = await asCurrentUser(claims!, (tx) =>
+    tx.execute(sql`select app.my_permissions(${decision.organizationId}::uuid) as p`),
+  );
+  const permissions = new Set((rows as unknown as { p: string }[]).map((r) => r.p).filter(isPermission));
+  return {
+    kind: "ok",
+    actor: {
+      claims: claims!,
+      userId: claims!.sub,
+      email: claims!.email,
+      organization,
+      memberships,
+      permissions,
+      requestId: await getRequestId(),
+    },
+  };
+});
+
+/**
+ * Resolve the staff actor or redirect to the right step. Every dashboard page
+ * calls this (layouts alone are not a security boundary in the App Router).
+ */
+export const requireStaff = cache(async (locale: Locale): Promise<StaffActor> => {
+  const r = await resolveStaff();
+  switch (r.kind) {
     case "sign-in":
       redirect(`/${locale}/sign-in`);
     case "mfa-enroll":
@@ -104,24 +134,8 @@ export const requireStaff = cache(async (locale: Locale): Promise<StaffActor> =>
       redirect(`/${locale}/mfa`);
     case "no-access":
       redirect(`/${locale}/no-access`);
-    case "ok": {
-      const organization = memberships.find((m) => m.organizationId === decision.organizationId)!;
-      const rows = await asCurrentUser(claims!, (tx) =>
-        tx.execute(sql`select app.my_permissions(${decision.organizationId}::uuid) as p`),
-      );
-      const permissions = new Set(
-        (rows as unknown as { p: string }[]).map((r) => r.p).filter(isPermission),
-      );
-      return {
-        claims: claims!,
-        userId: claims!.sub,
-        email: claims!.email,
-        organization,
-        memberships,
-        permissions,
-        requestId: await getRequestId(),
-      };
-    }
+    case "ok":
+      return r.actor;
   }
 });
 

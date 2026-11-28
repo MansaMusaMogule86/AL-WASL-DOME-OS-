@@ -52,3 +52,15 @@ organizations policy `using (true)` → caught; owner-escalation guard removed �
 ## Gate (D-032)
 Hosted CI is not used. `pnpm verify` is the gate; its report `docs/verification/LAST_RUN.md` is committed with each phase
 sign-off. `pnpm verify --quick` before every push.
+
+## Phase 02 additions
+| Suite | File | What it proves |
+|---|---|---|
+| Booking engine rules | `tests/db/booking-engine.test.ts` | ported Phase 00 spike, validation codes, pricing snapshot, Asia/Dubai midnight, holds, idempotency, late payment, state machine, move atomicity, recurring, permissions, isolation |
+| Concurrency | `tests/db/booking-race.test.ts` | 240 simultaneous attempts on a 40-connection pool: only valid winner sets, every loser `23P01`, 0 overlaps, 0 deadlocks |
+| Configuration | `tests/db/facility-config.test.ts` | import is transactional, refuses duplicates, demands sign-off + explicit prices for real layouts |
+| API (unit) | `tests/unit/bookings-api.test.ts` | error mapping, request schemas, OpenAPI completeness |
+| API (E2E, real Supabase) | `tests/e2e/bookings-api.spec.ts` | 401/403/CSRF/idempotency/409 problem+json, holds, cancel reason, receptionist limits, facilities page axe (en/ar), OpenAPI served |
+
+Mutation checks (Phase 02): overlap constraint removed → 7 failures; `bookings.create` check removed → 3; availability
+permission check removed → 1. The race test found a real deadlock (D-038) before it was fixed.

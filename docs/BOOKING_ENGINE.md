@@ -103,3 +103,26 @@ Reception always reads live and subscribes to Supabase Realtime on `booking_reso
 - Minimum/maximum booking durations per resource; are 30-minute bookings sold or only 60/90?
 - Cancellation policy text and fee bands currently used.
 - How Playo bookings currently reach reception (auto-sync? manual?).
+
+## 7. As built — Phase 02 (2026-11-29)
+
+Migrations `20261129000600_facilities.sql`, `…0700_bookings.sql`, `…0800_booking_functions.sql`.
+
+- **Authority:** `app.booking_resource_allocations` with `EXCLUDE USING gist (physical_unit_id WITH =, period WITH &&) WHERE (active)`;
+  allocation period = booking period + resource buffer.
+- **Writes only via functions** (authenticated has SELECT only): `app.create_booking`, `app.transition_booking`,
+  `app.move_booking`, `app.confirm_late_payment`, `app.preview_recurring`, `app.create_recurring`; reads
+  `app.get_availability`, `app.quote_booking`.
+- **Rules enforced in one transaction:** resource/facility/unit active; end > start; slot alignment in venue local time;
+  min/max duration (not for maintenance); not in the past (override + reason); operating hours incl. overnight windows
+  (not for maintenance); closures (not for maintenance); idempotency key; price snapshot per slot (customer kind requires a
+  price); lazy expiry of stale holds on the same ground; per-unit advisory locks (D-038); allocation; items; status history
+  (trigger); audit (trigger).
+- **Holds:** `holdMinutes` 1–60 → `held` with `hold_expires_at`; expired lazily and by `pg_cron` every minute where
+  available (`app_private.expire_holds`).
+- **State machine:** held → confirmed | pending_payment | cancelled; pending_payment → confirmed | cancelled;
+  confirmed → checked_in (≥ 30 min before start) | cancelled | no_show (after start) | completed (after start);
+  checked_in → completed; expired → confirmed only via late payment (D-037). History is append-only.
+- **Evidence:** `tests/db/booking-engine.test.ts` (34 tests incl. ported Phase 00 spike), `booking-race.test.ts`
+  (240 concurrent, 0 overlaps, 0 deadlocks), `facility-config.test.ts`; E2E `tests/e2e/bookings-api.spec.ts`.
+- **Open (B-02):** the real Al Wasl mapping. The template ships Full Dome as `inactive` until confirmed.

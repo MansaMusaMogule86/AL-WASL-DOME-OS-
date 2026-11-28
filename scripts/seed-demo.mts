@@ -11,6 +11,7 @@
 import { randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import postgres from "postgres";
+import { applyFacilityConfig, demoFacilityConfig } from "../src/modules/facilities/config";
 import { STAFF_ROLES } from "../src/modules/permissions/catalogue";
 
 const supabaseUrl = process.env.SUPABASE_URL;
@@ -58,8 +59,8 @@ try {
     const [org] = await sql`
       select app_private.bootstrap_organization(${SLUG}, 'DEMO Al Wasl Dome (demonstration data)',
              'DEMO Al Wasl Dome', 'الوصل دوم (تجريبي)', ${users.owner!}, true) as id`;
-    await sql`insert into app.venues (organization_id, name_en, name_ar, is_demo)
-              values (${org!.id}, 'DEMO Main Venue', 'المرفق الرئيسي (تجريبي)', true)`;
+    // Reported (unconfirmed, B-02) layout with obviously fake DEMO prices.
+    await applyFacilityConfig(sql, demoFacilityConfig(SLUG));
     for (const role of STAFF_ROLES.filter((r) => r !== "owner")) {
       await sql`insert into app.organization_members (organization_id, user_id, role_id, invited_by)
                 select ${org!.id}, ${users[role]!}, id, ${users.owner!} from app.roles
