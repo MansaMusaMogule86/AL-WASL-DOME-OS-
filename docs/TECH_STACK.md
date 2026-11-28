@@ -73,3 +73,27 @@ Fonts (D-015) must have licenses permitting web embedding (e.g. SIL OFL).
 - Exact versions pinned in `package.json`; `pnpm-lock.yaml` committed.
 - Renovate/Dependabot weekly, grouped; majors require a decision record.
 - No package adopted with a release younger than 14 days unless it is a security fix.
+
+## 5. Installed versions (Phase 01, exact pins — `package.json`)
+
+Selected by pnpm under the 14-day `minimumReleaseAge` policy, so some are one patch behind registry `latest`.
+
+| Package | Version | Note |
+|---|---|---|
+| next / eslint-config-next | 16.4.6 | `cacheComponents: false` (D-025) |
+| react / react-dom | 19.3.0 | |
+| typescript | **6.0.3** | D-008: TS 7.0.2 fails with typescript-eslint |
+| tailwindcss / @tailwindcss/turbopack | 4.3.3 | |
+| radix-ui | 1.8.1 | unified package; components hand-authored (D-024) |
+| next-intl | 4.15.1 | messages + ICU via `next/root-params` |
+| @supabase/supabase-js / @supabase/ssr | 2.119.0 / 0.12.7 | anon key only in the app |
+| drizzle-orm / postgres | 0.45.4 / 4.1.1 | queries only; SQL migrations (D-028) |
+| zod | 4.6.7 | |
+| @upstash/ratelimit / @upstash/redis | 2.2.1 / 1.41.0 | in-memory fallback when unset |
+| @sentry/nextjs | 11.12.0 | no-op without DSN; minimal data collection (D-029) |
+| lucide-react · cmdk · sonner · next-themes | 1.73.0 · 1.1.1 · 2.0.8 · 0.4.6 | |
+| vitest · @playwright/test · @axe-core/playwright | 5.1.0 · 1.65.1 · 4.14.0 | |
+| Supabase CLI (CI) | 2.122.1 | D-027 |
+
+**Deferred (removed until needed, D-031):** react-hook-form, @hookform/resolvers, @tanstack/react-table, drizzle-kit, recharts,
+Trigger.dev, Resend, OpenAI, Stripe/Tap SDKs.

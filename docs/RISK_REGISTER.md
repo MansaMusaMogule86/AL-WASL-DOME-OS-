@@ -26,7 +26,20 @@ Likelihood/Impact: L/M/H. Owner: role responsible. Review every phase gate.
 | R-20 | Single developer / key-person risk | M | H | Documentation-first, ADRs, CI, runbooks | Mansas Moguls |
 | R-21 | Scope size (12 phases, 14 portals) vs. budget | H | H | Track A MVP = Phases 01–05; later phases re-prioritized with real usage data | Client + Mansas Moguls |
 | R-22 | Minors' data mishandling | L | H | Guardian model, exclusions from marketing/AI, legal review ⚖ | Tech lead / legal |
-| R-23 | Supabase pooler incompatibility with `SET LOCAL` pattern | L | M | Validate in Phase 01 against Supabase local + pooler; transaction-mode only | Tech lead |
+| R-23 | Supabase pooler incompatibility with `SET LOCAL` pattern | L | M | Validate in Phase 01 against Supabase local + pooler; transaction-mode only. **Still open:** not testable without a pooler; verify on the first Supabase dev project | Tech lead |
+| R-24 | Auth E2E (sign-in, MFA enrolment, invitations) cannot run in the build sandbox; verified only in CI | M | M | CI job `supabase` must be green before Phase 01 sign-off | Tech lead |
+| R-25 | Arabic UI copy written by engineering, not a native copywriter | M | M | Professional Arabic review before launch | Client |
+| R-26 | Cache Components disabled for nonce CSP → every page server-rendered | L | L | Staff app is dynamic anyway; revisit for public site (Phase 05) | Tech lead |
+| R-27 | GitHub Actions pinned by major tag, not commit SHA | L | M | Pin to SHAs + Dependabot for actions before production | Tech lead |
+| R-28 | TypeScript held at 6.0.3 while 7.x is current | L | L | Re-run D-008 matrix when typescript-eslint supports 7 | Tech lead |
+| R-29 | Rate limiting falls back to per-instance memory if Upstash is not configured | M | M | Configure Upstash before production; Supabase Auth limits remain | Tech lead |
 
 ## Technical debt log
-None yet (no code). Phase 00 spike SQL is **throwaway** and must not be copied into migrations without review.
+| ID | Debt | Phase to address |
+|---|---|---|
+| TD-01 | Phase 00 spike SQL is throwaway; Phase 02 re-implements bookings properly | 02 |
+| TD-02 | Down-migrations not written (no production data yet; forward-only policy to be adopted before first real data) | 02 |
+| TD-03 | Actions pinned by tag (R-27) | 11 |
+| TD-04 | Command palette lists pages + theme only; global search arrives with data modules | 03 |
+| TD-05 | No org switcher UI (cookie supported; single organization in Track A) | 03 |
+| TD-06 | `pnpm audit` blocks on high+ only; review moderate advisories monthly | ongoing |

@@ -1,0 +1,3 @@
+-- Intentionally empty. Reference data (permissions, system roles) lives in
+-- migrations; DEMONSTRATION data is created by `pnpm seed:demo` (scripts/seed-demo.ts),
+-- never by `supabase db reset`, so demo data cannot reach a real environment by accident.

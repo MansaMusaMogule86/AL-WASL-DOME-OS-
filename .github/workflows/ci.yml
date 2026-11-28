@@ -1,0 +1,147 @@
+# AL WASL DOME OS — continuous integration (P01-T14).
+# Jobs: quality (static + unit + build + bundle scan), db (RLS/constraint tests on
+# PostgreSQL 17), supabase (same migrations on a REAL local Supabase stack, DB tests
+# in supabase mode, demo seed, full E2E incl. MFA), secrets (gitleaks).
+# No deploy steps. No production credentials are used anywhere.
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+  PNPM_VERSION: "10.28.0"
+  SUPABASE_CLI_VERSION: "2.122.1"
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Build-time placeholders only (not secrets): NEXT_PUBLIC_* are inlined at build.
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key-not-a-secret
+      # A fake value the bundle scanner must NOT find in client bundles.
+      DATABASE_URL: postgres://app_server:ci-canary-password-1234@db.invalid:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm i18n:check
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm check:bundle-secrets
+      - name: Dependency audit (production, high+)
+        run: pnpm audit --prod --audit-level high
+
+  db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      TEST_DATABASE_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:db
+
+  supabase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [quality, db]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v1
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+      - name: Start local Supabase (applies supabase/migrations)
+        run: supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,postgres-meta,supavisor
+      - name: Export local stack settings
+        run: |
+          supabase status -o env > /tmp/sb.env
+          set -a; . /tmp/sb.env; set +a
+          APP_PW="$(openssl rand -hex 24)"
+          echo "::add-mask::$APP_PW"
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          {
+            echo "SUPABASE_URL=$API_URL"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "ADMIN_DATABASE_URL=$DB_URL"
+            echo "TEST_DATABASE_ADMIN_URL=$DB_URL"
+            echo "APP_PW=$APP_PW"
+            echo "DATABASE_URL=postgres://app_server:$APP_PW@127.0.0.1:54322/postgres"
+          } >> "$GITHUB_ENV"
+      - name: DB tests against real Supabase (no shim)
+        env:
+          TEST_DB_MODE: supabase
+        run: pnpm test:db
+      - name: Demo seed (local stack only; passwords are throwaway)
+        run: pnpm seed:demo > /dev/null
+      - name: Enable app_server login for the app under test
+        run: psql "$ADMIN_DATABASE_URL" -v ON_ERROR_STOP=1 -c "alter role app_server login password '$APP_PW'"
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: E2E (public + full MFA staff journey)
+        env:
+          E2E_SUPABASE: "1"
+          CI: "1"
+        run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2 detect --source /repo --no-banner --redact

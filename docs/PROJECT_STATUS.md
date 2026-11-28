@@ -1,40 +1,49 @@
 # Project Status
 
-_Last updated: 2026-11-28 (Phase 00 completion)_
+_Last updated: 2026-11-28 (Phase 01 implementation)_
 
 | Phase | Status |
 |---|---|
-| 00 Architecture & specification | **Complete — awaiting client review and approval** |
-| 01 Foundation | Not started (blocked on Phase 00 approval) |
-| 02–11 | Not started |
+| 00 Architecture & specification | **Approved** ("Go", 2026-11-28) |
+| 01 Foundation | **Implemented — local gate passed; CI gate: see "CI evidence" below** |
+| 02 Facilities, availability, booking engine | Not started — blocked on Phase 01 acceptance and B-02 |
+| 03–11 | Not started |
 
-## Repository baseline (Phase 00 audit)
-- Remote `MansaMusaMogule86/AL-WASL-DOME-OS-` had **no branches and no commits**; local clone empty.
-- No package manager files, framework, pages, components, DB config, auth, API routes, env definitions, migrations,
-  tests, deployment config or branding assets existed. → **New implementation.**
-- Technical debt / security risks in existing code: none (no code).
+## Phase 01 acceptance criteria (IMPLEMENTATION_ROADMAP.md)
 
-## Work performed in Phase 00
-- 24 documents created (CLAUDE.md + 23 in `docs/`).
-- Package versions/licenses queried from npm registry (TECH_STACK.md).
-- Booking-integrity and RLS design spikes executed on local PostgreSQL 16.15 (`docs/spikes/phase-00`).
-- Design-token contrast ratios computed (DESIGN_SYSTEM.md).
+| # | Criterion | Local result (this environment) | Needs CI |
+|---|---|---|---|
+| AC1 | install, build, lint, typecheck, unit, db, e2e pass | lint ✔ typecheck ✔ i18n ✔ unit 126/126 ✔ db 75/75 ✔ build ✔ e2e 14/14 ✔ (5 skipped: need Supabase) | full run incl. Supabase job |
+| AC2 | Org A cannot read/write org B; DB denies without permission even if app check bypassed | ✔ tenant-isolation + permission-matrix (every role × permission) | re-run on real Supabase |
+| AC3 | Composite FKs reject cross-org references | ✔ | — |
+| AC4 | audit_logs UPDATE/DELETE rejected; membership/role changes audited | ✔ (also TRUNCATE; even the migration role) | — |
+| AC5 | Staff without MFA cannot reach `/app/*`; sensitive routes need AAL2 | ✔ DB layer (aal1 → no rows/permissions); ✔ gate unit tests; ✔ unauthenticated E2E redirects | **real-auth journey only in CI** (R-24) |
+| AC6 | Service-role key absent from client bundles | ✔ scanner + lint rule; both proven to fire on planted violations | — |
+| AC7 | en/ar parity; RTL shell screenshot; axe no serious/critical | ✔ 159 keys parity; ✔ RTL + axe on public/auth pages | **RTL shell + axe on dashboard in CI** |
+| AC8 | Money/date tests cover rounding and Asia/Dubai midnight | ✔ incl. exhaustive sweeps (0–100 000 fils, every hour of a year) | — |
+| AC9 | No secrets in repo; `.env.example` complete | ✔ local review; gitleaks in CI | gitleaks |
 
-## Test evidence (genuine)
-| Suite | Result |
-|---|---|
-| Booking engine functional checks | 14/14 PASS |
-| Concurrent race (8 runs × 60 clients, 2 fresh clusters) | 0 overlapping allocations in 480 attempts; valid winner sets each run; one invalid run (missing search_path) discarded and documented |
-| RLS isolation (R1–R4) | 4/4 PASS after fixing a defect found by the spike (empty-GUC cast error) |
-| Application tests | N/A — no application code exists |
+## CI evidence
+Pending first run on branch `claude/determined-bohr-ha1791` (this file is updated with the actual result).
+
+## Environment constraints encountered (honest record)
+- Docker Hub rate-limited (429) and public.ecr.aws "data limit exceeded" → no local Supabase stack.
+- Running a downloaded Supabase Auth binary locally was refused by the session's permission policy (unverified third-party
+  executable). Not worked around.
+- ui.shadcn.com registry blocked → components hand-authored (D-024).
+- Consequence: real-auth E2E (sign-in → MFA enrol → invitation → role limits) is verified **only in CI**.
 
 ## Blockers
-| ID | Blocker | Needed from |
-|---|---|---|
-| B-01 | Playo screenshots referenced in brief were not attached — existing-system analysis is report-based only | Client |
-| B-02 | Physical layout: does Full Dome occupy all 3 indoor pitches? Outdoor pitch count? Party area sharing? | Client (facility manager) |
-| B-03 | Official logo/brand guide and usage authorization | Client |
-| B-04 | Payment provider choice and existing merchant accounts (D-010) | Client |
-| B-05 | Playo agreement review and data-export inventory | Client (+ legal) |
-| B-06 | Hosting/data region and PDPL review (D-016) | Client legal |
-| B-07 | Accountant engagement for VAT/revenue-recognition review before Phase 04 | Client |
+| ID | Blocker | Needed from | Blocks |
+|---|---|---|---|
+| B-01 | Playo screenshots not received | Client | Phase 02 design freeze |
+| B-02 | Physical layout: Full Dome ↔ 3 indoor pitches? outdoor pitch count? party area sharing? | Client | **Phase 02** |
+| B-03 | Official logo/brand guide + usage authorization | Client | Final visual design |
+| B-04 | Payment provider + merchant accounts (D-010) | Client | Phase 04 |
+| B-05 | Playo agreement review + export inventory | Client + legal | Phase 11 |
+| B-06 | Hosting region + PDPL review (D-016) | Client legal | Any real data |
+| B-07 | Accountant review (VAT, revenue recognition, wallet) | Client | Phase 04 |
+| B-08 | Native Arabic review of UI copy (R-25) | Client | Launch |
+
+## Next phase
+Phase 02 (facilities, availability, booking engine) after Phase 01 sign-off and B-02.

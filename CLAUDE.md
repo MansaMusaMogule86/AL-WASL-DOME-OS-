@@ -5,10 +5,10 @@ Developed by Mansas Moguls for Al Wasl Dome (Dubai, UAE).
 
 ## Current status
 
-- **Phase:** 00 (Architecture & product specification) — complete, **awaiting review/approval**.
-- **Application code:** none. This is a **new implementation** (repository was empty at Phase 00 start).
-- **Do not begin Phase 01** until the decisions in `docs/DECISIONS.md` marked `PROPOSED` are approved.
-- Live status: `docs/PROJECT_STATUS.md`.
+- **Phase 00** (architecture) — approved ("Go", 2026-11-28).
+- **Phase 01** (foundation) — implemented; gate status in `docs/PROJECT_STATUS.md`. **Do not begin Phase 02** until
+  Phase 01 is accepted and blocker B-02 (physical facility layout) is resolved.
+- Open client decisions: D-010 payment provider, D-015 brand assets, D-016 hosting region / PDPL.
 
 ## Source of truth
 
@@ -46,12 +46,31 @@ If code and a document disagree, stop and reconcile: either the code is wrong or
 
 - Package manager: `pnpm`. Node 22 LTS.
 - TypeScript `strict: true`, `noUncheckedIndexedAccess: true`.
-- Modules live in `src/modules/<domain>/` with `server/` (actions, queries, services), `schemas.ts` (Zod), `components/`. Modules import each other only via their `index.ts` public surface.
-- DB access from request context goes through `withRls(user, fn)` which runs inside a transaction with `SET LOCAL ROLE authenticated` and `request.jwt.claims` (verified in `docs/spikes/phase-00`).
+- Modules live in `src/modules/<domain>/` with `server/` (actions, queries), `schemas.ts` (Zod).
+- **Next.js 16 differs from older versions** — read `node_modules/next/dist/docs/` before using an API
+  (e.g. `middleware` is now `src/proxy.ts`; `forbidden()` is experimental and not used).
+- DB access from request context: `asCurrentUser(claims, tx => …)` (wraps `withRls`, `src/db/rls.ts`). The app connects as
+  `app_server`, which has **no table privileges** — anything outside `withRls` fails with `permission denied`.
+- Tables live in schema `app` (not `public`); security helpers in `app_private`. Migrations: `supabase/migrations/*.sql`
+  (SQL is the source of truth; `src/db/schema` mirrors it and `tests/db/schema-drift.test.ts` enforces it).
+- Every page calls `requireStaff()` / `authorize(locale, permission)`; layouts are not a security boundary.
+- Server Actions return translation keys, never raw provider/database errors.
+- New UI strings go in both `src/i18n/messages/en.json` and `ar.json` (`pnpm i18n:check`).
+- Dependencies: exact versions; pnpm refuses releases younger than 14 days (`pnpm-workspace.yaml`).
 - Commits: conventional commits (`feat(bookings): ...`).
 - Every phase ends by updating `docs/PROJECT_STATUS.md` and relevant docs.
 
 ## Commands
 
-None yet — the application is scaffolded in Phase 01. Phase 00 evidence can be reproduced with
-`docs/spikes/phase-00/README.md`.
+| Command | Purpose |
+|---|---|
+| `pnpm dev` / `pnpm build` / `pnpm start` | Next.js |
+| `pnpm lint` · `pnpm typecheck` · `pnpm i18n:check` | Static checks |
+| `pnpm test` | Unit tests (Vitest) |
+| `pnpm test:db` | DB tests; starts a throwaway local PostgreSQL via `scripts/test-db.sh` unless `TEST_DATABASE_ADMIN_URL` is set |
+| `pnpm test:e2e` | Playwright; `E2E_SUPABASE=1` enables the full MFA journey (needs a running Supabase stack) |
+| `pnpm check:bundle-secrets` | After `build`: fails if server secrets appear in client bundles |
+| `pnpm org:bootstrap -- --slug … --owner-email …` | Operator: create a REAL organization (needs `ADMIN_DATABASE_URL`) |
+| `pnpm seed:demo` | DEMO organization + staff (local Supabase only) |
+
+In this cloud sandbox Playwright needs `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`.

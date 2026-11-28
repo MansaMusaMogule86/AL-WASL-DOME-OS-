@@ -269,3 +269,21 @@ offered_hold_booking_id. Offer = creates a short hold for the waitlisted custome
 | Affiliate clicks | 13 months | partition drop |
 | Webhook payloads | 90 days payload, metadata 2 years | payload nulled |
 | AI conversations | 12 months (proposal) | hard delete |
+
+## 6. Phase 01 implementation notes (as built)
+
+Implemented in `supabase/migrations/2026112800{0100..0500}_*.sql`; mirrored in `src/db/schema/organizations.ts`.
+
+| Topic | As built | Deviation from §2 |
+|---|---|---|
+| Schema | Tables in `app`, helpers in `app_private` | §0 implied `public` (D-019) |
+| Roles | `app_server` (NOINHERIT, no grants) used by the app | new (D-020) |
+| Tables | organizations, venues, profiles, permissions, roles, role_permissions, organization_members, organization_invitations, staff_profiles, organization_settings, audit_logs | `organization_invitations` added (D-021); members have no `invited` status (invitations replace it) |
+| Helpers | `app_private.is_member`, `has_permission` (aal2 required for staff roles), `current_user_id`, `current_aal`, `claims` | MFA enforced in DB |
+| RPCs | `app.my_memberships()`, `app.my_permissions(org)`, `app.staff_directory(org)`, `app.accept_invitation(token)`, `app.log_event(...)`, `app_private.bootstrap_organization(...)` (operator only) | |
+| Guards | role-scope (cross-org role → 23503), owner grant/revoke needs `organization.ownership`, no self role/status change, last active owner (deferred), system roles immutable | |
+| Audit | Row triggers on 8 tables, token hashes redacted, append-only (UPDATE/DELETE/TRUNCATE rejected for every role) | |
+| Grants | No DELETE on any app table for any app role; column-level UPDATE grants | |
+| Profiles | Created by trigger on `auth.users` insert | |
+
+`is_demo` exists on organizations and venues in Phase 01; other tables gain it when created.

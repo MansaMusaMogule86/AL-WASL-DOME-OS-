@@ -84,3 +84,25 @@ obligations), post-mortem template (Phase 11).
 | Payments | Acquirer requirements, PCI SAQ level, stored-value (wallet) regulatory status — closed-loop credit should be confirmed as not requiring a stored-value licence |
 | Minors | Age of consent for data processing; guardian verification standard |
 | Marketing | WhatsApp/SMS/email marketing consent requirements (TDRA rules) |
+
+## 13. Implemented in Phase 01 (verified)
+
+| Control | Implementation | Evidence |
+|---|---|---|
+| Tenant isolation | RLS enabled + forced on all 11 `app` tables; composite FKs; role-scope guard | `tests/db/tenant-isolation.test.ts`, `catalog.test.ts` |
+| Fail-closed DB access | `app_server` has no privileges; `withRls()` switches to `authenticated` per transaction | `tests/db/fail-closed.test.ts` |
+| RBAC | 8 permissions × 12 system roles, evaluated in DB (`has_permission`) and app (`authorize`) | `permission-matrix.test.ts` (every role × permission) |
+| Staff MFA | DB returns no permissions/rows for staff at aal1; app gate sends aal1 staff to `/mfa` | DB tests + `auth-gate.test.ts`; full journey in CI E2E |
+| Privilege escalation | Managers cannot grant/revoke owner; no self-modification; last owner protected | `guards.test.ts` |
+| Audit | Append-only, trigger-written, reasons for role/status changes, redaction | `audit-and-invitations.test.ts` |
+| Invitations | 256-bit token, SHA-256 at rest, email-bound, ≤14 days, single use | same |
+| CSP | nonce + strict-dynamic for scripts; `frame-ancestors 'none'`; HSTS; nosniff; Referrer-Policy; Permissions-Policy | `auth-gate.test.ts` (CSP), `public.spec.ts` |
+| Open redirect | `safeNextPath` allow-list | `auth-gate.test.ts` |
+| Rate limiting | sign-in 5/min (IP+email hash), reset 3/5min, MFA 6/min, invites, mutations; Upstash with in-memory fallback | code review; Supabase Auth limits apply too |
+| Secrets | `server-only`, ESLint bans service-role key & client DB imports, bundle scanner, gitleaks in CI | lint probe + planted-secret test |
+| Account enumeration | identical sign-in error; password reset always "sent" | code review |
+| Observability privacy | Sentry minimal `dataCollection`, no replay | `sentry-options.test.ts` |
+
+**Supabase project settings required before any real use** (cannot be expressed in migrations): enable TOTP MFA, password
+policy (≥12, mixed case + digit), email templates pointing at `/api/auth/confirm`, redirect URL allow-list, leaked-password
+protection (plan-dependent ⚖), `app_server` LOGIN password stored in the hosting secret manager.

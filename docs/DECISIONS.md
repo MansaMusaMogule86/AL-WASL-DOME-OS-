@@ -5,24 +5,37 @@ Changing a decision requires a new entry that supersedes the old one.
 
 | ID | Decision | Status |
 |---|---|---|
-| D-001 | Modular monolith, single Next.js app | PROPOSED |
-| D-002 | Physical-unit occupancy model with GiST exclusion constraint | PROPOSED · evidence ✔ |
-| D-003 | PostgreSQL is the sole availability authority; Redis for rate limiting only | PROPOSED |
-| D-004 | Drizzle + RLS via transaction-scoped role & claims (`withRls`) | PROPOSED · evidence ✔ |
-| D-005 | Money as bigint minor units; integer-only arithmetic | PROPOSED |
-| D-006 | Append-only double-entry ledger; immutable issued documents | PROPOSED |
-| D-007 | Pin drizzle-orm 0.45.x (not 1.0 RC) | PROPOSED |
-| D-008 | TypeScript version chosen by Phase 01 compatibility matrix (7.0.x preferred, 6.0.x fallback) | PROPOSED |
-| D-009 | Defer Trigger.dev to Phase 07; outbox + pg_cron/Vercel Cron until then | PROPOSED |
+| D-001 | Modular monolith, single Next.js app | ACCEPTED (2026-11-28, client "Go") |
+| D-002 | Physical-unit occupancy model with GiST exclusion constraint | VERIFIED by Phase 00 spike only — implemented in Phase 02 |
+| D-003 | PostgreSQL is the sole availability authority; Redis for rate limiting only | ACCEPTED (2026-11-28, client "Go") |
+| D-004 | Drizzle + RLS via transaction-scoped role & claims (`withRls`) | VERIFIED (Phase 00 spike + 75 Phase 01 DB tests) |
+| D-005 | Money as bigint minor units; integer-only arithmetic | ACCEPTED (2026-11-28, client "Go") |
+| D-006 | Append-only double-entry ledger; immutable issued documents | ACCEPTED (2026-11-28, client "Go") |
+| D-007 | Pin drizzle-orm 0.45.x (not 1.0 RC) | ACCEPTED (2026-11-28, client "Go") |
+| D-008 | TypeScript version chosen by Phase 01 compatibility matrix (7.0.x preferred, 6.0.x fallback) | VERIFIED — TypeScript 6.0.3 (see below) |
+| D-009 | Defer Trigger.dev to Phase 07; outbox + pg_cron/Vercel Cron until then | ACCEPTED (2026-11-28, client "Go") |
 | D-010 | One payment provider at launch behind `PaymentProvider` adapter; Tap vs Stripe chosen by merchant evaluation | **NEEDS CLIENT DECISION** |
-| D-011 | LLM behind `LlmProvider` adapter; OpenAI per baseline; tool-only, no SQL | PROPOSED |
-| D-012 | Multi-tenant schema, single-tenant operation (Track A) | PROPOSED |
-| D-013 | Holds are bookings in status `held` (no separate `booking_holds` table) | PROPOSED · evidence ✔ |
-| D-014 | Maintenance/facility blocks occupy units through the same allocation table | PROPOSED |
+| D-011 | LLM behind `LlmProvider` adapter; OpenAI per baseline; tool-only, no SQL | ACCEPTED (2026-11-28, client "Go") |
+| D-012 | Multi-tenant schema, single-tenant operation (Track A) | ACCEPTED (2026-11-28, client "Go") |
+| D-013 | Holds are bookings in status `held` (no separate `booking_holds` table) | VERIFIED by Phase 00 spike only — implemented in Phase 02 |
+| D-014 | Maintenance/facility blocks occupy units through the same allocation table | ACCEPTED (2026-11-28, client "Go") |
 | D-015 | Brand colors/fonts provisional until official assets supplied | **NEEDS CLIENT INPUT** |
 | D-016 | Hosting/data region selection | **NEEDS CLIENT + LEGAL INPUT** |
-| D-017 | Customer stored value (wallet/credits) modelled as a liability ledger account | PROPOSED |
-| D-018 | Supabase Vault for integration credentials; `integration_credentials` stores only Vault references | PROPOSED |
+| D-017 | Customer stored value (wallet/credits) modelled as a liability ledger account | ACCEPTED (2026-11-28, client "Go") |
+| D-018 | Supabase Vault for integration credentials; `integration_credentials` stores only Vault references | ACCEPTED (2026-11-28, client "Go") |
+| D-019 | Application tables in schema `app` (not exposed by the Supabase Data API) | VERIFIED (catalog test) |
+| D-020 | `app_server` login role: NOINHERIT, no table privileges — fails closed without withRls | VERIFIED (fail-closed tests) |
+| D-021 | `organization_invitations` table (token hash only) added to the Phase 00 entity list | VERIFIED (invitation tests) |
+| D-022 | Phase 01 permission interpretation: roles.manage + organization.ownership owner-only | ACCEPTED |
+| D-023 | DB tests run on plain PostgreSQL with a TEST-ONLY Supabase shim; CI also runs them on real Supabase | ACCEPTED |
+| D-024 | shadcn-style components hand-authored on `radix-ui` (shadcn registry blocked from build env) | ACCEPTED |
+| D-025 | Cache Components disabled; strict nonce-based CSP on every page | VERIFIED (E2E: 13/13 scripts nonce'd, 0 CSP violations) |
+| D-026 | Locale negotiation in our own `proxy.ts`; next-intl used for messages only | VERIFIED (E2E) |
+| D-027 | Supabase CLI pinned to 2.122.1 (3.x major too new; ≥14-day release-age policy) | ACCEPTED |
+| D-028 | Migrations live in `supabase/migrations` (CLI-compatible), not `src/db/migrations` | ACCEPTED |
+| D-029 | Sentry optional; explicit minimal `dataCollection` (no cookies, bodies, query, user info) | VERIFIED (unit test) |
+| D-030 | Not using experimental `forbidden()`; authorize() redirects to `/app/forbidden` | ACCEPTED |
+| D-031 | Dependencies added only when used: RHF, TanStack Table, drizzle-kit, Recharts deferred to the phase that needs them | ACCEPTED |
 
 ---
 
@@ -103,3 +116,71 @@ Customer credits/recharges are deferred revenue (liability), not revenue at top-
 
 ### D-018 Credentials
 OAuth refresh tokens and API keys stored in Supabase Vault (encrypted); tables hold only `vault_secret_id`.
+
+---
+
+## Phase 01 decisions (2026-11-28)
+
+Approval: the client replied "Go" to the Phase 00 report; decisions marked PROPOSED are recorded as ACCEPTED.
+D-010 (payment provider), D-015 (brand assets) and D-016 (hosting region / PDPL) remain **open** — Phase 01 does not depend on them.
+
+### D-008 TypeScript — VERIFIED: 6.0.3
+Compatibility matrix on the scaffold (Next 16.4.6): TS 5.9.3 build/tsc/eslint ✔; TS 6.0.3 ✔ ✔ ✔; TS 7.0.2 build ✔ tsc ✔ **eslint ✘**
+("typescript-eslint does not support TS 7.0"; its peer range is `typescript >=4.8.4 <6.1.0`). Pinned `typescript@6.0.3`.
+Revisit when typescript-eslint supports 7.x.
+
+### D-019 `app` schema
+Supabase exposes `public` through its Data API, so a user JWT could query tables directly and bypass server-side
+business checks. Application tables live in `app`; security helpers in `app_private`. `supabase/config.toml`
+`[api].schemas` does not include them (asserted by `tests/db/catalog.test.ts`).
+
+### D-020 `app_server` role
+The Next.js server connects as `app_server` (NOINHERIT, member of `authenticated`, zero table grants). Every query must run
+inside `withRls()` (`SET LOCAL ROLE authenticated` + verified claims). A forgotten `withRls()` raises
+`permission denied` instead of silently bypassing RLS. LOGIN/password are set by an operator, never in migrations.
+
+### D-021 Invitations
+Invitees may not have an account. `organization_invitations` stores email, role, SHA-256 of a 256-bit token, expiry ≤ 14 days
+(policy), accepted/revoked state. `app.accept_invitation(token)` (SECURITY DEFINER) requires the caller's verified email to match.
+Invitation details are not shown before authentication.
+
+### D-022 Permission interpretation
+PERMISSION_MATRIX lists "staff.manage / roles.manage: manager F²". Phase 01 grants managers `staff.manage` but not
+`roles.manage` (custom roles are a Track B feature) and adds `organization.ownership` (owner-only) so the database can enforce
+"managers cannot grant or revoke owner". MFA (aal2) is required by the **database** for every staff permission.
+
+### D-023 Test strategy without Docker
+Docker Hub (429) and public.ecr.aws ("data limit exceeded") were unreachable from the build environment, and running a
+downloaded Supabase Auth binary locally was not permitted. DB tests therefore run on plain PostgreSQL 16 with
+`tests/db/supabase-shim.sql` (roles, `auth.users`, `extensions`) — TEST-ONLY. The CI job `supabase` applies the same migrations
+to a real local Supabase stack and runs the DB suite there without the shim, plus the full MFA E2E journey.
+
+### D-024 UI components
+ui.shadcn.com was blocked by the network proxy. Components follow the shadcn model (source in repo, Radix primitives,
+`cva` variants) and were written by hand: `src/components/ui/*`.
+
+### D-025 Cache Components off, nonce CSP on
+Next 16 docs: nonce-based CSP requires dynamic rendering and is incompatible with Partial Prerendering (the static shell's
+scripts cannot carry a per-request nonce). For a staff system handling personal and financial data, strict script CSP wins:
+`cacheComponents: false`, `script-src 'self' 'nonce-…' 'strict-dynamic'`. `style-src` keeps `'unsafe-inline'` because Radix
+positions overlays with inline style attributes (low risk vs. script injection). Revisit for the public site in Phase 05
+(options: SRI hashes, separate static marketing deployment).
+
+### D-026 Locale proxy
+next-intl's middleware issues its own `NextResponse.next()`; to guarantee the nonce/CSP request headers reach rendering, locale
+negotiation (cookie → Accept-Language → `en`) is a 30-line function in `src/i18n/config.ts` used by `src/proxy.ts`.
+next-intl still provides messages and ICU formatting (Arabic plural forms) via `next/root-params`.
+
+### D-027 Supabase CLI 2.122.1
+3.4.0 was 4 days old (violates the ≥14-day release-age policy) and 3.x is a new major (3.0.0 on 2026-11-02).
+2.122.1 is the latest mature 2.x line.
+
+### D-029 Sentry data collection
+Sentry 11 defaults collect cookies, all headers and request bodies (would capture session cookies and sign-in passwords).
+`src/lib/observability/sentry-options.ts` disables cookies, bodies, query strings and user info; only `user-agent` and
+`x-request-id` headers. Session replay disabled. Sentry is a no-op unless a DSN is configured.
+
+### D-031 Dependency discipline
+Removed unused `react-hook-form`, `@hookform/resolvers`, `@tanstack/react-table`, `drizzle-kit`. Phase 01 forms use React 19
+`useActionState` with server-side Zod validation. Each library returns in the phase that needs it. pnpm `minimumReleaseAge`
+(14 days) enforces the version policy at install time.

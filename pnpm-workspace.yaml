@@ -1,0 +1,5 @@
+# Supply-chain policy (docs/TECH_STACK.md §4): refuse versions published < 14 days ago.
+minimumReleaseAge: 20160
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver

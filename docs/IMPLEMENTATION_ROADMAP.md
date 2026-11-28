@@ -7,7 +7,7 @@ Durations are deliberately not promised until team size is known.
 ## Phase 00 — Repository audit, architecture & specification ✅ (awaiting approval)
 Deliverables: `CLAUDE.md`, `docs/*`, spikes. Gate: client approves decisions marked PROPOSED / NEEDS CLIENT.
 
-## Phase 01 — Foundation (exact plan)
+## Phase 01 — Foundation (exact plan) — IMPLEMENTED 2026-11-28 (gate: see PROJECT_STATUS.md)
 
 **Dependencies:** Phase 00 approval; D-008 resolution happens inside P01-T01; brand assets optional (provisional tokens allowed).
 No production infrastructure: local Supabase (Docker) + CI only. Creating a Supabase dev project requires authorization.
@@ -44,7 +44,12 @@ No production infrastructure: local Supabase (Docker) + CI only. Creating a Supa
 8. Money/date unit tests cover rounding and Asia/Dubai midnight boundaries.
 9. No secrets in repo (scanner clean); `.env.example` complete.
 
-**Rollback:** no production systems exist; rollback = revert commits. Migrations have down scripts tested in CI for Phase 01 only (forward-only policy begins when production data exists).
+**Rollback:** no production systems exist; rollback = revert commits / drop the local database. Down-migrations were
+**not** written (TD-02): with no environment holding data, recreating the database is the rollback. A forward-only policy with
+reviewed corrective migrations starts before the first real data is stored.
+
+**As-built deviations:** migrations in `supabase/migrations` (D-028); app schema `app` (D-019); invitations table (D-021);
+shadcn registry unavailable → hand-authored components (D-024); Cache Components off (D-025).
 
 ## Phase 02 — Database foundation: facilities, availability, booking engine
 Deps: Phase 01; **B-02 resolved** (physical layout). Tasks: facilities/physical units/resources/mappings, operating hours,

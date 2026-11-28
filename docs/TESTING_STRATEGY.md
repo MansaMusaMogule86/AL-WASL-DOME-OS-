@@ -32,3 +32,18 @@ that cover its acceptance criteria.
 ## Phase 00 baseline results
 No application exists, so no application test suite exists. Executed evidence:
 `docs/spikes/phase-00/README.md` — booking-engine 14/14 PASS, race 8×60 (480 attempts) with 0 overlaps, RLS isolation 4/4 PASS after one defect fix.
+
+## Phase 01 suites (as built)
+
+| Suite | Command | Count | Where it runs |
+|---|---|---|---|
+| Unit | `pnpm test` | 126 | local + CI |
+| DB (plain PostgreSQL + TEST-ONLY shim) | `pnpm test:db` | 75 | local (PG 16) + CI (PG 17) |
+| DB on real Supabase (no shim) | `TEST_DB_MODE=supabase pnpm test:db` | 75 | CI job `supabase` |
+| E2E public (locale, RTL, redirects, CSP, axe) | `pnpm test:e2e` | 14 | local + CI |
+| E2E staff journey (MFA enrol, invite, role limits, audit, RTL shell, axe) | `E2E_SUPABASE=1 pnpm test:e2e` | 5 | CI job `supabase` only |
+
+**Mutation checks performed** (deliberately broken migrations, suite must fail): MFA check removed from `is_member` → caught;
+organizations policy `using (true)` → caught; owner-escalation guard removed → caught; FORCE RLS removed on venues →
+**initially NOT caught**, catalogue test added, now caught; DELETE granted → caught. Bundle scanner: planted secret → caught.
+`TEST_MIGRATIONS_DIR` exists solely for such mutation runs.
