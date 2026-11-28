@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { base32Decode, hotp, totp } from "../e2e/support/totp";
 
 // RFC 6238 Appendix B (SHA-1): secret = ASCII "12345678901234567890", 8 digits.
+// Public test vector, not a credential (reviewed gitleaks exception in .gitleaksignore).
 const RFC_SECRET_B32 = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
 
 describe("TOTP test helper", () => {

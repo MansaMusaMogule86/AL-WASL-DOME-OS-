@@ -26,8 +26,8 @@ Likelihood/Impact: L/M/H. Owner: role responsible. Review every phase gate.
 | R-20 | Single developer / key-person risk | M | H | Documentation-first, ADRs, CI, runbooks | Mansas Moguls |
 | R-21 | Scope size (12 phases, 14 portals) vs. budget | H | H | Track A MVP = Phases 01–05; later phases re-prioritized with real usage data | Client + Mansas Moguls |
 | R-22 | Minors' data mishandling | L | H | Guardian model, exclusions from marketing/AI, legal review ⚖ | Tech lead / legal |
-| R-23 | Supabase pooler incompatibility with `SET LOCAL` pattern | L | M | Validate in Phase 01 against Supabase local + pooler; transaction-mode only. **Still open:** not testable without a pooler; verify on the first Supabase dev project | Tech lead |
-| R-24 | Auth E2E (sign-in, MFA enrolment, invitations) cannot run in the build sandbox; verified only in CI | M | M | CI job `supabase` must be green before Phase 01 sign-off | Tech lead |
+| R-23 | Supabase pooler incompatibility with `SET LOCAL` pattern | L | M | Validate in Phase 01 against Supabase local + pooler; transaction-mode only. **Still open:** local stack ran without the Supavisor pooler; verify transaction-mode pooling on the first Supabase dev project | Tech lead |
+| R-24 | Auth E2E (sign-in, MFA enrolment, invitations) cannot run in the build sandbox; verified only in CI | M | M | **Closed 2026-11-28:** executed 19/19 on a real local Supabase stack | Tech lead |
 | R-25 | Arabic UI copy written by engineering, not a native copywriter | M | M | Professional Arabic review before launch | Client |
 | R-26 | Cache Components disabled for nonce CSP → every page server-rendered | L | L | Staff app is dynamic anyway; revisit for public site (Phase 05) | Tech lead |
 | R-27 | GitHub Actions pinned by major tag, not commit SHA | L | M | Pin to SHAs + Dependabot for actions before production | Tech lead |

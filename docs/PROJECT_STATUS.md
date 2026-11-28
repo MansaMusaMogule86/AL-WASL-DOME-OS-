@@ -1,11 +1,11 @@
 # Project Status
 
-_Last updated: 2026-11-28 (Phase 01 implementation)_
+_Last updated: 2026-11-28 (Phase 01 verification on a real Supabase stack)_
 
 | Phase | Status |
 |---|---|
 | 00 Architecture & specification | **Approved** ("Go", 2026-11-28) |
-| 01 Foundation | **Implemented — local gate passed; CI gate NOT YET MET (B-09: GitHub Actions jobs did not start)** |
+| 01 Foundation | **All acceptance tests executed and passing on a real local Supabase stack. Outstanding: AC1 "in CI" half (B-09). Awaiting client sign-off.** |
 | 02 Facilities, availability, booking engine | Not started — blocked on Phase 01 acceptance and B-02 |
 | 03–11 | Not started |
 
@@ -13,15 +13,15 @@ _Last updated: 2026-11-28 (Phase 01 implementation)_
 
 | # | Criterion | Local result (this environment) | Needs CI |
 |---|---|---|---|
-| AC1 | install, build, lint, typecheck, unit, db, e2e pass | lint ✔ typecheck ✔ i18n ✔ unit 126/126 ✔ db 75/75 ✔ build ✔ e2e 14/14 ✔ (5 skipped: need Supabase) | full run incl. Supabase job |
-| AC2 | Org A cannot read/write org B; DB denies without permission even if app check bypassed | ✔ tenant-isolation + permission-matrix (every role × permission) | re-run on real Supabase |
+| AC1 | install, build, lint, typecheck, unit, db, e2e pass locally **and in CI** | ✔ lint, typecheck, i18n, unit 126/126, db 75/75 (plain PG) **and 75/75 on real Supabase**, build, bundle scan, **e2e 19/19 on real Supabase** | ✘ CI cannot start (B-09) |
+| AC2 | Org A cannot read/write org B; DB denies without permission even if app check bypassed | ✔ plain PG **and real Supabase** | — |
 | AC3 | Composite FKs reject cross-org references | ✔ | — |
 | AC4 | audit_logs UPDATE/DELETE rejected; membership/role changes audited | ✔ (also TRUNCATE; even the migration role) | — |
-| AC5 | Staff without MFA cannot reach `/app/*`; sensitive routes need AAL2 | ✔ DB layer (aal1 → no rows/permissions); ✔ gate unit tests; ✔ unauthenticated E2E redirects | **real-auth journey only in CI** (R-24) |
+| AC5 | Staff without MFA cannot reach `/app/*`; sensitive routes need AAL2 | ✔ DB layer; ✔ gate unit tests; ✔ **real Supabase Auth E2E**: sign-in → forced TOTP enrolment → `/app/staff` refused at aal1 → aal2 dashboard; receptionist refused on `/app/staff` and `/app/audit` | — |
 | AC6 | Service-role key absent from client bundles | ✔ scanner + lint rule; both proven to fire on planted violations | — |
-| AC7 | en/ar parity; RTL shell screenshot; axe no serious/critical | ✔ 159 keys parity; ✔ RTL + axe on public/auth pages | **RTL shell + axe on dashboard in CI** |
+| AC7 | en/ar parity; RTL shell screenshot; axe no serious/critical | ✔ 159 keys parity; ✔ RTL + axe on public/auth pages; ✔ **RTL dashboard shell (sidebar on the right) + axe on /ar/app, /ar/app/staff, /en/app, /en/app/audit** | — |
 | AC8 | Money/date tests cover rounding and Asia/Dubai midnight | ✔ incl. exhaustive sweeps (0–100 000 fils, every hour of a year) | — |
-| AC9 | No secrets in repo; `.env.example` complete | ✔ local review; gitleaks in CI | gitleaks |
+| AC9 | No secrets in repo; `.env.example` complete | ✔ gitleaks v8.21.2 over full history: 1 finding = RFC 6238 public test vector → reviewed exception (`.gitleaksignore`); clean after | — |
 
 ## CI evidence
 Run [#1](https://github.com/MansaMusaMogule86/AL-WASL-DOME-OS-/actions/runs/46176517180) on commit `ea1e081`:
@@ -31,12 +31,22 @@ Actions billing lock, spending limit or exhausted minutes for a private reposito
 claimed from CI.** Consequently AC5 (real-auth MFA journey), AC7 (RTL shell + axe on the dashboard), the real-Supabase
 DB run and gitleaks remain **unverified** (B-09).
 
+### Verification on a real Supabase stack (2026-11-28, second session)
+Docker Hub became reachable again; `supabase@2.122.1 start` (images from docker.io via `SUPABASE_INTERNAL_IMAGE_REGISTRY`)
+ran Postgres 17.11 + Supabase Auth v2.197.0 + Kong locally. Results, all genuine:
+- All 5 migrations applied by the Supabase CLI without error (first proof on real Supabase, not the shim).
+- DB suite in `TEST_DB_MODE=supabase` (no shim): **75/75**.
+- `pnpm seed:demo` via the Auth admin API: DEMO org + 7 staff, `is_demo = true`.
+- E2E with `E2E_SUPABASE=1`: **19/19** (first attempt 1 failure = test bug: it navigated before the MFA
+  verification redirect completed; the app correctly kept the aal1 session on `/mfa`. Test fixed to await the redirect).
+- GitHub CI re-run (run #2, attempt 2) still failed with `runner_id: 0` → B-09 unchanged.
+
 ## Environment constraints encountered (honest record)
 - Docker Hub rate-limited (429) and public.ecr.aws "data limit exceeded" → no local Supabase stack.
 - Running a downloaded Supabase Auth binary locally was refused by the session's permission policy (unverified third-party
   executable). Not worked around.
 - ui.shadcn.com registry blocked → components hand-authored (D-024).
-- Consequence: real-auth E2E (sign-in → MFA enrol → invitation → role limits) is verified **only in CI**.
+- ~~Real-auth E2E only in CI~~ — resolved: executed locally on a real Supabase stack (see above). R-24 closed.
 
 ## Blockers
 | ID | Blocker | Needed from | Blocks |
@@ -52,4 +62,5 @@ DB run and gitleaks remain **unverified** (B-09).
 | B-09 | GitHub Actions jobs not starting (account billing/limits) — check Settings → Billing & plans → Actions | Repo owner | **Phase 01 sign-off** |
 
 ## Next phase
-Phase 02 (facilities, availability, booking engine) after Phase 01 sign-off and B-02.
+Phase 02 (facilities, availability, booking engine) after client sign-off of Phase 01 and resolution of **B-02**.
+B-09 should be fixed so CI guards every later change.

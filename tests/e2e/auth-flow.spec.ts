@@ -14,6 +14,8 @@ import { totp } from "./support/totp";
 const enabled = process.env.E2E_SUPABASE === "1";
 test.skip(!enabled, "requires a running Supabase stack (CI job supabase-e2e)");
 test.describe.configure({ mode: "serial" });
+// A fresh (non-replayed) TOTP may take up to one 30 s window.
+test.setTimeout(90_000);
 
 const run = randomBytes(4).toString("hex");
 const owner = { email: `owner-${run}@example.com`, password: `Owner-${randomBytes(6).toString("hex")}A1` };
@@ -38,6 +40,14 @@ async function signIn(page: Page, who: { email: string; password: string }, loca
   await page.getByLabel(locale === "en" ? "Email" : "البريد الإلكتروني").fill(who.email);
   await page.getByLabel(locale === "en" ? "Password" : "كلمة المرور").fill(who.password);
   await page.getByRole("button", { name: locale === "en" ? "Sign in" : "تسجيل الدخول" }).click();
+}
+
+/** Second sign-in: verify with an existing factor and WAIT for the aal2 redirect. */
+async function verifyMfa(page: Page, key: string, locale: "en" | "ar" = "en") {
+  await expect(page).toHaveURL(new RegExp(`/${locale}/mfa$`));
+  await page.getByLabel(locale === "en" ? "6-digit code" : "رمز من 6 أرقام").fill(await freshCode(key));
+  await page.getByRole("button", { name: locale === "en" ? "Verify" : "تحقق" }).click();
+  await expect(page).toHaveURL(new RegExp(`/${locale}/app$`));
 }
 
 async function enrolMfa(page: Page, key: string) {
@@ -75,8 +85,7 @@ test("owner without MFA is forced to enrol before reaching the dashboard", async
 
 test("owner invites a receptionist", async ({ page }) => {
   await signIn(page, owner);
-  await page.getByLabel("6-digit code").fill(await freshCode("owner"));
-  await page.getByRole("button", { name: "Verify" }).click();
+  await verifyMfa(page, "owner");
   await page.goto("/en/app/staff");
   await page.getByRole("button", { name: "Invite staff member" }).click();
   await page.getByLabel("Invitee email").fill(recep.email);
@@ -111,8 +120,7 @@ test("receptionist accepts, enrols MFA and is limited by role", async ({ page })
 
 test("owner sees the audit trail of these changes", async ({ page }) => {
   await signIn(page, owner);
-  await page.getByLabel("6-digit code").fill(await freshCode("owner"));
-  await page.getByRole("button", { name: "Verify" }).click();
+  await verifyMfa(page, "owner");
   await page.goto("/en/app/audit");
   await expect(page.getByText("organization_invitations.insert").first()).toBeVisible();
   await expect(page.getByText("organization_members.insert").first()).toBeVisible();
@@ -121,9 +129,7 @@ test("owner sees the audit trail of these changes", async ({ page }) => {
 
 test("shell renders RTL in Arabic and passes axe (AC7)", async ({ page }) => {
   await signIn(page, owner, "ar");
-  await page.getByLabel("رمز من 6 أرقام").fill(await freshCode("owner"));
-  await page.getByRole("button", { name: "تحقق" }).click();
-  await expect(page).toHaveURL(/\/ar\/app$/);
+  await verifyMfa(page, "owner", "ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   const viewport = page.viewportSize()!;
   const sidebar = await page.locator("aside").boundingBox();
