@@ -5,7 +5,7 @@ _Last updated: 2026-11-28 (Phase 01 implementation)_
 | Phase | Status |
 |---|---|
 | 00 Architecture & specification | **Approved** ("Go", 2026-11-28) |
-| 01 Foundation | **Implemented — local gate passed; CI gate: see "CI evidence" below** |
+| 01 Foundation | **Implemented — local gate passed; CI gate NOT YET MET (B-09: GitHub Actions jobs did not start)** |
 | 02 Facilities, availability, booking engine | Not started — blocked on Phase 01 acceptance and B-02 |
 | 03–11 | Not started |
 
@@ -24,7 +24,12 @@ _Last updated: 2026-11-28 (Phase 01 implementation)_
 | AC9 | No secrets in repo; `.env.example` complete | ✔ local review; gitleaks in CI | gitleaks |
 
 ## CI evidence
-Pending first run on branch `claude/determined-bohr-ha1791` (this file is updated with the actual result).
+Run [#1](https://github.com/MansaMusaMogule86/AL-WASL-DOME-OS-/actions/runs/46176517180) on commit `ea1e081`:
+**all jobs failed in ~2 s without being assigned a runner** (`runner_id: 0`, no logs, empty check output; `supabase`
+skipped as dependent). The workflow parsed (4 jobs were created), so this is an account-level condition — typically an
+Actions billing lock, spending limit or exhausted minutes for a private repository. **No test executed in CI; nothing is
+claimed from CI.** Consequently AC5 (real-auth MFA journey), AC7 (RTL shell + axe on the dashboard), the real-Supabase
+DB run and gitleaks remain **unverified** (B-09).
 
 ## Environment constraints encountered (honest record)
 - Docker Hub rate-limited (429) and public.ecr.aws "data limit exceeded" → no local Supabase stack.
@@ -44,6 +49,7 @@ Pending first run on branch `claude/determined-bohr-ha1791` (this file is update
 | B-06 | Hosting region + PDPL review (D-016) | Client legal | Any real data |
 | B-07 | Accountant review (VAT, revenue recognition, wallet) | Client | Phase 04 |
 | B-08 | Native Arabic review of UI copy (R-25) | Client | Launch |
+| B-09 | GitHub Actions jobs not starting (account billing/limits) — check Settings → Billing & plans → Actions | Repo owner | **Phase 01 sign-off** |
 
 ## Next phase
 Phase 02 (facilities, availability, booking engine) after Phase 01 sign-off and B-02.
