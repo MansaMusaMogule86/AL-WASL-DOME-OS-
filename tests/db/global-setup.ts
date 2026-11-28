@@ -70,13 +70,20 @@ export default async function setup(project: TestProject) {
     await db.end();
   }
 
-  const password = randomBytes(18).toString("base64url");
+  // TEST_APP_PASSWORD: fixed password for pooler runs (Supavisor caches the
+  // verifier; a changed password is rejected until the pooler refreshes).
+  const password = process.env.TEST_APP_PASSWORD ?? randomBytes(18).toString("base64url");
   const admin = postgres(adminUrl, { max: 1, onnotice: () => {} });
   await admin.unsafe(`alter role app_server with login password '${password}'`);
   await admin.end();
 
   project.provide("adminUrl", adminUrl);
-  project.provide("appUrl", withCredentials(adminUrl, "app_server", password));
+  // TEST_APP_DATABASE_URL routes the app connection elsewhere (e.g. the Supabase
+  // transaction-mode pooler) — the password placeholder {password} is filled in.
+  const appUrl = process.env.TEST_APP_DATABASE_URL
+    ? process.env.TEST_APP_DATABASE_URL.replace("{password}", password)
+    : withCredentials(adminUrl, "app_server", password);
+  project.provide("appUrl", appUrl);
   project.provide("mode", mode);
 
   return async () => {

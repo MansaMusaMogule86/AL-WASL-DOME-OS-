@@ -36,6 +36,8 @@ Changing a decision requires a new entry that supersedes the old one.
 | D-029 | Sentry optional; explicit minimal `dataCollection` (no cookies, bodies, query, user info) | VERIFIED (unit test) |
 | D-030 | Not using experimental `forbidden()`; authorize() redirects to `/app/forbidden` | ACCEPTED |
 | D-031 | Dependencies added only when used: RHF, TanStack Table, drizzle-kit, Recharts deferred to the phase that needs them | ACCEPTED |
+| D-032 | Quality gate = `pnpm verify` (local, free) instead of paid hosted CI; GitHub workflow manual-only | ACCEPTED (client: no paid GitHub) |
+| D-033 | postgres.js `max_pipeline: 1` + Supavisor password-cache handling for transaction-mode pooling | VERIFIED (77/77 via real pooler) |
 
 ---
 
@@ -184,3 +186,25 @@ Sentry 11 defaults collect cookies, all headers and request bodies (would captur
 Removed unused `react-hook-form`, `@hookform/resolvers`, `@tanstack/react-table`, `drizzle-kit`. Phase 01 forms use React 19
 `useActionState` with server-side Zod validation. Each library returns in the phase that needs it. pnpm `minimumReleaseAge`
 (14 days) enforces the version policy at install time.
+
+### D-032 Local verification gate instead of paid CI (2026-11-28)
+**Context:** GitHub Actions jobs on this private repository are never assigned a runner (account-level; billing). The client
+declined paying for GitHub. **Decision:** `scripts/verify.sh` (`pnpm verify`) runs every check of `.github/workflows/ci.yml`
+locally, including a real Supabase stack (Docker, images from docker.io), DB tests direct and through the Supavisor pooler,
+demo seed, the full MFA E2E journey and gitleaks. It writes `docs/verification/LAST_RUN.md` (commit, date, per-step result).
+**Rules:** a phase gate requires a committed `LAST_RUN.md` showing PASS for the commit being signed off; `pnpm verify --quick`
+before every push. The workflow is kept as `workflow_dispatch` only (usable for free if the repository is made public).
+**Trade-off:** no automatic enforcement on push or protection against an unverified merge — discipline replaces
+automation. Mitigation options at zero cost: make the repository public (free Actions — a confidentiality decision for the
+client), or a self-hosted GitHub runner on a machine Al Wasl/Mansas Moguls already owns.
+
+### D-033 Pooler compatibility (2026-11-28)
+Verified against Supabase's Supavisor 2.9.13 in **transaction mode**:
+1. **Pipelining bug:** with postgres.js default pipelining, plain (non-transaction) queries hang once concurrency exceeds the
+   pool size (3 connections: ×3 OK, ×6/×30/×100 hung; direct connection fine; transactions fine at any concurrency).
+   With `max_pipeline: 1` all pass up to ×300. → `src/db/client.ts` sets `prepare: false, max_pipeline: 1`.
+2. **Identity isolation:** 200 interleaved `withRls` transactions for 20 users over 3 pooled connections — every
+   transaction saw only its own identity and rows; no role/claims remained on connections afterwards; every transaction
+   asserted to arrive from the pooler's address (`tests/db/pooling.test.ts`).
+3. **Password rotation:** Supavisor caches the password verifier. After `ALTER ROLE app_server PASSWORD …` the new password
+   is rejected until the pooler refreshes (local: container restart). → Rotation runbook in SECURITY.md §14.

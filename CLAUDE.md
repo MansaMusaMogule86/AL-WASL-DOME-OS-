@@ -27,7 +27,8 @@ If code and a document disagree, stop and reconcile: either the code is wrong or
 ## Non-negotiable rules
 
 1. Inspect existing code before modifying. Never rebuild working functionality.
-2. One phase at a time. A phase is complete only when its acceptance tests pass **and were actually run**.
+2. One phase at a time. A phase is complete only when its acceptance tests pass **and were actually run** — evidenced by a
+   committed `docs/verification/LAST_RUN.md` showing PASS for the commit being signed off (hosted CI is not used, D-032).
 3. Never fabricate test results, API capabilities, endpoints, credentials or financial data.
 4. Never hardcode secrets. Secrets come from the environment / Supabase Vault only.
 5. Every tenant-owned row carries `organization_id`; every query is tenant-scoped; RLS is enabled and **forced** on every tenant table.
@@ -64,6 +65,8 @@ If code and a document disagree, stop and reconcile: either the code is wrong or
 
 | Command | Purpose |
 |---|---|
+| **`pnpm verify`** | **The quality gate (D-032)**: everything CI would run, locally, incl. real Supabase + pooler + E2E + gitleaks. Writes `docs/verification/LAST_RUN.md` |
+| `pnpm verify --quick` | Static + unit + build + bundle scan + DB (plain PG) — run before every push |
 | `pnpm dev` / `pnpm build` / `pnpm start` | Next.js |
 | `pnpm lint` · `pnpm typecheck` · `pnpm i18n:check` | Static checks |
 | `pnpm test` | Unit tests (Vitest) |
@@ -73,4 +76,6 @@ If code and a document disagree, stop and reconcile: either the code is wrong or
 | `pnpm org:bootstrap -- --slug … --owner-email …` | Operator: create a REAL organization (needs `ADMIN_DATABASE_URL`) |
 | `pnpm seed:demo` | DEMO organization + staff (local Supabase only) |
 
-In this cloud sandbox Playwright needs `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+In this cloud sandbox Playwright needs `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` (`pnpm verify` sets it automatically).
+Supabase images are pulled from docker.io (`SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`, set by `pnpm verify`).
+DB connections must keep `prepare: false` and `max_pipeline: 1` (Supavisor transaction mode, D-033).

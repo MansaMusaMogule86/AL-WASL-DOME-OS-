@@ -38,12 +38,17 @@ No application exists, so no application test suite exists. Executed evidence:
 | Suite | Command | Count | Where it runs |
 |---|---|---|---|
 | Unit | `pnpm test` | 126 | local + CI |
-| DB (plain PostgreSQL + TEST-ONLY shim) | `pnpm test:db` | 75 | local (PG 16) + CI (PG 17) |
-| DB on real Supabase (no shim) | `TEST_DB_MODE=supabase pnpm test:db` | 75 | CI job `supabase` |
+| DB (plain PostgreSQL + TEST-ONLY shim) | `pnpm test:db` | 77 | local (PG 16) |
+| DB on real Supabase (no shim), direct | `TEST_DB_MODE=supabase pnpm test:db` | 77 | `pnpm verify` |
+| DB on real Supabase **through Supavisor (transaction mode)** | `pnpm verify` (sets `TEST_APP_DATABASE_URL`, `TEST_APP_PASSWORD`, `TEST_EXPECT_CLIENT_ADDR`) | 77 | `pnpm verify` |
 | E2E public (locale, RTL, redirects, CSP, axe) | `pnpm test:e2e` | 14 | local + CI |
-| E2E staff journey (MFA enrol, invite, role limits, audit, RTL shell, axe) | `E2E_SUPABASE=1 pnpm test:e2e` | 5 | CI job `supabase` only |
+| E2E staff journey (MFA enrol, invite, role limits, audit, RTL shell, axe) | `E2E_SUPABASE=1 pnpm test:e2e` | 5 | `pnpm verify` (real Supabase) |
 
 **Mutation checks performed** (deliberately broken migrations, suite must fail): MFA check removed from `is_member` → caught;
 organizations policy `using (true)` → caught; owner-escalation guard removed → caught; FORCE RLS removed on venues →
 **initially NOT caught**, catalogue test added, now caught; DELETE granted → caught. Bundle scanner: planted secret → caught.
 `TEST_MIGRATIONS_DIR` exists solely for such mutation runs.
+
+## Gate (D-032)
+Hosted CI is not used. `pnpm verify` is the gate; its report `docs/verification/LAST_RUN.md` is committed with each phase
+sign-off. `pnpm verify --quick` before every push.

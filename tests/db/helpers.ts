@@ -10,7 +10,12 @@ import * as schema from "@/db/schema";
 export const admin = postgres(inject("adminUrl"), { max: 4, onnotice: () => {} });
 
 /** Application connection: app_server, exactly like production. */
-export const appSql = postgres(inject("appUrl"), { max: 8, prepare: false, onnotice: () => {} });
+export const appSql = postgres(inject("appUrl"), {
+  max: 8,
+  prepare: false,
+  max_pipeline: 1, // same as src/db/client.ts (pooler compatibility)
+  onnotice: () => {},
+});
 export const appDb: Db = drizzle(appSql, { schema });
 
 export type Aal = "aal1" | "aal2";

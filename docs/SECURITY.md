@@ -106,3 +106,13 @@ obligations), post-mortem template (Phase 11).
 **Supabase project settings required before any real use** (cannot be expressed in migrations): enable TOTP MFA, password
 policy (≥12, mixed case + digit), email templates pointing at `/api/auth/confirm`, redirect URL allow-list, leaked-password
 protection (plan-dependent ⚖), `app_server` LOGIN password stored in the hosting secret manager.
+
+## 14. Runbook: rotating the `app_server` database password
+Supabase's pooler (Supavisor) caches password verifiers (verified locally, D-033). Rotating naively locks the app out.
+1. Announce a short maintenance window (staff app only).
+2. `ALTER ROLE app_server PASSWORD '<new>'` using the admin connection (never commit the value).
+3. Refresh the pooler's cached credentials (hosted Supabase: verify the current procedure in Supabase documentation /
+   support before the first rotation ⚖; local: restart the pooler container).
+4. Update `DATABASE_URL` in the hosting secret store and redeploy/restart the app.
+5. Verify: sign in, open Staff; confirm `audit_logs` receives `auth.signed_in_mfa`.
+6. If the new password is rejected: roll back to the previous password (still valid until step 2 is repeated).

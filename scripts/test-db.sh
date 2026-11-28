@@ -6,7 +6,7 @@ set -euo pipefail
 
 PG_BIN="${PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)}"
 DIR="${TEST_PG_DIR:-${TMPDIR:-/tmp}/alwasl-test-pg}"
-PORT="${TEST_PG_PORT:-54329}"
+PORT="${TEST_PG_PORT:-54339}"
 RUN_AS=()
 if [ "$(id -u)" = "0" ]; then
   id postgres >/dev/null 2>&1 || useradd -m postgres
