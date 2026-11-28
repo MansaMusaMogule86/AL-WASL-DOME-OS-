@@ -1,11 +1,11 @@
 # Project Status
 
-_Last updated: 2026-11-28 (Phase 01 verification on a real Supabase stack)_
+_Last updated: 2026-11-28 (local verification gate adopted; Phase 01 gate PASS)_
 
 | Phase | Status |
 |---|---|
 | 00 Architecture & specification | **Approved** ("Go", 2026-11-28) |
-| 01 Foundation | **All acceptance tests executed and passing on a real local Supabase stack. Outstanding: AC1 "in CI" half (B-09). Awaiting client sign-off.** |
+| 01 Foundation | **COMPLETE — gate PASS (`docs/verification/LAST_RUN.md`, commit `6c98aad`). Awaiting client sign-off.** |
 | 02 Facilities, availability, booking engine | Not started — blocked on Phase 01 acceptance and B-02 |
 | 03–11 | Not started |
 
@@ -13,7 +13,7 @@ _Last updated: 2026-11-28 (Phase 01 verification on a real Supabase stack)_
 
 | # | Criterion | Local result (this environment) | Needs CI |
 |---|---|---|---|
-| AC1 | install, build, lint, typecheck, unit, db, e2e pass locally **and in CI** | ✔ lint, typecheck, i18n, unit 126/126, db 75/75 (plain PG) **and 75/75 on real Supabase**, build, bundle scan, **e2e 19/19 on real Supabase** | ✘ CI cannot start (B-09) |
+| AC1 | install, build, lint, typecheck, unit, db, e2e pass locally **and in CI** | ✔ lint, typecheck, i18n, unit 126/126, db 75/75 (plain PG) **and 75/75 on real Supabase**, build, bundle scan, **e2e 19/19 on real Supabase** | ✔ gate = `pnpm verify` (D-032) — PASS |
 | AC2 | Org A cannot read/write org B; DB denies without permission even if app check bypassed | ✔ plain PG **and real Supabase** | — |
 | AC3 | Composite FKs reject cross-org references | ✔ | — |
 | AC4 | audit_logs UPDATE/DELETE rejected; membership/role changes audited | ✔ (also TRUNCATE; even the migration role) | — |
@@ -23,7 +23,14 @@ _Last updated: 2026-11-28 (Phase 01 verification on a real Supabase stack)_
 | AC8 | Money/date tests cover rounding and Asia/Dubai midnight | ✔ incl. exhaustive sweeps (0–100 000 fils, every hour of a year) | — |
 | AC9 | No secrets in repo; `.env.example` complete | ✔ gitleaks v8.21.2 over full history: 1 finding = RFC 6238 public test vector → reviewed exception (`.gitleaksignore`); clean after | — |
 
-## CI evidence
+## Gate evidence (D-032 — replaces hosted CI)
+`pnpm verify` on commit `6c98aad` (2026-11-28 21:43 UTC): **PASS, 16/16 steps** — install, lint, typecheck, i18n (159 keys),
+unit 126/126, build, bundle-secret canary scan, dependency audit, DB 77/77 on plain PostgreSQL, real Supabase stack,
+DB 77/77 on real Supabase direct, **DB 77/77 through the Supavisor transaction pooler** (every transaction asserted to arrive
+via the pooler), demo seed, E2E 19/19 incl. the full MFA staff journey, gitleaks clean. Report: `docs/verification/LAST_RUN.md`.
+Note: documentation files were edited while that run was in progress; tested code is identical to the commit.
+
+## Hosted CI history (superseded)
 Run [#1](https://github.com/MansaMusaMogule86/AL-WASL-DOME-OS-/actions/runs/46176517180) on commit `ea1e081`:
 **all jobs failed in ~2 s without being assigned a runner** (`runner_id: 0`, no logs, empty check output; `supabase`
 skipped as dependent). The workflow parsed (4 jobs were created), so this is an account-level condition — typically an
@@ -48,6 +55,11 @@ ran Postgres 17.11 + Supabase Auth v2.197.0 + Kong locally. Results, all genuine
 - ui.shadcn.com registry blocked → components hand-authored (D-024).
 - ~~Real-auth E2E only in CI~~ — resolved: executed locally on a real Supabase stack (see above). R-24 closed.
 
+## Pooler verification (R-23, closed)
+Through real Supavisor 2.9.13 (transaction mode) the suite exposed a genuine bug: with postgres.js pipelining, plain queries
+hung once concurrency exceeded the pool. Fixed with `max_pipeline: 1` (D-033). Also found: the pooler caches password
+verifiers, so rotating `app_server`'s password needs a pooler refresh — runbook in SECURITY.md §14.
+
 ## Blockers
 | ID | Blocker | Needed from | Blocks |
 |---|---|---|---|
@@ -59,8 +71,8 @@ ran Postgres 17.11 + Supabase Auth v2.197.0 + Kong locally. Results, all genuine
 | B-06 | Hosting region + PDPL review (D-016) | Client legal | Any real data |
 | B-07 | Accountant review (VAT, revenue recognition, wallet) | Client | Phase 04 |
 | B-08 | Native Arabic review of UI copy (R-25) | Client | Launch |
-| B-09 | GitHub Actions jobs not starting (account billing/limits) — check Settings → Billing & plans → Actions | Repo owner | **Phase 01 sign-off** |
+| ~~B-09~~ | ~~GitHub Actions jobs not starting~~ — **resolved by D-032** (client declined paid GitHub; local gate `pnpm verify`) | — | — |
 
 ## Next phase
 Phase 02 (facilities, availability, booking engine) after client sign-off of Phase 01 and resolution of **B-02**.
-B-09 should be fixed so CI guards every later change.
+Run `pnpm verify --quick` before every push and the full `pnpm verify` at every phase gate (R-31).
