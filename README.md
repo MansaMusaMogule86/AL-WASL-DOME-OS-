@@ -8,17 +8,23 @@ Sports facility operating system for **Al Wasl Dome**, Dubai — developed by Ma
 Next.js 16 (App Router) · React 19 · TypeScript 6 (strict) · Tailwind CSS 4 · Radix UI · next-intl (English / Arabic RTL) ·
 Supabase (PostgreSQL, Auth with TOTP MFA) · Drizzle ORM · PostgreSQL Row-Level Security · Vitest · Playwright · pnpm.
 
-## Getting started (local)
+## Getting started (local — Windows, macOS, Linux)
+Prerequisites: **Node 22**, **pnpm** (`npm i -g pnpm`), **Docker Desktop** (running).
+
 ```bash
 pnpm install
-supabase start                      # local Supabase stack (Docker) — applies supabase/migrations
-cp .env.example .env.local          # fill values from `supabase status`
-psql "$ADMIN_DATABASE_URL" -c "alter role app_server login password '<local-only password>'"
-pnpm seed:demo                      # optional DEMO organization
-pnpm dev
+pnpm local:setup     # starts local Supabase, writes .env.local, loads DEMO data, prints demo sign-ins
+pnpm dev             # http://localhost:3000/en
 ```
+
+- Sign in with a printed demo account (e.g. `demo.owner@example.com`). The first sign-in asks you to set up an
+  authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…) — staff accounts require two-factor.
+- Re-running `pnpm local:setup -- --force` rewrites `.env.local` and prints **new** demo passwords.
+- If you start the app without configuration, protected pages redirect to **/setup**, which lists what is missing.
+- Everything is local: no hosted Supabase project, no real data. Stop it with `npx supabase@2.122.1 stop`.
+
 The app connects to PostgreSQL as `app_server`, which has no table privileges of its own; all access goes through
-Row-Level Security as the signed-in user. Staff must enrol an authenticator app (MFA) before reaching the dashboard.
+Row-Level Security as the signed-in user.
 
 ## Documentation
 Architecture, decisions and phase gates live in [`docs/`](docs). Start with [`CLAUDE.md`](CLAUDE.md) and

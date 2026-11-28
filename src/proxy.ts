@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { missingRequiredEnv } from "@/config/env-check";
 import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, negotiateLocale, splitLocale } from "@/i18n/config";
 import { buildCsp, generateNonce, STATIC_SECURITY_HEADERS } from "@/lib/security/csp";
 
@@ -12,7 +13,7 @@ import { buildCsp, generateNonce, STATIC_SECURITY_HEADERS } from "@/lib/security
  */
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const { locale } = splitLocale(pathname);
+  const { locale, rest } = splitLocale(pathname);
 
   if (!locale) {
     const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value;
@@ -20,6 +21,15 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = `/${target ?? DEFAULT_LOCALE}${pathname === "/" ? "" : pathname}`;
     url.search = search;
+    return withSecurityHeaders(NextResponse.redirect(url), null);
+  }
+
+  // Not configured (e.g. `pnpm dev` without .env.local): explain instead of crashing.
+  // The public home page and the setup page itself stay reachable.
+  if (rest !== "/" && rest !== "/setup" && missingRequiredEnv().length > 0) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}/setup`;
+    url.search = "";
     return withSecurityHeaders(NextResponse.redirect(url), null);
   }
 

@@ -38,7 +38,20 @@ function password() {
 
 try {
   const [exists] = await sql`select id from app.organizations where slug = ${SLUG}`;
-  if (exists) {
+  if (exists && process.env.DEMO_RESET_PASSWORDS === "1") {
+    // Local convenience (used by `pnpm local:setup`): new random passwords for the DEMO staff.
+    const credentials: string[] = [];
+    for (const role of STAFF_ROLES) {
+      const email = `demo.${role}@example.com`;
+      const [u] = await sql`select id from auth.users where email = ${email}`;
+      if (!u) continue;
+      const pw = password();
+      const { error } = await auth.updateUserById(u.id as string, { password: pw });
+      if (error) throw new Error(`reset ${email}: ${error.message}`);
+      credentials.push(`${role.padEnd(12)} ${email}  ${pw}`);
+    }
+    console.log("DEMO organization already existed; passwords reset (shown once):\n" + credentials.join("\n"));
+  } else if (exists) {
     console.log("Demo organization already exists; nothing to do.");
   } else {
     const credentials: string[] = [];
