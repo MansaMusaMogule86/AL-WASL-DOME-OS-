@@ -26,7 +26,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const last = page.at(-1);
 
   return (
-    <div className="grid w-full gap-5">
+    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <Panel data-tour="audit-log">
         {page.length === 0 ? (

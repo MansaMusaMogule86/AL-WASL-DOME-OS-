@@ -45,7 +45,7 @@ export default async function FacilitiesPage({ searchParams }: { searchParams: P
   const today = businessDateOf(new Date());
 
   return (
-    <div className="grid w-full gap-5">
+    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
       {allDemo ? (
@@ -143,7 +143,7 @@ export default async function FacilitiesPage({ searchParams }: { searchParams: P
                       </span>
                     </div>
                     {slots.length > 0 ? (
-                      <ol className="flex gap-0.5 overflow-x-auto pb-1" dir="ltr">
+                      <ol className="relative flex gap-0.5 overflow-x-auto pb-1" dir="ltr">
                         {slots.map((s) => (
                           <li
                             key={s.start}

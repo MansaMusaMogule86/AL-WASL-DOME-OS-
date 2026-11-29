@@ -22,7 +22,7 @@ export default async function AcademyContactsPage({ searchParams }: { searchPara
   const contacts = await listAllContacts(actor, q || undefined);
 
   return (
-    <div className="grid w-full gap-5">
+    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
       <PageHeader title={tn("items.academyContacts")} />
       <form method="get" role="search" className="flex max-w-md gap-2">
         <label className="sr-only" htmlFor="contact-q">{t("directory.search")}</label>

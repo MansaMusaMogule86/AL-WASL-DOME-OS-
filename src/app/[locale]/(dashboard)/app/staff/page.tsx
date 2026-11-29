@@ -28,7 +28,7 @@ export default async function StaffPage() {
   const orgName = locale === "ar" ? actor.organization.displayNameAr : actor.organization.displayNameEn;
 
   return (
-    <div className="grid w-full gap-5">
+    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
       <PageHeader
         title={t("title")}
         subtitle={t("subtitle", { organization: orgName })}

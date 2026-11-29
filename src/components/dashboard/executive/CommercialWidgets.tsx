@@ -80,7 +80,7 @@ export function UpcomingGamesWidget({
 
       {academies.length > 0 ? (
         <div className="flex items-center justify-between gap-2 border-t pt-2.5">
-          <div className="flex items-center gap-1.5 overflow-x-auto">
+          <div className="relative flex items-center gap-1.5 overflow-x-auto">
             {academies.slice(0, 6).map((a) => (
               <Link
                 key={a.id}

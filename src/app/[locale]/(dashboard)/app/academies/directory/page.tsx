@@ -56,7 +56,7 @@ export default async function AcademyDirectoryPage({ searchParams }: { searchPar
     );
 
   return (
-    <div className="grid w-full gap-5">
+    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
       <div data-tour="academy-directory">
         <PageHeader
           title={t("directory.title")}

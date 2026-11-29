@@ -107,7 +107,7 @@ export default async function AcademyProfilePage({
 
       {a.archivedAt ? <Alert tone="warning">{t("profile.archivedBanner")}</Alert> : null}
 
-      <nav aria-label={t("title")} className="-mx-1 flex gap-1 overflow-x-auto border-b px-1">
+      <nav aria-label={t("title")} className="relative -mx-1 flex gap-1 overflow-x-auto border-b px-1">
         {TABS.map((k) => (
           <Link
             key={k}
