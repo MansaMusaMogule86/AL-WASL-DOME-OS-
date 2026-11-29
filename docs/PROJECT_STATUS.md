@@ -17,6 +17,7 @@ _Last updated: 2026-11-29 (sports & events part 2, D-051; Phase 02 awaiting B-02
 | 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
 
 ## Sports & events part 2 (2026-11-29) — evidence
+**Full gate `pnpm verify` PASS on `38a2b6b`** (unit 251, DB 222 × plain PG / real Supabase / pooler, E2E 36, gitleaks clean).
 Owner-authorized (D-051). Migration `20261129001600_sports_events_2.sql`.
 - DB (plain PostgreSQL 17): **222/222** incl. `sports-2` **5/5** — goals ≤ score, wrong team/player refused, result
   below recorded goals refused, soft removal, derived stats; 8 teams → 2 snake-seeded groups → 12 group matches →
