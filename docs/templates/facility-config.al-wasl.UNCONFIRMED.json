@@ -1,5 +1,5 @@
 {
-  "_README": "TEMPLATE — NOT CONFIRMED (B-02). Prices below were given by Al Wasl over WhatsApp on 2026-11-29 and are ASSUMED to be per hour, VAT-inclusive, same every day; the app prices per 30-minute slot, so pricePerSlotMinor = hourly price / 2 in fils (550 AED/h -> 27500). Still to confirm: per hour?, VAT, weekend/late-night prices, opening and closing hours (null below), the party-area price basis, outdoor pitch count. Then set confirmedBy/confirmedOn. The importer rejects nulls and missing sign-off. Validate with: pnpm facilities:import -- --file <file> --dry-run",
+  "_README": "TEMPLATE — NOT CONFIRMED (B-02). Prices below were given by Al Wasl over WhatsApp on 2026-11-29 and are per hour (confirmed by Al Wasl 2026-11-29); ASSUMED VAT-inclusive, same every day; the app prices per 30-minute slot, so pricePerSlotMinor = hourly price / 2 in fils (550 AED/h -> 27500). Still to confirm: VAT, weekend/late-night prices, opening and closing hours (null below), the party-area price basis, outdoor pitch count. Then set confirmedBy/confirmedOn. The importer rejects nulls and missing sign-off. Validate with: pnpm facilities:import -- --file <file> --dry-run",
   "organizationSlug": "al-wasl-dome",
   "isDemo": false,
   "confirmedBy": null,
@@ -328,6 +328,7 @@
     "Full Dome 9-a-side": "945 AED before 17:00, 1150 AED after 17:00",
     "Outdoor 5-a-side": "420 and 320 AED (assumed 320 before 17:00, 420 after — to confirm)",
     "Party area": "500 AED per booking (basis to confirm: per booking or per hour, and for how long)",
-    "Payment (as stated)": "monthly bank transfer — context to confirm (regular/academy bookings vs walk-ins); payments are Phase 04"
+    "Payment (as stated)": "monthly bank transfer — context to confirm (regular/academy bookings vs walk-ins); payments are Phase 04",
+    "Basis": "per hour (confirmed 2026-11-29)"
   }
 }
