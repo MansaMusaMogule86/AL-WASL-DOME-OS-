@@ -28,7 +28,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   return (
     <div className="grid w-full gap-5">
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
-      <Panel>
+      <Panel data-tour="audit-log">
         {page.length === 0 ? (
           <div className="p-4">
             <EmptyState title={t("empty")} />

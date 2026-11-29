@@ -59,7 +59,7 @@ export default async function FacilitiesPage({ searchParams }: { searchParams: P
         <EmptyState title={t("empty")} description={t("emptyHint")} />
       ) : (
         <>
-          <Panel aria-labelledby="resources-heading">
+          <Panel aria-labelledby="resources-heading" data-tour="facilities-grid">
             <h2 id="resources-heading" className="border-b px-4 py-3 font-medium">
               {t("resources")}
             </h2>

@@ -67,3 +67,43 @@ All CRM tables, badges, dates, and financial figures follow these mandatory rule
 - **Financial values (`CurrencyCell`)**: Format AED consistently (`AED 2,850.00`), right-aligned (`text-end`), `tabular-nums`, distinguishing confirmed zero balances from unavailable (`—` with tooltip).
 - **Table density & scrolling**: Standard rows `60px` (`h-[60px]`), optional compact `48px` (`h-12`), sticky headers, optional sticky primary identifier column, internal horizontal scroll container (`overflow-x-auto`) with zero page-level overflow.
 - **Academy logos**: `38×38px` square container in table rows, `object-contain`, centered padding, neutral white background, automatic initials fallback.
+
+
+## Layout Stability & Interaction Rules
+
+Every dashboard and CRM component must adhere to zero-shift interaction rules:
+
+- **Zero hover layout shifts**: Hover, focus, and selection states may only change color, background, border color, opacity, or subtle shadow — never width, height, padding, margin, border thickness, or scale (`transition-all` and `hover:scale-*` are forbidden on operational cards).
+- **Floating chart tooltips**: Chart hover/focus tooltips must render in an absolute overlay (`pointer-events-none`) above the plot area. Never conditionally mount an in-flow info bar above or below a chart on hover.
+- **Aligned operational columns**: Side-by-side desktop dashboard columns use `items-stretch` with flex column children so adjacent sections (e.g. Live Booking Calendar beside Live Pitch Status + Booked Value Trend) align cleanly at both top and bottom edges.
+- **Shared controls & thin scrollbars**: Use `SegmentedControl` (`src/components/ui/segmented-control.tsx`) for `7D/30D/90D` and `Day/Week` toggles (`focus-visible` ring only), and `.alwasl-scroll` (`6px` thin scrollbar + `scrollbar-gutter: stable`) on internal scrolling panels and calendars.
+- **Human-readable axes & availability**: Display formatted dates (`29 Nov`) and currency (`AED 1,050`) on chart axes, and concise single-line availability (`Opens at 8:00 AM`, `Available now`, `Booked until 9:00 PM`) without truncating short facility names (`Pitch 1`, `Pitch 2`, `Pitch 3`).
+
+## Global Overlay & Z-Index Architecture
+
+All overlays use CSS custom property layers defined in `src/app/globals.css` to guarantee predictable stacking and zero accidental overlap:
+
+| Layer Token | Value | Usage |
+|---|---|---|
+| `--z-sticky` | `10` | Sticky table headers and calendar time columns |
+| `--z-header` | `20` | Global sticky application header |
+| `--z-tooltip` | `25` | Floating chart and UI tooltips (`pointer-events-none`) |
+| `--z-sidebar-backdrop` | `35` | Mobile navigation sidebar backdrop |
+| `--z-sidebar` | `40` | Navigation sidebar |
+| `--z-drawer` | `45` | Portal slide-over drawers (Al Wasl Intelligence drawer below `2xl`, Booking Detail drawer) |
+| `--z-popover` | `50` | Portal dropdown menus, comboboxes, popovers (Radix `Portal`) |
+| `--z-modal` | `60` | Modal dialogs and Command Palette (`DialogContent`) |
+| `--z-toast` | `70` | Toast notifications and skip-to-content focus links |
+
+### AI Assistant Placement Rules
+- **No floating launcher buttons**: Never render a `position: fixed` chatbot bubble over charts, tables, calendar grids, or controls.
+- **Global header & sidebar triggers**: Al Wasl Intelligence is toggled from the compact header control (`data-testid="header-intelligence-trigger"`) and the Command Center sidebar item (`data-testid="sidebar-intelligence-trigger"`), backed by a single shared `IntelligenceProvider`.
+- **Responsive docking**: Wide desktops (`>= 1536px` / `2xl`) dock a dedicated `328px` workspace panel beside the dashboard; smaller viewports open an accessible portal drawer (`max-w-[360px]`) that unmounts completely when closed (zero invisible overlays), dismisses on `Escape` or backdrop click, and restores keyboard focus to its triggering button.
+
+## Al Wasl Guide (Interactive Product Tours & Training)
+
+Every new CRM module released in future phases MUST satisfy these permanent Al Wasl Guide requirements:
+- **Stable semantic targets**: Annotate principal page headers, filters, tables, calendars, and primary action groups with `data-tour="<target-id>"` registered in `src/modules/guide/types.ts` (`TOUR_TARGETS`). Never target generated Tailwind classes, fragile DOM positions, or translated text.
+- **Typed registry & i18n parity**: Register module tutorials in `src/modules/guide/registry.ts` with explicit `requiredPermissions`, `availability`, and bilingual `en`/`ar` keys verified by `tests/unit/guide.test.ts` and `pnpm i18n:check`.
+- **Safe non-mutating automation**: Automated tours and Presentation Mode may only invoke allowlisted safe UI actions (`SafeTourAction`) and must never create, modify, or confirm production bookings, payments, refunds, payouts, or notifications.
+- **No floating launchers**: Trigger guides strictly via the global header Help & Training menu (`data-tour="guide-button"`), first-login post-MFA welcome dialog, or the Training Center (`/app/training`).

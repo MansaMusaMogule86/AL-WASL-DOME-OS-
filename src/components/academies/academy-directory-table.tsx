@@ -64,7 +64,7 @@ export function AcademyDirectoryTable({ rows, locale, canManage, total }: Academ
   };
 
   return (
-    <div className="grid gap-3">
+    <div data-tour="academy-table" className="grid gap-3">
       <DataTableToolbar>
         <p className="text-xs text-muted-foreground">{t("directory.results", { count: total })}</p>
         <ColumnVisibilityMenu

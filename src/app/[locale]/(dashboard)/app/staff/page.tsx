@@ -36,7 +36,7 @@ export default async function StaffPage() {
       />
       {!canManage ? <Alert>{t("noPermission")}</Alert> : null}
 
-      <Panel aria-labelledby="members-heading">
+      <Panel aria-labelledby="members-heading" data-tour="staff-directory">
         <h2 id="members-heading" className="border-b px-4 py-3 font-medium">
           {t("members")}
         </h2>

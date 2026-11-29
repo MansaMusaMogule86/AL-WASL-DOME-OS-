@@ -18,6 +18,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { DropdownMenu as DM } from "radix-ui";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AcademyLogo } from "@/components/academies/academy-logo";
+import { GuideHeaderMenu } from "@/components/guide/guide-header-menu";
+import { TourProvider } from "@/components/guide/tour-provider";
+import { TourWelcomeDialog } from "@/components/guide/tour-welcome-dialog";
 import { Brand } from "@/components/shared/brand";
 import { LanguageSwitch } from "@/components/shared/language-switch";
 import { ThemeSwitcher } from "@/components/shared/theme-switcher";
@@ -26,6 +29,8 @@ import { Badge } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 import type { AcademySummary } from "@/modules/academies/server/queries";
 import { signOutAction } from "@/modules/authentication/actions";
+import type { GuideStatePayload } from "@/modules/guide/types";
+import { IntelligenceProvider, useIntelligence } from "./intelligence-context";
 import type { LiveNavItem, NavIcon, NavSection } from "./nav";
 
 const ICONS: Record<NavIcon, typeof UsersIcon> = {
@@ -77,6 +82,8 @@ const menuItem =
 export interface AppShellProps {
   locale: "en" | "ar";
   nav: NavSection[];
+  permissionList?: string[];
+  initialGuideState?: GuideStatePayload;
   academies?: AcademySummary[];
   organizationName: string;
   roleName: string;
@@ -85,10 +92,38 @@ export interface AppShellProps {
   children: ReactNode;
 }
 
-export function AppShell({ locale, nav, academies = [], organizationName, roleName, userLabel, isDemo, children }: AppShellProps) {
+const FALLBACK_GUIDE_STATE: GuideStatePayload = {
+  progress: [],
+  preferences: {
+    dismissedWelcomeVersion: "1.0",
+    narrationEnabled: false,
+    narrationRate: 1,
+    narrationVoice: null,
+    autoAdvanceSeconds: 6,
+  },
+};
+
+export function AppShell(props: AppShellProps) {
+  return (
+    <IntelligenceProvider locale={props.locale}>
+      <TourProvider
+        locale={props.locale}
+        permissionList={props.permissionList ?? []}
+        initialGuideState={props.initialGuideState ?? FALLBACK_GUIDE_STATE}
+      >
+        <AppShellInner {...props} />
+        <TourWelcomeDialog />
+      </TourProvider>
+    </IntelligenceProvider>
+  );
+}
+
+function AppShellInner({ locale, nav, academies = [], organizationName, roleName, userLabel, isDemo, children }: AppShellProps) {
   const t = useTranslations("nav");
   const tc = useTranslations("common");
   const ts = useTranslations("shortcuts");
+  const te = useTranslations("executive");
+  const intelligence = useIntelligence();
   const pathname = usePathname();
   const router = useRouter();
   const { setTheme } = useTheme();
@@ -167,6 +202,33 @@ export function AppShell({ locale, nav, academies = [], organizationName, roleNa
                 const Icon = ICONS[item.icon];
                 const label = t(`items.${item.key}`);
                 if (item.status === "planned") {
+                  if (item.key === "intelligence") {
+                    const aiActive = intelligence.isOpen;
+                    return (
+                      <li key={item.key}>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            setMobileOpen(false);
+                            intelligence.toggle(e.currentTarget);
+                          }}
+                          aria-expanded={aiActive}
+                          aria-pressed={aiActive}
+                          aria-controls="alwasl-intelligence-panel"
+                          title={collapsed ? label : undefined}
+                          data-testid="sidebar-intelligence-trigger"
+                          className={cn(
+                            "flex h-9 w-full items-center gap-3 rounded-control px-3 text-[13px] font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-white",
+                            collapsed && "lg:justify-center lg:px-0",
+                            aiActive && "bg-sidebar-accent text-brand",
+                          )}
+                        >
+                          <Icon className="size-4 shrink-0 text-brand" aria-hidden />
+                          <span className={cn("truncate", collapsed && "lg:sr-only")}>{label}</span>
+                        </button>
+                      </li>
+                    );
+                  }
                   // Not built: visibly inert, no link, no fake functionality. Readiness details live on /app/readiness.
                   return (
                     <li key={item.key} className={cn(collapsed && "lg:hidden")}>
@@ -214,15 +276,16 @@ export function AppShell({ locale, nav, academies = [], organizationName, roleNa
     <div className="flex min-h-dvh">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus:rounded-control focus:bg-background focus:px-3 focus:py-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-[var(--z-toast)] focus:rounded-control focus:bg-background focus:px-3 focus:py-2"
       >
         {t("skipToContent")}
       </a>
 
       {/* Sidebar — black in every theme */}
       <aside
+        data-tour="sidebar-nav"
         className={cn(
-          "fixed inset-y-0 start-0 z-40 flex w-[240px] flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200 lg:sticky lg:top-0 lg:h-dvh",
+          "fixed inset-y-0 start-0 z-[var(--z-sidebar)] flex w-[240px] flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200 lg:sticky lg:top-0 lg:h-dvh",
           collapsed && "lg:w-[68px]",
           mobileOpen ? "flex" : "hidden lg:flex",
         )}
@@ -257,13 +320,13 @@ export function AppShell({ locale, nav, academies = [], organizationName, roleNa
         <button
           type="button"
           aria-label={tc("close")}
-          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-[var(--z-sidebar-backdrop)] bg-black/50 lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur sm:px-4">
+        <header className="sticky top-0 z-[var(--z-header)] flex h-14 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur sm:px-4">
           <button
             type="button"
             className="rounded-control p-2 hover:bg-muted lg:hidden"
@@ -290,6 +353,39 @@ export function AppShell({ locale, nav, academies = [], organizationName, roleNa
                 {tc("demo")}
               </Badge>
             ) : null}
+
+            {/* Global Al Wasl Intelligence toggle */}
+            <button
+              type="button"
+              onClick={(e) => intelligence.toggle(e.currentTarget)}
+              aria-label={t("items.intelligence")}
+              aria-expanded={intelligence.isOpen}
+              aria-pressed={intelligence.isOpen}
+              aria-controls="alwasl-intelligence-panel"
+              title={t("items.intelligence")}
+              data-tour="intelligence-button"
+              data-testid="header-intelligence-trigger"
+              className={cn(
+                "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-control border px-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:px-2.5",
+                intelligence.isOpen
+                  ? "border-brand bg-brand text-brand-foreground hover:bg-brand-hover"
+                  : "border-border bg-surface-raised text-foreground hover:border-brand/70 hover:bg-muted",
+              )}
+            >
+              <span
+                className={cn(
+                  "inline-flex size-4 shrink-0 items-center justify-center rounded-[4px]",
+                  intelligence.isOpen ? "bg-black/15 text-brand-foreground" : "bg-brand text-brand-foreground",
+                )}
+              >
+                <SparklesIcon className="size-3" aria-hidden />
+              </span>
+              <span className="hidden whitespace-nowrap lg:inline">{te("ai.shortTitle")}</span>
+            </button>
+
+            {/* Al Wasl Guide — Help & Training menu */}
+            <GuideHeaderMenu />
+
             <button
               type="button"
               onClick={() => setHelpOpen(true)}
@@ -305,7 +401,7 @@ export function AppShell({ locale, nav, academies = [], organizationName, roleNa
                 <InboxIcon className="size-4" aria-hidden />
               </DM.Trigger>
               <DM.Portal>
-                <DM.Content align="end" sideOffset={8} className="z-50 w-72 rounded-panel border bg-popover p-3 text-sm shadow-lg">
+                <DM.Content align="end" sideOffset={8} className="z-[var(--z-popover)] w-72 rounded-panel border bg-popover p-3 text-sm shadow-lg">
                   <p className="font-medium">{t("items.inbox")}</p>
                   <p className="mt-1 text-muted-foreground">{t("notAvailable")}</p>
                 </DM.Content>
@@ -318,7 +414,7 @@ export function AppShell({ locale, nav, academies = [], organizationName, roleNa
                 <BellIcon className="size-4" aria-hidden />
               </DM.Trigger>
               <DM.Portal>
-                <DM.Content align="end" sideOffset={8} className="z-50 w-72 rounded-panel border bg-popover p-3 text-sm shadow-lg">
+                <DM.Content align="end" sideOffset={8} className="z-[var(--z-popover)] w-72 rounded-panel border bg-popover p-3 text-sm shadow-lg">
                   <p className="font-medium">{t("items.notifications")}</p>
                   <p className="mt-1 text-muted-foreground">{t("notificationsUnavailable")}</p>
                 </DM.Content>
@@ -340,7 +436,7 @@ export function AppShell({ locale, nav, academies = [], organizationName, roleNa
                 <ChevronDownIcon className="hidden size-3.5 text-muted-foreground lg:block" aria-hidden />
               </DM.Trigger>
               <DM.Portal>
-                <DM.Content align="end" sideOffset={8} className="z-50 w-64 rounded-panel border bg-popover p-1.5 shadow-lg">
+                <DM.Content align="end" sideOffset={8} className="z-[var(--z-popover)] w-64 rounded-panel border bg-popover p-1.5 shadow-lg">
                   <div className="px-2.5 py-2 text-xs">
                     <p className="truncate text-sm font-medium">{userLabel}</p>
                     <p className="text-muted-foreground">

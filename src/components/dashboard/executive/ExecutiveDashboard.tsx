@@ -1,6 +1,5 @@
 "use client";
 
-import { SparklesIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -43,8 +42,6 @@ export function ExecutiveDashboard({ locale, initialData, permissions }: Executi
   const [calendarLoading, setCalendarLoading] = useState(false);
   const [selectedResourceFilter, setSelectedResourceFilter] = useState<string>("all");
   const [createDraft, setCreateDraft] = useState<CreateBookingDraft | null>(null);
-  const [aiCollapsed, setAiCollapsed] = useState(false);
-  const [aiMobileOpen, setAiMobileOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   const calendarSectionRef = useRef<HTMLDivElement>(null);
@@ -149,8 +146,8 @@ export function ExecutiveDashboard({ locale, initialData, permissions }: Executi
           <ExecutiveKpiGrid locale={locale} data={initialData} />
         </div>
 
-        {/* ROW 3: Live Booking Calendar (left 7 cols) BESIDE Pitch Status + Revenue Chart (right 5 cols) */}
-        <div ref={calendarSectionRef} className="col-span-12 min-w-0 xl:col-span-7">
+        {/* ROW 3: Live Booking Calendar (left 7 cols) BESIDE Pitch Status + Revenue Chart (right 5 cols) — aligned top & bottom */}
+        <div ref={calendarSectionRef} className="col-span-12 flex min-w-0 flex-col xl:col-span-7">
           <LiveBookingCalendar
             locale={locale}
             snapshot={calendar}
@@ -169,11 +166,12 @@ export function ExecutiveDashboard({ locale, initialData, permissions }: Executi
           />
         </div>
 
-        <div ref={pitchSectionRef} className="col-span-12 grid min-w-0 content-start gap-3.5 xl:col-span-5">
+        <div ref={pitchSectionRef} className="col-span-12 flex min-w-0 flex-col gap-3.5 xl:col-span-5">
           <LivePitchStatus
             resources={initialData.liveResources}
             academies={initialData.academies}
             locale={locale}
+            selectedResourceId={selectedResourceFilter}
             canCreateBooking={permissions.canCreateBooking}
             onBookResource={handleBookResource}
             onSelectCalendarResource={handleInspectResource}
@@ -211,14 +209,10 @@ export function ExecutiveDashboard({ locale, initialData, permissions }: Executi
         </div>
       </div>
 
-      {/* Collapsible Right-Side Al Wasl Intelligence Panel */}
+      {/* Dedicated Right-Side Al Wasl Intelligence Panel / Drawer (controlled via global header & sidebar) */}
       <IntelligencePanel
         locale={locale}
         data={initialData}
-        collapsed={aiCollapsed}
-        onToggleCollapse={() => setAiCollapsed((c) => !c)}
-        mobileOpen={aiMobileOpen}
-        onCloseMobile={() => setAiMobileOpen(false)}
         canCreateBooking={permissions.canCreateBooking}
         canManageAcademies={permissions.canManageAcademies}
         canViewAudit={permissions.canViewAudit}
@@ -226,17 +220,6 @@ export function ExecutiveDashboard({ locale, initialData, permissions }: Executi
         onQuickCreateBooking={handleQuickCreateBooking}
         onFocusOccupancy={() => pitchSectionRef.current?.scrollIntoView({ behavior: "smooth" })}
       />
-
-      {/* Floating AI trigger below 2xl */}
-      <button
-        type="button"
-        onClick={() => setAiMobileOpen(true)}
-        aria-label={t("ai.title")}
-        className="fixed bottom-5 end-5 z-30 inline-flex h-10 items-center gap-2 rounded-full bg-brand px-4 text-xs font-bold text-brand-foreground shadow-lg hover:bg-brand-hover 2xl:hidden"
-      >
-        <SparklesIcon className="size-4" aria-hidden />
-        <span>{t("ai.shortTitle")}</span>
-      </button>
     </div>
   );
 }

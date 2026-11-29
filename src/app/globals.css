@@ -57,6 +57,17 @@
   --radius-control: 6px;
   --radius-panel: 10px;
   --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05);
+
+  /* Global overlay z-index scale (docs/DESIGN_SYSTEM.md) */
+  --z-sticky: 10;
+  --z-header: 20;
+  --z-tooltip: 25;
+  --z-sidebar-backdrop: 35;
+  --z-sidebar: 40;
+  --z-drawer: 45;
+  --z-popover: 50;
+  --z-modal: 60;
+  --z-toast: 70;
 }
 
 .dark {
@@ -167,6 +178,35 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+  /* Thin, theme-aware scrollbars for scheduling & panel containers (no layout shift) */
+  .alwasl-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(113 113 122 / 0.45) transparent;
+    scrollbar-gutter: stable;
+  }
+  .alwasl-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .alwasl-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .alwasl-scroll::-webkit-scrollbar-thumb {
+    background-color: rgb(113 113 122 / 0.4);
+    border-radius: 9999px;
+  }
+  .alwasl-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(113 113 122 / 0.65);
+  }
+  .dark .alwasl-scroll {
+    scrollbar-color: rgb(161 161 170 / 0.35) transparent;
+  }
+  .dark .alwasl-scroll::-webkit-scrollbar-thumb {
+    background-color: rgb(161 161 170 / 0.32);
+  }
+  .dark .alwasl-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(161 161 170 / 0.55);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -176,4 +216,16 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Al Wasl Guide — Driver.js spotlight overlay integration (never shifts layout) */
+.alwasl-guide-popover {
+  z-index: 1000000010 !important;
+}
+.alwasl-guide-popover,
+.alwasl-guide-popover * {
+  pointer-events: auto !important;
+}
+.driver-popover.alwasl-driver-hidden {
+  display: none !important;
 }

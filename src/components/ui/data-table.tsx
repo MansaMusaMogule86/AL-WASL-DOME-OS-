@@ -177,7 +177,7 @@ export function ColumnVisibilityMenu({
         <DM.Content
           align="end"
           sideOffset={6}
-          className="z-50 w-56 rounded-panel border bg-popover p-1.5 text-sm shadow-lg"
+          className="z-[var(--z-popover)] w-56 rounded-panel border bg-popover p-1.5 text-sm shadow-lg"
         >
           {columns.map((c) => (
             <DM.CheckboxItem
@@ -247,7 +247,7 @@ export function DataTableRowActions({
         <DM.Content
           align="end"
           sideOffset={4}
-          className="z-50 min-w-44 rounded-panel border bg-popover p-1 text-xs shadow-lg"
+          className="z-[var(--z-popover)] min-w-44 rounded-panel border bg-popover p-1 text-xs shadow-lg"
         >
           {items.map((item) => {
             const cls = cn(

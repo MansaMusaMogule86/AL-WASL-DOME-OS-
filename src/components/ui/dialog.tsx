@@ -19,10 +19,10 @@ export function DialogContent({
 }: ComponentProps<typeof D.Content> & { title: string; description?: ReactNode; closeLabel: string }) {
   return (
     <D.Portal>
-      <D.Overlay className="fixed inset-0 z-50 bg-black/50" />
+      <D.Overlay className="fixed inset-0 z-[var(--z-modal)] bg-black/50" />
       <D.Content
         className={cn(
-          "fixed top-[12vh] left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 gap-4 rounded-panel border bg-surface-raised p-5 shadow-lg",
+          "fixed top-[12vh] left-1/2 z-[var(--z-modal)] grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 gap-4 rounded-panel border bg-surface-raised p-5 shadow-lg",
           className,
         )}
         {...props}

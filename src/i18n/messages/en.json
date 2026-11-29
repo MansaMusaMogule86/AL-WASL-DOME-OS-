@@ -159,6 +159,11 @@
   "auth": {
     "signInTitle": "Sign in",
     "signInSubtitle": "Staff access to Al Wasl Dome OS",
+    "welcomeBack": "Welcome back",
+    "workspaceSubtitle": "Sign in to your Al Wasl Dome workspace",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "secureStaffAccess": "Protected staff portal · Two-factor authentication required",
     "email": "Email",
     "password": "Password",
     "signIn": "Sign in",
@@ -827,6 +832,10 @@
       "nextBooking": "Next scheduled",
       "noActiveBooking": "No active booking right now",
       "nextSlot": "Next open slot",
+      "availableNow": "Available now",
+      "opensAt": "Opens at {time}",
+      "bookedUntil": "Booked until {time}",
+      "nextSlotTime": "Next slot {time}",
       "bookNow": "Book Now",
       "bookNext": "Book Next Slot",
       "inspect": "Inspect Schedule"
@@ -990,6 +999,262 @@
       "addAffiliate": "Add affiliate",
       "outstandingInvoices": "Review outstanding invoices",
       "unavailableHint": "Awaiting backend module readiness"
+    }
+  },
+  "guide": {
+    "brand": "Al Wasl Guide",
+    "headerButton": "Help & Training",
+    "headerShort": "Guide",
+    "welcome": {
+      "heading": "Welcome to Al Wasl Dome OS",
+      "description": "Your complete sports management workspace. Let us show you how everything works.",
+      "startTour": "Start Guided Tour",
+      "resumeTraining": "Resume Training",
+      "exploreOwn": "Explore on My Own",
+      "badge": "Interactive Onboarding"
+    },
+    "menu": {
+      "startAppTour": "Start application tour",
+      "tourThisPage": "Tour this page",
+      "resumeTutorial": "Resume tutorial",
+      "restartCompleted": "Restart completed tour",
+      "presentationMode": "Presentation mode",
+      "trainingCenter": "Browse Training Center",
+      "voiceNarration": "Voice narration",
+      "narrationOn": "On",
+      "narrationOff": "Off"
+    },
+    "controls": {
+      "stepProgress": "Step {current} of {total}",
+      "previous": "Previous",
+      "next": "Next",
+      "finish": "Finish",
+      "skip": "Skip tour",
+      "pause": "Pause",
+      "resume": "Resume",
+      "restart": "Restart",
+      "close": "Close guide",
+      "replayVoice": "Replay narration",
+      "toggleVoice": "Toggle voice narration",
+      "actionRequired": "Try it: interact with the highlighted control, or click Next to continue.",
+      "actionCompleted": "Great! Action completed.",
+      "presentationBanner": "Presentation Mode — Authorized demonstration records only (not live financial revenue).",
+      "missingTarget": "This section is not currently visible on screen. You can continue to the next step."
+    },
+    "modes": {
+      "automatic": "Automatic Tour",
+      "interactive": "Interactive Training",
+      "practice": "Practice Mode",
+      "presentation": "Presentation Mode"
+    },
+    "statuses": {
+      "not_started": "Not started",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "skipped": "Skipped",
+      "dismissed": "Dismissed"
+    },
+    "categories": {
+      "getting_started": "Getting Started",
+      "dashboard": "Dashboard",
+      "bookings": "Booking Management",
+      "facilities": "Facilities",
+      "customers": "Customers",
+      "academies": "Academies",
+      "finance": "Finance",
+      "affiliates": "Affiliates",
+      "ticketing": "Native Ticketing",
+      "games": "Football Games",
+      "marketing": "Marketing",
+      "intelligence": "Al Wasl Intelligence",
+      "administration": "Administration"
+    },
+    "center": {
+      "title": "Al Wasl Guide — Training Center",
+      "subtitle": "Interactive walkthroughs, operational training, and management demonstrations for Al Wasl Dome OS.",
+      "availableHeading": "Available Training Modules",
+      "completedHeading": "Completed Modules",
+      "upcomingHeading": "Upcoming Modules (Pending Phase Gate)",
+      "upcomingNotice": "These modules will unlock automatically once their backend phase passes acceptance. No fake data or unimplemented actions are simulated.",
+      "stepsCount": "{count} steps",
+      "minutes": "~{minutes} min",
+      "start": "Start",
+      "resume": "Resume",
+      "replay": "Replay",
+      "present": "Present",
+      "permissionLabel": "Permission: {permission}",
+      "narrationCardTitle": "Voice Narration & Playback Settings",
+      "narrationCardDesc": "Optional browser speech synthesis (English & Arabic). Sound never plays automatically without your consent.",
+      "narrationUnsupported": "Voice narration is not supported in this browser; silent text guidance remains active.",
+      "narrationRate": "Speaking speed",
+      "narrationVoice": "Voice",
+      "narrationDefaultVoice": "System default",
+      "autoAdvance": "Auto-advance delay",
+      "seconds": "{count}s",
+      "analyticsTitle": "Team Training Engagement",
+      "analyticsDisclaimer": "Engagement indicators only — tracks module completion and skipped steps, not operational certification.",
+      "startedStaff": "Started onboarding",
+      "completedStaff": "Completed onboarding",
+      "completionRate": "Completion rate",
+      "avgDuration": "Avg. completion time",
+      "skippedSteps": "Most skipped steps",
+      "noSkipped": "No skipped steps recorded yet."
+    },
+    "modules": {
+      "ownerQuickIntro": {
+        "title": "Executive Dashboard Introduction",
+        "description": "Quick guided orientation to navigation, live booking calendar, pitch status, booked value trend, and Al Wasl Intelligence."
+      },
+      "executiveFull": {
+        "title": "Full Cross-Page Executive Walkthrough",
+        "description": "End-to-end demonstration across Dashboard, Live Pitches, Academy Directory, and Staff Administration."
+      },
+      "receptionBooking": {
+        "title": "Reception Booking & Shared Resource Training",
+        "description": "Learn calendar filtering, available slots, and how Full Dome bookings share physical capacity with Pitches 1–3."
+      },
+      "facilitiesStatus": {
+        "title": "Dome Facilities & Live Pitch Status",
+        "description": "Monitor real-time availability across Pitch 1, Pitch 2, Pitch 3, Full Dome, Outdoor, and Party Area."
+      },
+      "academyDirectory": {
+        "title": "Academy Management & Verification",
+        "description": "Navigate the academy directory, filter operators, and distinguish verified venue associations from active contracts."
+      },
+      "intelligenceGuide": {
+        "title": "Al Wasl Intelligence Assistant",
+        "description": "Open the operational assistant from the header, run live read-only queries, and understand reporting scope."
+      },
+      "staffAdmin": {
+        "title": "Staff, Permissions & Audit Trail",
+        "description": "Review staff roles, MFA-enforced access control, and the immutable organization audit log."
+      },
+      "customersPending": {
+        "title": "Customer CRM, Memberships & Guardians",
+        "description": "Customer profiles, guardian links, packages, and loyalty workflows."
+      },
+      "financePending": {
+        "title": "Finance, Invoicing & Reconciliation",
+        "description": "Invoices, collected payments, refunds, credit notes, expenses, and cash register reconciliation."
+      },
+      "affiliatesPending": {
+        "title": "Affiliates, Referrals & Commissions",
+        "description": "Affiliate approval, referral links, QR codes, commission rules, pending/approved/paid ledgers, and payouts."
+      },
+      "ticketingPending": {
+        "title": "Native Event Ticketing & QR Check-in",
+        "description": "Al Wasl Dome native event publishing, ticket categories, orders, and QR attendance scanning."
+      },
+      "gamesPending": {
+        "title": "Organized Football Games & Tournaments",
+        "description": "Game creation, pitch allocation, player capacity, registrations, and tournament schedules."
+      },
+      "marketingPending": {
+        "title": "Communications, WhatsApp & Campaigns",
+        "description": "Unified inbox, WhatsApp notifications, promotions, and retention automations."
+      }
+    },
+    "steps": {
+      "welcome": {
+        "title": "Welcome to Al Wasl Dome OS",
+        "body": "This interactive guide highlights real controls in your authorized workspace without modifying any live bookings or financial records."
+      },
+      "sidebarNav": {
+        "title": "Global Navigation",
+        "body": "Switch between Command Center, Operations, Academies, and Administration. Items you are authorized to use are active; upcoming roadmap phases remain clearly marked."
+      },
+      "dashboardHero": {
+        "title": "Executive Overview Hero",
+        "body": "Monitor Al Wasl Dome operations in real time with quick actions to refresh live availability, open Academies, or start a new booking."
+      },
+      "dateRange": {
+        "title": "Reporting Period Controls",
+        "body": "Switch between 7D, 30D, and 90D windows to update KPI cards and the Booked Value Trend consistently."
+      },
+      "kpiGrid": {
+        "title": "Executive KPI Strip",
+        "body": "Track Booked Value, Total Bookings, Active Customers, and Pitch Occupancy in real time. Pending financial and affiliate KPIs stay transparently labeled until Phase 04/08."
+      },
+      "kpiBookedValue": {
+        "title": "Booked Value vs. Collected Revenue",
+        "body": "Displays the total AED value of confirmed bookings in the selected range. Collected cash and invoicing arrive in Phase 04 Finance."
+      },
+      "kpiOccupancy": {
+        "title": "Facility Occupancy",
+        "body": "Shows the percentage of available Dome pitch hours currently booked, calculated directly from the central booking engine."
+      },
+      "bookingCalendar": {
+        "title": "Live Booking Calendar",
+        "body": "View Day or Week availability across all Dome facilities. Every slot reflects authoritative database allocations with zero double-booking."
+      },
+      "facilityFilter": {
+        "title": "Filter by Facility",
+        "body": "Choose a specific pitch or Full Dome to inspect its dedicated schedule without stretching the layout."
+      },
+      "availableSlots": {
+        "title": "Available & Booked Slots",
+        "body": "Green Open cells indicate bookable 30-minute slots. Clicking an open slot opens a safe booking draft — training never auto-confirms real reservations."
+      },
+      "pitchStatus": {
+        "title": "Live Pitch Status (Pitches 1–3)",
+        "body": "Check immediate availability for Indoor Pitches 1, 2, and 3, along with concise next-slot times and one-click booking triggers."
+      },
+      "pitch1": {
+        "title": "Live Pitch 1 Status",
+        "body": "Each indoor pitch card displays real-time status, pitch layout graphic, and next open time without truncating facility names."
+      },
+      "secondaryFacilities": {
+        "title": "Full Dome, Outdoor & Party Area",
+        "body": "Select Full Dome, Outdoor, or Party Area to focus the calendar. Reserving the Full Dome automatically shares physical capacity with Pitches 1–3."
+      },
+      "fullDomeConflict": {
+        "title": "Shared Resource Conflict Protection",
+        "body": "Al Wasl Dome's central booking engine enforces physical overlap rules: a Full Dome reservation blocks Indoor Pitches 1, 2, and 3 automatically."
+      },
+      "revenueTrend": {
+        "title": "Booked Value Trend",
+        "body": "Hover or focus any day on the chart to inspect exact AED booked value and booking count in a zero-shift floating tooltip."
+      },
+      "intelligenceTrigger": {
+        "title": "Al Wasl Intelligence",
+        "body": "Open the operational assistant anytime from the global header or Command Center sidebar without obstructing charts or controls."
+      },
+      "intelligencePanel": {
+        "title": "Operational Assistant & Quick Actions",
+        "body": "Ask live questions about today's bookings, available pitches, or academies. Responses use only your authorized organization data."
+      },
+      "academyDirectory": {
+        "title": "Academy Directory",
+        "body": "Manage partner football and sports academies operating at Al Wasl Dome, complete with club crests, contacts, and verification evidence."
+      },
+      "academyFilters": {
+        "title": "Search & Filter Academies",
+        "body": "Filter academies by relationship status, verification status, or search term to focus on active tenants or prospective operators."
+      },
+      "academyVerification": {
+        "title": "Verification vs. Active Contracts",
+        "body": "Review verification badges carefully: Venue Associated and Prospective records are kept distinct from Confirmed Active Contracts."
+      },
+      "facilitiesGrid": {
+        "title": "Facility Schedule Grid",
+        "body": "Inspect detailed facility resources, operating hours, and bookings from the dedicated Facilities workspace."
+      },
+      "staffDirectory": {
+        "title": "Staff & Role-Based Access",
+        "body": "Manage team members, role assignments, and invitations. All staff roles enforce MFA and organization-level RLS."
+      },
+      "auditLog": {
+        "title": "Immutable Audit Log",
+        "body": "Every sensitive role, booking, and academy mutation is recorded in an append-only audit trail for compliance."
+      },
+      "practiceSafety": {
+        "title": "Safe Training Complete",
+        "body": "You completed the guided reception practice without modifying any production bookings. Transactional sandbox drills will unlock when isolated practice records are enabled."
+      },
+      "complete": {
+        "title": "Tour Complete",
+        "body": "You can replay this walkthrough, switch to Presentation Mode, or explore deeper role training anytime from the Guide menu in the header."
+      }
     }
   }
 }

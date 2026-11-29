@@ -57,35 +57,42 @@ export default async function AcademyDirectoryPage({ searchParams }: { searchPar
 
   return (
     <div className="grid w-full gap-5">
-      <PageHeader
-        title={t("directory.title")}
-        subtitle={t("directory.results", { count: total })}
-        actions={
-          <>
-            <Link className={linkBtn} href={href({ view: view === "cards" ? "table" : "cards" })}>
-              {t("directory.view")}: {view === "cards" ? t("directory.viewTable") : t("directory.viewCards")}
-            </Link>
-            <Link className={linkBtn} href={href({ archived: q.archived === "1" ? "0" : "1", page: 1 })}>
-              {q.archived === "1" ? t("directory.showActive") : t("directory.showArchived")}
-            </Link>
-            {can(actor, "academies.export") ? (
-              <a className={linkBtn} href={`/api/v1/academies/export${exportQuery ? `?${exportQuery}` : ""}`} download>
-                {t("directory.export")}
-              </a>
-            ) : null}
-            {can(actor, "academies.manage") ? (
-              <Link
-                href={`${base}/new`}
-                className="inline-flex h-9 items-center whitespace-nowrap rounded-control bg-brand px-3.5 text-xs font-semibold text-brand-foreground hover:bg-brand-hover"
-              >
-                {t("directory.create")}
+      <div data-tour="academy-directory">
+        <PageHeader
+          title={t("directory.title")}
+          subtitle={t("directory.results", { count: total })}
+          actions={
+            <>
+              <Link className={linkBtn} href={href({ view: view === "cards" ? "table" : "cards" })}>
+                {t("directory.view")}: {view === "cards" ? t("directory.viewTable") : t("directory.viewCards")}
               </Link>
-            ) : null}
-          </>
-        }
-      />
+              <Link className={linkBtn} href={href({ archived: q.archived === "1" ? "0" : "1", page: 1 })}>
+                {q.archived === "1" ? t("directory.showActive") : t("directory.showArchived")}
+              </Link>
+              {can(actor, "academies.export") ? (
+                <a className={linkBtn} href={`/api/v1/academies/export${exportQuery ? `?${exportQuery}` : ""}`} download>
+                  {t("directory.export")}
+                </a>
+              ) : null}
+              {can(actor, "academies.manage") ? (
+                <Link
+                  href={`${base}/new`}
+                  className="inline-flex h-9 items-center whitespace-nowrap rounded-control bg-brand px-3.5 text-xs font-semibold text-brand-foreground hover:bg-brand-hover"
+                >
+                  {t("directory.create")}
+                </Link>
+              ) : null}
+            </>
+          }
+        />
+      </div>
 
-      <form method="get" className="grid gap-3 rounded-panel border bg-surface p-3.5 sm:grid-cols-2 lg:grid-cols-6" role="search">
+      <form
+        method="get"
+        data-tour="academy-filters"
+        className="grid gap-3 rounded-panel border bg-surface p-3.5 sm:grid-cols-2 lg:grid-cols-6"
+        role="search"
+      >
         <input type="hidden" name="view" value={view} />
         <input type="hidden" name="archived" value={q.archived} />
         <label className="grid gap-1 text-xs font-medium lg:col-span-2">

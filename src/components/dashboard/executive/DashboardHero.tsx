@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";
 import type { DashboardRange } from "@/modules/dashboard/server/executive";
 
@@ -43,6 +44,7 @@ export function DashboardHero({
   return (
     <section
       aria-labelledby="exec-hero-title"
+      data-tour="dashboard-hero"
       className="relative isolate min-h-[128px] overflow-hidden rounded-panel border border-border/80 bg-[#090909] text-white sm:min-h-[144px]"
     >
       <Image
@@ -75,25 +77,15 @@ export function DashboardHero({
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <div
-            role="group"
-            aria-label={t("hero.rangeLabel")}
-            className="inline-flex items-center rounded-control border border-white/20 bg-black/55 p-0.5 backdrop-blur-xs"
-          >
-            {RANGES.map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => onRangeChange(r)}
-                aria-pressed={range === r}
-                className={cn(
-                  "h-7 rounded-[4px] px-2.5 text-xs font-medium transition-colors",
-                  range === r ? "bg-brand text-brand-foreground" : "text-white/85 hover:bg-white/10 hover:text-white",
-                )}
-              >
-                {t(`hero.ranges.${r}`)}
-              </button>
-            ))}
+          <div data-tour="date-range-controls">
+            <SegmentedControl
+              ariaLabel={t("hero.rangeLabel")}
+              value={range}
+              onChange={onRangeChange}
+              size="md"
+              tone="hero"
+              options={RANGES.map((r) => ({ value: r, label: t(`hero.ranges.${r}`) }))}
+            />
           </div>
 
           <button

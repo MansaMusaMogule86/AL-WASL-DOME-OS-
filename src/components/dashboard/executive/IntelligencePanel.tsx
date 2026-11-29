@@ -8,7 +8,6 @@ import {
   GraduationCapIcon,
   HandshakeIcon,
   PanelRightCloseIcon,
-  PanelRightOpenIcon,
   ReceiptIcon,
   RotateCcwIcon,
   ScrollTextIcon,
@@ -18,7 +17,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
+import { useIntelligence } from "@/components/dashboard/intelligence-context";
 import { Button } from "@/components/ui/button";
 import { formatMoney, isCurrencyCode, money } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -35,10 +36,6 @@ interface ChatMessage {
 export interface IntelligencePanelProps {
   locale: "en" | "ar";
   data: ExecutiveDashboardData;
-  collapsed: boolean;
-  onToggleCollapse: () => void;
-  mobileOpen: boolean;
-  onCloseMobile: () => void;
   canCreateBooking: boolean;
   canManageAcademies: boolean;
   canViewAudit: boolean;
@@ -49,16 +46,13 @@ export interface IntelligencePanelProps {
 
 /**
  * Deterministic, permission-aware operational assistant + Quick Actions.
- * Answers live booking, availability, occupancy, and academy questions strictly from
- * authorized server-computed metrics; honestly reports readiness for pending finance/affiliate/LLM phases.
+ * Controlled globally by the header Intelligence button and sidebar Command Center item.
+ * Docks as a dedicated 328px right workspace panel on wide desktops (2xl+) and opens as an
+ * accessible portal drawer on smaller viewports — never renders a floating overlay button.
  */
 export function IntelligencePanel({
   locale,
   data,
-  collapsed,
-  onToggleCollapse,
-  mobileOpen,
-  onCloseMobile,
   canCreateBooking,
   canManageAcademies,
   canViewAudit,
@@ -67,9 +61,27 @@ export function IntelligencePanel({
   onFocusOccupancy,
 }: IntelligencePanelProps) {
   const t = useTranslations("executive");
+  const { isWideDesktop, desktopOpen, drawerOpen, close, registerPanel } = useIntelligence();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const seqRef = useRef(0);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => registerPanel(), [registerPanel]);
+
+  // Escape closes the slide-over drawer and restores keyboard focus to the trigger button.
+  useEffect(() => {
+    if (!drawerOpen) return;
+    closeBtnRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen, close]);
 
   const fmtMoney = (minor: number, currency = "AED") =>
     isCurrencyCode(currency) ? formatMoney(money(BigInt(minor), currency), locale) : `${minor} ${currency}`;
@@ -207,13 +219,15 @@ export function IntelligencePanel({
             </button>
           ) : null}
           <button
+            ref={drawerOpen ? closeBtnRef : undefined}
             type="button"
-            onClick={mobileOpen ? onCloseMobile : onToggleCollapse}
+            onClick={() => close(true)}
             title={t("ai.collapse")}
             aria-label={t("ai.collapse")}
+            data-testid="intelligence-close-btn"
             className="rounded-control p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            {mobileOpen ? (
+            {drawerOpen ? (
               <XIcon className="size-4" aria-hidden />
             ) : (
               <PanelRightCloseIcon className="size-4 rtl:rotate-180" aria-hidden />
@@ -228,7 +242,7 @@ export function IntelligencePanel({
       </p>
 
       {/* Conversation feed / Suggested prompts */}
-      <div className="flex min-h-[200px] flex-1 flex-col gap-2.5 overflow-y-auto pe-0.5">
+      <div className="alwasl-scroll flex min-h-[200px] flex-1 flex-col gap-2.5 overflow-y-auto pe-0.5">
         {messages.length === 0 ? (
           <div className="grid gap-1.5">
             <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
@@ -377,47 +391,48 @@ export function IntelligencePanel({
 
   return (
     <>
-      {/* Desktop collapsible right rail — auto-collapses to drawer below 2xl (1536px) so laptop workspaces stay spacious */}
-      <aside
-        aria-label={t("ai.title")}
-        className={cn(
-          "hidden shrink-0 2xl:block",
-          collapsed ? "w-11" : "w-[292px]",
-        )}
-      >
-        {collapsed ? (
-          <div className="sticky top-[72px] flex flex-col items-center gap-2 rounded-panel border bg-surface-raised p-1.5">
-            <button
-              type="button"
-              onClick={onToggleCollapse}
-              title={t("ai.expand")}
-              aria-label={t("ai.expand")}
-              className="inline-flex size-8 items-center justify-center rounded-control bg-brand/15 text-brand hover:bg-brand/25"
-            >
-              <PanelRightOpenIcon className="size-4 rtl:rotate-180" aria-hidden />
-            </button>
-            <SparklesIcon className="size-4 text-brand" aria-hidden />
-          </div>
-        ) : (
-          <div className="sticky top-[72px] max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-panel border bg-surface-raised p-3.5">
-            {panelBody}
-          </div>
-        )}
-      </aside>
-
-      {/* Mobile / laptop slide-over drawer */}
-      {mobileOpen ? (
-        <div
-          role="dialog"
-          aria-modal="true"
+      {/* Dedicated right workspace panel on wide desktops (2xl+) */}
+      {isWideDesktop && desktopOpen ? (
+        <aside
+          id="alwasl-intelligence-panel"
           aria-label={t("ai.title")}
-          className="fixed inset-0 z-50 flex justify-end bg-black/60 2xl:hidden"
+          data-tour="intelligence-panel"
+          data-testid="intelligence-desktop-panel"
+          className="hidden w-[328px] shrink-0 2xl:block"
         >
-          <div className="h-full w-full max-w-sm overflow-y-auto border-s bg-popover p-4 shadow-2xl">
+          <div className="alwasl-scroll sticky top-[72px] flex h-[calc(100dvh-5.5rem)] flex-col overflow-y-auto rounded-panel border bg-surface-raised p-3.5">
             {panelBody}
           </div>
-        </div>
+        </aside>
       ) : null}
+
+      {/* Accessible portal slide-over drawer below 2xl — unmounted when closed so no overlay blocks interactions */}
+      {!isWideDesktop && drawerOpen && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              id="alwasl-intelligence-panel"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("ai.title")}
+              data-testid="intelligence-drawer"
+              className="fixed inset-0 z-[var(--z-drawer)] flex justify-end 2xl:hidden"
+            >
+              <button
+                type="button"
+                aria-label={t("ai.collapse")}
+                onClick={() => close(true)}
+                className="fixed inset-0 bg-black/60 backdrop-blur-[1px]"
+              />
+              <div
+                data-tour="intelligence-panel"
+                className="alwasl-scroll relative z-10 h-full w-full max-w-[360px] overflow-y-auto border-s bg-popover p-4 shadow-2xl"
+              >
+                {panelBody}
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }

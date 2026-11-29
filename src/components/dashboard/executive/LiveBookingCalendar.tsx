@@ -16,6 +16,7 @@ import { shortFacilityLabel } from "@/components/dashboard/executive/labels";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Alert, Badge, Field, Input, Panel, Select } from "@/components/ui/primitives";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { formatDateTime } from "@/lib/dates";
 import { formatMoney, isCurrencyCode, money } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -258,7 +259,11 @@ export function LiveBookingCalendar({
   const draftResource = createDraft ? snapshot.resources.find((r) => r.id === createDraft.resourceId) : null;
 
   return (
-    <Panel aria-labelledby="booking-cal-heading" className="grid min-w-0 gap-3 p-3.5">
+    <Panel
+      aria-labelledby="booking-cal-heading"
+      data-tour="booking-calendar"
+      className="flex h-full min-w-0 flex-col gap-3 p-4"
+    >
       {/* Row 1: Title + Date controls + Full Calendar link */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -306,22 +311,15 @@ export function LiveBookingCalendar({
             </button>
           </div>
 
-          <div role="group" aria-label={t("calendar.viewMode")} className="inline-flex rounded-control border bg-surface p-0.5">
-            {(["day", "week"] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={snapshot.view === v}
-                onClick={() => onNavigateDate(snapshot.date, v)}
-                className={cn(
-                  "h-6 rounded-[4px] px-2 text-[11px] font-medium transition-colors",
-                  snapshot.view === v ? "bg-brand text-brand-foreground" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {t(`calendar.${v}`)}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            ariaLabel={t("calendar.viewMode")}
+            value={snapshot.view}
+            onChange={(v) => onNavigateDate(snapshot.date, v)}
+            options={[
+              { value: "day", label: t("calendar.day") },
+              { value: "week", label: t("calendar.week") },
+            ]}
+          />
 
           <Link
             href={`/${locale}/app/facilities?date=${snapshot.date}`}
@@ -358,6 +356,7 @@ export function LiveBookingCalendar({
         <div className="flex flex-wrap items-center gap-1.5">
           <Select
             aria-label={t("calendar.filterFacility")}
+            data-tour="calendar-facility-filter"
             value={selectedResourceFilter}
             onChange={(e) => onResourceFilterChange(e.target.value)}
             className="h-7 w-36 text-xs"
@@ -410,8 +409,13 @@ export function LiveBookingCalendar({
             {t("calendar.noSlots")}
           </p>
         ) : (
-          <div className="max-h-[410px] overflow-auto rounded-control border">
-            <table className="w-full min-w-[540px] border-collapse text-xs">
+          <div data-tour="calendar-grid" className="alwasl-scroll max-h-[430px] flex-1 overflow-auto rounded-control border">
+            <table
+              className={cn(
+                "border-collapse text-xs",
+                visibleResources.length === 1 ? "w-auto min-w-[280px]" : "w-full min-w-[540px]",
+              )}
+            >
               <thead className="sticky top-0 z-20 border-b bg-surface text-muted-foreground">
                 <tr>
                   <th className="sticky start-0 z-30 w-[76px] border-e bg-surface px-2.5 py-2 text-start text-[11px] font-semibold uppercase tracking-wider">
@@ -421,7 +425,10 @@ export function LiveBookingCalendar({
                     <th
                       key={r.id}
                       title={`${locale === "ar" ? r.nameAr : r.nameEn} (${r.code})`}
-                      className="min-w-[84px] whitespace-nowrap border-e px-2 py-2 text-center text-[11px] font-semibold text-foreground last:border-e-0"
+                      className={cn(
+                        "whitespace-nowrap border-e px-2 py-2 text-center text-[11px] font-semibold text-foreground last:border-e-0",
+                        visibleResources.length === 1 ? "w-[180px]" : "min-w-[84px]",
+                      )}
                     >
                       {shortFacilityLabel(r.nameEn, r.nameAr, locale)}
                     </th>
@@ -567,7 +574,7 @@ export function LiveBookingCalendar({
           role="dialog"
           aria-modal="true"
           aria-label={t("calendar.drawerTitle")}
-          className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-[1px]"
+          className="fixed inset-0 z-[var(--z-drawer)] flex justify-end bg-black/60 backdrop-blur-[1px]"
         >
           <div className="flex h-full w-full max-w-md flex-col gap-4 overflow-y-auto border-s bg-popover p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-3 border-b pb-3">

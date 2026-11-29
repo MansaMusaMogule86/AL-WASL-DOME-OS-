@@ -24,6 +24,7 @@ Gap analysis: `docs/IMPLEMENTATION_GAP_MATRIX.md`.
 | J | Migration, security & performance testing, production readiness | 11 | B-06 |
 | — | **Public website & customer booking portal** | 05 | **not in the brief's sequence — owner to place it** (proposal: after D, since online booking needs payments) |
 **Gate rule:** all AC tests executed and passing in CI; docs updated; PROJECT_STATUS updated; client review where marked.
+**Al Wasl Guide requirement (permanent):** every newly released module must ship with stable `data-tour` targets in `src/modules/guide/types.ts`, permission-gated tutorial definitions in `src/modules/guide/registry.ts` (`en`/`ar` parity), and non-mutating Playwright tour verification before its phase gate passes.
 Durations are deliberately not promised until team size is known.
 
 ## Phase 00 — Repository audit, architecture & specification ✅ (awaiting approval)

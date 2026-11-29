@@ -86,7 +86,7 @@ export function UpcomingGamesWidget({
                 key={a.id}
                 href={`/${locale}/app/academies/${a.id}`}
                 title={locale === "ar" && a.nameAr ? a.nameAr : a.nameEn}
-                className="shrink-0 rounded-control transition-transform hover:scale-105"
+                className="shrink-0 rounded-control transition-opacity hover:opacity-85"
               >
                 <AcademyLogo
                   academyId={a.id}

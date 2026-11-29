@@ -5,6 +5,7 @@ import { visibleNav } from "@/components/dashboard/nav";
 import { isLocale } from "@/i18n/config";
 import { can, requireStaff } from "@/lib/auth/actor";
 import { listAcademySummaries } from "@/modules/academies/server/queries";
+import { getMyGuideState } from "@/modules/guide/server/queries";
 
 /**
  * Staff shell. requireStaff() here redirects unauthenticated / non-MFA users,
@@ -16,11 +17,16 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const locale = isLocale(raw) ? raw : "en";
   const actor = await requireStaff(locale);
   const org = actor.organization;
-  const academies = can(actor, "academies.read") ? await listAcademySummaries(actor, 50) : [];
+  const [academies, initialGuideState] = await Promise.all([
+    can(actor, "academies.read") ? listAcademySummaries(actor, 50) : Promise.resolve([]),
+    getMyGuideState(actor),
+  ]);
   return (
     <AppShell
       locale={locale}
       nav={visibleNav(actor.permissions)}
+      permissionList={Array.from(actor.permissions)}
+      initialGuideState={initialGuideState}
       academies={academies}
       organizationName={locale === "ar" ? org.displayNameAr : org.displayNameEn}
       roleName={locale === "ar" ? org.roleNameAr : org.roleNameEn}

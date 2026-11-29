@@ -65,7 +65,7 @@ export function AcademySelect({
         <DM.Content
           align="start"
           sideOffset={6}
-          className="z-50 max-h-72 w-72 overflow-y-auto rounded-panel border bg-popover p-1 shadow-lg"
+          className="z-[var(--z-popover)] max-h-72 w-72 overflow-y-auto rounded-panel border bg-popover p-1 shadow-lg"
         >
           {allLabel ? (
             <DM.Item
