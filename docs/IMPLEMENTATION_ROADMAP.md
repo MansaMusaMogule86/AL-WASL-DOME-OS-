@@ -1,6 +1,28 @@
 # Implementation Roadmap
 
 Each phase: dependencies → tasks → deliverables → acceptance criteria (AC) → tests → rollback → gate.
+
+## Execution order (owner brief 2026-11-29, D-043)
+Phase numbers and gates are unchanged; the brief's batches set the **order** in which phases are executed.
+Gap analysis: `docs/IMPLEMENTATION_GAP_MATRIX.md`.
+
+| Batch | Scope | Phase(s) | State |
+|---|---|---|---|
+| A | Dashboard shell, navigation registry, owner overview | 01 upgrade | **Done** (D-041, D-042) |
+| B | Reception booking calendar, customer CRM | 03 | Gated: Phase 02 sign-off (B-02) |
+| Academy A | Academy directory, contacts, verification, profiles, navigation | 03 (directory only) | **Done** (D-045) |
+| Academy B | Academy contracts, recurring academy bookings, academy calendar, conflict validation | 03 | Gated: Phase 02 sign-off (B-02) |
+| Academy C | Academy billing, statements, performance reporting | 04 | after finance gate |
+| Academy D | Academy portal, affiliate link, camps, automation, AI reporting | 06–10 | per phase dependencies |
+| C | Memberships, academies, operational workflows | 03 | after B |
+| D | Finance: ledger, payments, refunds, invoices, POS, inventory, reconciliation | 04 | B-04, B-07 |
+| E | Affiliates & commissions + affiliate portal | 08 (pulled forward) | spec ready: `AFFILIATE_COMMISSION_SPEC.md`; needs D |
+| F | Football games, organizers, events, tournaments | 06 | needs B, D |
+| G | Partners & vouchers (ENTERTAINER/Playo L0 manual) | 08 | B-05 |
+| H | Communications & integrations | 07 | D-009 |
+| I | AI intelligence, reporting, marketing automation | 09, 10 | |
+| J | Migration, security & performance testing, production readiness | 11 | B-06 |
+| — | **Public website & customer booking portal** | 05 | **not in the brief's sequence — owner to place it** (proposal: after D, since online booking needs payments) |
 **Gate rule:** all AC tests executed and passing in CI; docs updated; PROJECT_STATUS updated; client review where marked.
 Durations are deliberately not promised until team size is known.
 

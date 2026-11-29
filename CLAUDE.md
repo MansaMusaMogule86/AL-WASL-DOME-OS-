@@ -8,7 +8,9 @@ Developed by Mansas Moguls for Al Wasl Dome (Dubai, UAE).
 - **Phase 00** (architecture) — approved ("Go", 2026-11-28).
 - **Phase 01** (foundation) — complete; gate PASS.
 - **Phase 02** (facilities, availability, booking engine) — implemented (D-034); sign-off requires the client-confirmed
-  facility layout (B-02) loaded with `pnpm facilities:import`. **Do not begin Phase 03** before Phase 02 sign-off.
+  facility layout (B-02) loaded with `pnpm facilities:import`. **Do not begin Phase 03** before Phase 02 sign-off —
+  sole exception: the academy *directory* (academy batch A, D-045), which does not touch bookings or the layout.
+  Academy contracts and recurring academy bookings (batch B) remain gated.
 - Open client decisions: D-010 payment provider, D-015 brand assets, D-016 hosting region / PDPL.
 
 ## Source of truth
@@ -80,6 +82,7 @@ If code and a document disagree, stop and reconcile: either the code is wrong or
 | `pnpm org:bootstrap -- --slug … --owner-email …` | Operator: create a REAL organization (needs `ADMIN_DATABASE_URL`) |
 | `pnpm seed:demo` | DEMO organization + staff + DEMO facility layout (local Supabase only) |
 | `pnpm facilities:import -- --file … [--dry-run]` | Operator: load a facility layout (real imports need client sign-off + explicit prices) |
+| `pnpm academies:import -- --org <slug> --file docs/research/academies.preliminary.json [--dry-run]` | Operator: idempotent load of preliminary academy research (directory only; never contracts/bookings/invoices) |
 
 In this cloud sandbox Playwright needs `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` (`pnpm verify` sets it automatically).
 Supabase images are pulled from docker.io (`SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`, set by `pnpm verify`).

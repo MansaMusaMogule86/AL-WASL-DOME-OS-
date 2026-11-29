@@ -23,6 +23,10 @@ export const PERMISSIONS = [
   "bookings.recurring",
   "bookings.override",
   "operations.blocks",
+  // Phase 03 batch A (D-045)
+  "academies.read",
+  "academies.manage",
+  "academies.export",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -60,6 +64,9 @@ export const ROLE_GRANTS: Record<SystemRole, readonly Permission[]> = {
     "bookings.recurring",
     "bookings.override",
     "operations.blocks",
+    "academies.read",
+    "academies.manage",
+    "academies.export",
   ],
   manager: [
     "dashboard.access",
@@ -76,12 +83,14 @@ export const ROLE_GRANTS: Record<SystemRole, readonly Permission[]> = {
     "bookings.recurring",
     "bookings.override",
     "operations.blocks",
+    "academies.read",
+    "academies.manage",
   ],
-  accountant: ["dashboard.access", "audit.read", "bookings.read"],
-  receptionist: ["dashboard.access", "bookings.read", "bookings.create", "bookings.modify", "bookings.cancel"],
-  operations: ["dashboard.access", "facilities.manage", "bookings.read", "operations.blocks"],
-  marketing: ["dashboard.access", "bookings.read"],
-  auditor: ["dashboard.access", "staff.read", "audit.read", "bookings.read"],
+  accountant: ["dashboard.access", "audit.read", "bookings.read", "academies.read"],
+  receptionist: ["dashboard.access", "bookings.read", "bookings.create", "bookings.modify", "bookings.cancel", "academies.read"],
+  operations: ["dashboard.access", "facilities.manage", "bookings.read", "operations.blocks", "academies.read"],
+  marketing: ["dashboard.access", "bookings.read", "academies.read"],
+  auditor: ["dashboard.access", "staff.read", "audit.read", "bookings.read", "academies.read"],
   academy_rep: [],
   organizer: [],
   affiliate: [],

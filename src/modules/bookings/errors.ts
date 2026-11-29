@@ -11,6 +11,7 @@ export interface ApiError {
 const MAP: Record<string, ApiError> = {
   "23P01": { status: 409, code: "SLOT_UNAVAILABLE", title: "The requested time is no longer available." },
   "42501": { status: 403, code: "FORBIDDEN", title: "You do not have permission for this action." },
+  "23505": { status: 409, code: "DUPLICATE", title: "A record with these details already exists." },
   AW010: { status: 422, code: "MISALIGNED_SLOT", title: "The time must align to the resource's slot length." },
   AW011: { status: 422, code: "OUTSIDE_OPERATING_HOURS", title: "The venue is not open at this time." },
   AW012: { status: 409, code: "CLOSED", title: "The facility is closed for this period." },

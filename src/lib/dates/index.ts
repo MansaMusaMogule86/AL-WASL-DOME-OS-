@@ -122,6 +122,14 @@ export function addDays(date: BusinessDate, days: number): BusinessDate {
   return next.toISOString().slice(0, 10) as BusinessDate;
 }
 
+/** The business month containing `date`, as UTC instants [start, end) (start of day 1 → start of next month's day 1). */
+export function businessMonthRange(date: BusinessDate, tz: string = BUSINESS_TIME_ZONE): { start: Date; end: Date } {
+  const d = DATE_RE.exec(parseBusinessDate(date))!;
+  const first = `${d[1]}-${d[2]}-01` as BusinessDate;
+  const next = new Date(Date.UTC(Number(d[1]), Number(d[2]), 1)).toISOString().slice(0, 10) as BusinessDate;
+  return { start: businessDayRange(first, tz).start, end: businessDayRange(next, tz).start };
+}
+
 /** ISO weekday 1 (Mon) … 7 (Sun) of a business date. */
 export function isoWeekday(date: BusinessDate): number {
   const d = DATE_RE.exec(parseBusinessDate(date))!;

@@ -260,3 +260,60 @@ RFC 9457 problem codes. Raw database messages are never returned.
 ### D-040 Customer link
 Phase 02 bookings store `contact_name`/`contact_phone`. Phase 03 adds `customers` and `bookings.customer_id`
 (nullable for maintenance/internal kinds) via migration — no rebuild.
+
+### D-041 Navigation registry with honest roadmap entries (2026-11-29)
+**Context:** the owner asked for a full, sectioned owner navigation (command center → administration) while most modules
+do not exist. **Decision:** `src/components/dashboard/nav.ts` is the single registry. `live` items link to an existing page
+and require a seeded permission. `planned` items have no path (type-enforced), show their roadmap phase ("P04"), are never
+clickable, and are visible only with `organization.ownership` — their permissions do not exist yet, so no other role can
+be "authorized" for them. Sections are native `<details>`; sections with a live module start open. Unit tests assert that
+every live path has a `page.tsx`, planned items have no path, and per-role visibility.
+
+### D-042 Owner overview metrics (2026-11-29)
+**Decision:** the overview shows only metrics computable from implemented tables, read as the user under RLS
+(`src/modules/dashboard/server/metrics.ts`): bookings today / this month (active statuses, maintenance excluded), booked
+value (agreed prices of confirmed bookings — explicitly **not** payments or revenue), utilization today (booked minutes ÷
+scheduled slot minutes from `get_availability`), live facility status (allocation overlapping now, open-now from the
+engine's slots), upcoming bookings, booking sources, management alerts. Every finance/affiliate/partner/games metric is
+rendered as "—" with its phase, never 0. DEMO organizations get a banner. Definitions are printed on each tile.
+
+### D-043 Execution order and affiliate domain (2026-11-29)
+**Context:** owner brief "Master Implementation Correction" (batches A–J). **Decision:** phase numbers and gates stay; the
+roadmap gains an execution-order table. The affiliate & commission engine (Phase 08) is pulled forward to batch E (after
+finance, before games) and specified now in `AFFILIATE_COMMISSION_SPEC.md` (entities reconciled with DATABASE_SCHEMA:
+`commission_rule_versions` and `payout_items` added, `affiliate_audit_events` folded into `audit_logs`). No migration until
+Phase 04 provides payments/refunds — the eligible base must come from collected money, not booking prices.
+The booking calendar remains Phase 03 and is **not started**: CLAUDE.md forbids Phase 03 before Phase 02 sign-off (B-02).
+Phase 05 (public website) is not in the brief's sequence; placement is an open owner decision.
+
+### D-044 Brand assets (2026-11-29)
+**Context:** the developer supplied the Al Wasl crest and derived files in `public/branding/` (replacing short-lived
+provisional placeholders). **Decision:** one `Brand` component (`src/components/shared/brand.tsx`) renders crest +
+"Al Wasl Dome" + "Sports management" in the sidebar (44 px; 36 px collapsed), auth layout (sign-in, MFA, reset, update
+password, invitation, no-access) and the public home page. The crest is `alt=""` because the name is rendered as text. Tenant
+name and the DEMO badge stay in the top bar, separate from the brand. Icons use Next.js file conventions only, so there is
+no `public/` duplicate to conflict: `src/app/favicon.ico` (16/32/48 from the crest), `src/app/apple-icon.png` (180, crest on
+brand yellow), `src/app/manifest.ts` (`icon-192.png`, `icon-512.png`). Open Graph (`og-image.png`) on the home and auth pages;
+absolute URLs via `metadataBase` = `NEXT_PUBLIC_SITE_URL` (optional). Files were resized with sharp/lanczos3 to exact sizes:
+icons 192/512, OG 1200×630 (from 1731×909, same ratio). `al-wasl-logo-white.png` and `al-wasl-logo-horizontal.png` are not
+used: both have visible background-removal damage. Written authorization to use the crest is still required before launch (B-03).
+
+### D-045 Academy module — batch A (directory) ahead of Phase 02 sign-off (2026-11-29)
+**Context:** owner brief "Academy CRM, Contract Management and Revenue Intelligence" orders batch A first and says not to
+bypass phase gates. **Decision:** batch A (directory, contacts, verification sources, profiles, owner navigation) is built
+now because it never touches the booking engine or the unconfirmed facility layout (B-02): it is B2B reference data.
+Batches B (contracts, recurring academy bookings, academy calendar) and C (finance) stay gated — B needs Phase 02 sign-off,
+C needs Phase 04. Migration 0900 adds `academies`, `academy_contacts`, `academy_verification_sources` (forced RLS,
+composite FKs, audit triggers, case-insensitive unique name per org, one primary contact per academy, sources
+append-only, checked sources must carry a date). Brief entities **not** created yet, by design: contracts/versions/
+resources/pricing, schedules/exceptions/sessions (batch B → reuse `recurring_bookings`/`bookings` kind `academy`, no second
+availability system), invoice links (Phase 04 → `invoices.academy_id`), affiliate links (Phase 08), portal members
+(→ existing `organization_members` with role `academy_rep` + an academy link), notes/tasks/status history (→ `audit_logs`
+until the communications phase), documents (Storage, batch B), camps (Phase 06 events). `advertised_*` columns record what an
+academy publishes to consumers and are never rental terms. Permissions: `academies.read` (all staff roles; marketing per
+brief §18), `academies.manage` (owner, manager), `academies.export` (owner only, audited as `academies.exported`; CSV cells
+guarded against formula injection). Research data lives in `docs/research/academies.preliminary.json` with dated sources
+(official sites checked 2026-11-29) and loads idempotently via `pnpm academies:import`; it never creates contracts,
+reservations or invoices, and rows inherit the organization's `is_demo`.
+Implementation note: Drizzle `sql` expands JS arrays to "($1,$2)", not arrays — array columns go through
+`src/lib/pg-array.ts` literals (found by a live API check; covered by unit + DB tests).

@@ -111,7 +111,10 @@ describe("invitations", () => {
   it("expired, revoked and unknown tokens are rejected identically", async () => {
     const o = await orgWithRoles([], "inv3");
     const u = await createUser("late");
-    const expired = await invite(o.orgId, o.owner.id, u.email, "receptionist", 1);
+    const expired = await invite(o.orgId, o.owner.id, u.email, "receptionist");
+    // Expire it on the DATABASE clock: a host-computed expiry breaks when the DB clock runs ahead (Docker VM drift).
+    await admin`update app.organization_invitations set expires_at = created_at + interval '1 millisecond'
+                 where organization_id = ${o.orgId} and email = ${u.email}`;
     await new Promise((r) => setTimeout(r, 20));
     await expectSqlState(sqlAs(u.id, "aal1", sql`select app.accept_invitation(${expired})`), "22023");
     await expectSqlState(

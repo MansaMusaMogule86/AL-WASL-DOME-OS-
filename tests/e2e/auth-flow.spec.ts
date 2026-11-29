@@ -44,7 +44,7 @@ test("owner without MFA is forced to enrol before reaching the dashboard", async
   await enrol(page, totps, "owner");
   await expect(page).toHaveURL(/\/en\/app$/);
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
-  await expect(page.getByText("Verified")).toBeVisible();
+  await expect(page.getByText("Two-factor verified", { exact: true })).toBeVisible();
 });
 
 test("owner invites a receptionist", async ({ page }) => {

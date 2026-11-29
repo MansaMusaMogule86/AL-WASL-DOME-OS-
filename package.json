@@ -17,6 +17,7 @@
     "seed:demo": "tsx scripts/seed-demo.mts",
     "verify": "scripts/verify.sh",
     "facilities:import": "tsx scripts/facilities-import.mts",
+    "academies:import": "tsx scripts/academies-import.mts",
     "local:setup": "tsx scripts/local-setup.mts"
   },
   "dependencies": {

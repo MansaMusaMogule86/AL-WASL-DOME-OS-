@@ -83,3 +83,15 @@ Seeded permissions: `facilities.manage`, `pricing.manage`, `bookings.read`, `boo
 
 All require an MFA (aal2) session, enforced in the database. Verified by `tests/db/permission-matrix.test.ts`
 (every role × permission) and `tests/db/booking-engine.test.ts`.
+
+## Phase 03 batch A — academies (D-045)
+
+| Permission | Owner | Manager | Accountant | Receptionist | Operations | Marketing | Auditor |
+|---|---|---|---|---|---|---|---|
+| academies.read | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| academies.manage (create, edit, archive, restore, contacts, sources) | ✔ | ✔ | — | — | — | — | — |
+| academies.export (MFA, audited) | ✔ | — | — | — | — | — | — |
+
+Academy representatives (`academy_rep`) get no grants until the academy portal (batch D) links them to one academy.
+Contract approval, pricing and financial permissions arrive with batches B/C. Verified by `tests/db/permission-matrix.test.ts`
+and `tests/db/academies.test.ts`.

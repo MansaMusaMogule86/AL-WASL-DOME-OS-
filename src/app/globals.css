@@ -1,63 +1,92 @@
 @import "tailwindcss";
 
 /*
- * AL WASL DOME OS design tokens — docs/DESIGN_SYSTEM.md.
- * Brand colours are PROVISIONAL (D-015) until official brand assets are supplied.
- * Contrast (measured, Phase 00): #101010 on #F5D900 = 13.42:1; #5E636B on #FFF = 6.05:1;
- * #8C929B on #101010 = 6.07:1. Yellow is never used as text on white (1.42:1).
+ * AL WASL DOME OS design tokens — docs/DESIGN_SYSTEM.md (D-046).
+ * Identity: Al Wasl yellow #FFDD00 + black. The sidebar is black in BOTH themes.
+ * Yellow is a FILL (primary actions, selected navigation), never text on light surfaces (1.3:1 on white).
+ * Every foreground/background pair below is asserted by tests/unit/contrast.test.ts.
  */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --brand: #f5d900;
-  --brand-foreground: #101010;
-  --background: #ffffff;
-  --foreground: #101010;
-  --surface: #f7f7f8;
-  --surface-raised: #ffffff;
-  --muted: #f1f1f3;
-  --muted-foreground: #5e636b;
-  --border: #e4e5e7;
-  --input: #868b93; /* 3.43:1 on white — WCAG 1.4.11 field boundary */
-  --ring: #101010;
-  --primary: #101010;
-  --primary-foreground: #ffffff;
+  /* Brand */
+  --brand: #ffdd00;
+  --brand-hover: #eac900;
+  --brand-active: #d9b900;
+  --brand-foreground: #090909;
+  --brand-black: #090909;
+  --brand-carbon: #141414;
+
+  /* Surfaces (light) */
+  --background: #f5f6f8;
+  --foreground: #111111;
+  --surface: #eceef1; /* table heads, wells, page sections */
+  --surface-raised: #ffffff; /* cards, panels */
+  --popover: #ffffff;
+  --muted: #f0f1f3;
+  --muted-foreground: #52525b;
+  --border: #e2e4e8;
+  --input: #7c8189; /* ≥ 3:1 on background and surface — WCAG 1.4.11 field boundary */
+  --ring: #8a7500;
+  --primary: #ffdd00;
+  --primary-foreground: #090909;
+
+  /* Sidebar: black in every theme */
+  --sidebar: #101010;
+  --sidebar-foreground: #e4e4e7;
+  --sidebar-muted: #a1a1aa;
+  --sidebar-accent: #1d1d1f;
+  --sidebar-border: #232325;
+
+  /* Semantic status (always paired with a text label) */
+  --success: #067647;
+  --warning: #a63f00;
   --danger: #b42318;
   --danger-foreground: #ffffff;
-  --success: #067647;
-  --warning: #b54708;
   --info: #175cd3;
+
   --radius-control: 6px;
-  --radius-panel: 8px;
+  --radius-panel: 10px;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05);
 }
 
 .dark {
-  --background: #101010;
-  --foreground: #f5f5f5;
-  --surface: #18181a;
-  --surface-raised: #1f1f22;
-  --muted: #232326;
-  --muted-foreground: #8c929b;
-  --border: #2a2b2e;
-  --input: #6b6f76; /* 3.77:1 on #101010 */
-  --ring: #f5d900;
-  --primary: #f5f5f5;
-  --primary-foreground: #101010;
-  --danger: #f97066;
-  --danger-foreground: #101010;
+  --background: #090909;
+  --foreground: #fafafa;
+  --surface: #121212;
+  --surface-raised: #171717;
+  --popover: #191919;
+  --muted: #202020;
+  --muted-foreground: #a3a3a3;
+  --border: #2a2a2a;
+  --input: #6b6f76; /* 3.9:1 on #090909 */
+  --ring: #ffdd00;
+  --primary: #ffdd00;
+  --primary-foreground: #090909;
+  --sidebar: #101010;
+  --sidebar-foreground: #e4e4e7;
+  --sidebar-muted: #a1a1aa;
+  --sidebar-accent: #1d1d1f;
+  --sidebar-border: #232325;
   --success: #47cd89;
   --warning: #fdb022;
+  --danger: #f97066;
+  --danger-foreground: #090909;
   --info: #84adff;
+  --shadow-card: none;
 }
 
 @theme inline {
   --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-active: var(--brand-active);
   --color-brand-foreground: var(--brand-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
+  --color-popover: var(--popover);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
@@ -65,6 +94,11 @@
   --color-ring: var(--ring);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
   --color-danger: var(--danger);
   --color-danger-foreground: var(--danger-foreground);
   --color-success: var(--success);
@@ -72,6 +106,7 @@
   --color-info: var(--info);
   --radius-control: var(--radius-control);
   --radius-panel: var(--radius-panel);
+  --shadow-card: var(--shadow-card);
   --font-sans: var(--font-latin), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -89,6 +124,7 @@
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
+    font-size: 14px;
     font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
   }
@@ -99,6 +135,10 @@
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+  /* Focus inside the black sidebar must stay visible in light mode too. */
+  .bg-sidebar :focus-visible {
+    outline-color: var(--brand);
   }
   .tabular {
     font-variant-numeric: tabular-nums;

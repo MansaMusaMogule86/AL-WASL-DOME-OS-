@@ -1,13 +1,31 @@
 # Project Status
 
-_Last updated: 2026-11-29 (Phase 02 implemented; gate PASS; awaiting B-02 for sign-off)_
+_Last updated: 2026-11-29 (batch A delivered; Phase 02 awaiting B-02 for sign-off)_
 
 | Phase | Status |
 |---|---|
 | 00 Architecture & specification | **Approved** ("Go", 2026-11-28) |
 | 01 Foundation | **COMPLETE — gate PASS (`docs/verification/LAST_RUN.md`, commit `6c98aad`). Awaiting client sign-off.** |
 | 02 Facilities, availability, booking engine | **IMPLEMENTED — gate PASS (`pnpm verify`, commit `db723c7`). Sign-off requires the client-confirmed facility layout (B-02, D-034).** |
-| 03–11 | Not started |
+| Batch A — shell, navigation registry, owner overview | **IMPLEMENTED (uncommitted working tree, 2026-11-29)** — D-041, D-042. Not yet through a full `pnpm verify` gate |
+| Academy batch A — directory, contacts, verification, profiles | **IMPLEMENTED (uncommitted, 2026-11-29)** — D-045, migration 0900. Batches B–D gated (see roadmap) |
+| 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
+
+## Academy batch A (2026-11-29) — evidence
+Unit 164/164, DB 143/143 (throwaway PostgreSQL 17; incl. 10 academy tests, schema drift, catalogue invariants, permission
+matrix), public E2E 14/14, typecheck/lint/i18n (565 keys) PASS. Migration 0900 applied to the local Supabase stack with
+`supabase migration up` (no reset). Research file imported into the DEMO org twice: 8 academies + 15 sources, second run
+0 new (idempotent). Live API checks on a production build: duplicate → 409, invalid PATCH → 422, manager export → 403.
+A pre-existing invitation test was clock-skew sensitive (host vs Docker DB clock); fixed to use the DB clock.
+
+## Batch A (2026-11-29) — evidence
+Gap audit: `docs/IMPLEMENTATION_GAP_MATRIX.md`. Checks run on Windows / Node 26 (project requires Node 22 — re-run the
+gate on 22): lint, typecheck, i18n (330 keys), **unit 151/151**, **DB 129/129** on a throwaway PostgreSQL 17 container,
+production build, bundle secret scan with canary — all PASS. Not run: real-Supabase / pooler DB runs, E2E, gitleaks
+(`pnpm verify` would stop and wipe the developer's local Supabase stack). Public E2E (port 3200, Edge): 14/14 after
+the branding change; the 12 staff-journey specs need `E2E_SUPABASE=1` and were not run. Overview verified in a
+browser as the DEMO manager against 5 DEMO bookings created through `/api/v1/bookings` (en, ar/RTL, dark, 390 px).
+Open: no DB-level test yet for the overview metric queries.
 
 ## Phase 02 acceptance criteria (IMPLEMENTATION_ROADMAP.md)
 
@@ -78,9 +96,9 @@ verifiers, so rotating `app_server`'s password needs a pooler refresh — runboo
 ## Blockers
 | ID | Blocker | Needed from | Blocks |
 |---|---|---|---|
-| B-01 | Playo screenshots not received | Client | Phase 02 design freeze |
+| B-01 | Playo screenshots + dashboard concept not received (referenced by the 2026-11-29 brief but not attached) | Client | Calendar design (B), add-ons/inventory fields (D) |
 | B-02 | Physical layout: Full Dome ↔ 3 indoor pitches? outdoor pitch count? party area sharing? | Client | **Phase 02** |
-| B-03 | Official logo/brand guide + usage authorization | Client | Final visual design |
+| B-03 | Crest supplied by the developer 2026-11-29 and integrated (D-044). **Open:** written usage authorization for the Al Wasl crest; clean replacements for `al-wasl-logo-white.png` and `al-wasl-logo-horizontal.png` (current files have background-removal damage and are not used) | Client | Launch |
 | B-04 | Payment provider + merchant accounts (D-010) | Client | Phase 04 |
 | B-05 | Playo agreement review + export inventory | Client + legal | Phase 11 |
 | B-06 | Hosting region + PDPL review (D-016) | Client legal | Any real data |

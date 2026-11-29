@@ -39,9 +39,20 @@ const pairs: [string, string, number][] = [
   ["success", "background", 4.5],
   ["warning", "background", 4.5],
   ["info", "background", 4.5],
+  ["foreground", "surface-raised", 4.5],
+  ["muted-foreground", "surface-raised", 4.5],
+  ["success", "surface-raised", 4.5],
+  ["warning", "surface-raised", 4.5],
+  ["danger", "surface-raised", 4.5],
+  ["info", "surface-raised", 4.5],
+  ["sidebar-foreground", "sidebar", 4.5],
+  ["sidebar-muted", "sidebar", 4.5],
+  ["sidebar-muted", "sidebar-accent", 4.5],
+  ["brand-foreground", "brand-hover", 4.5],
   ["input", "background", 3], // WCAG 1.4.11: form-field boundary
   ["input", "surface", 3],
   ["ring", "background", 3],
+  ["ring", "surface-raised", 3],
 ];
 
 describe.each([
@@ -54,7 +65,7 @@ describe.each([
 });
 
 it("documented brand facts hold", () => {
-  expect(contrast("#101010", "#f5d900")).toBeCloseTo(13.42, 1);
-  expect(contrast("#8c929b", "#ffffff")).toBeLessThan(4.5); // why light mode uses #5e636b
-  expect(contrast("#f5d900", "#ffffff")).toBeLessThan(3); // never yellow text on white
+  expect(contrast("#090909", "#ffdd00")).toBeGreaterThan(14); // black on Al Wasl yellow
+  expect(contrast("#ffdd00", "#ffffff")).toBeLessThan(3); // never yellow text on white
+  expect(contrast("#ffdd00", "#101010")).toBeGreaterThan(4.5); // yellow is fine on the black sidebar
 });

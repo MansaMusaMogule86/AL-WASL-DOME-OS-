@@ -1,25 +1,186 @@
 import type { Permission } from "@/modules/permissions/catalogue";
 
-export type NavIcon = "overview" | "staff" | "audit" | "facilities";
+/**
+ * Navigation registry (D-041): single source for sidebar, command palette and shortcuts.
+ *
+ * - `live` items link to a page that exists and is gated by a real, seeded permission.
+ * - `planned` items have NO path: they show the roadmap phase and are never clickable,
+ *   so a module cannot look operational before it is. Their permissions do not exist
+ *   yet, so only the owner (organization.ownership) sees them, as a roadmap view.
+ *
+ * Hiding is cosmetic — every page authorizes again and RLS is the final gate.
+ */
+export type NavIcon =
+  | "overview" | "intelligence" | "notifications"
+  | "calendar" | "reservations" | "facilities" | "blocks" | "recurring" | "bulk" | "checkin"
+  | "games" | "tournaments" | "leagues" | "academies" | "events" | "parties" | "teams"
+  | "customers" | "memberships" | "packages" | "loyalty" | "credits" | "guardians"
+  | "revenue" | "invoices" | "payments" | "refunds" | "pos" | "inventory" | "addons" | "expenses" | "reconciliation" | "reports"
+  | "affiliates" | "directory" | "rules" | "ledger" | "payouts" | "referrals" | "partners" | "vouchers"
+  | "inbox" | "whatsapp" | "campaigns" | "promotions" | "coupons" | "automations" | "retention"
+  | "staff" | "roles" | "integrations" | "settings" | "security" | "audit" | "ticketing" | "readiness";
 
-export interface NavItem {
-  key: "overview" | "staff" | "audit" | "facilities";
-  path: string;
+interface BaseItem {
+  /** Translation key under `nav.items`. */
+  key: string;
   icon: NavIcon;
+}
+export interface LiveNavItem extends BaseItem {
+  status: "live";
+  path: string;
   permission: Permission;
   /** Second key of the "g <key>" navigation shortcut. */
-  shortcut: string;
+  shortcut?: string;
+}
+export interface PlannedNavItem extends BaseItem {
+  status: "planned";
+  /** Roadmap phase (docs/IMPLEMENTATION_ROADMAP.md). */
+  phase: string;
+}
+export type NavItem = LiveNavItem | PlannedNavItem;
+
+export interface NavSection {
+  /** Translation key under `nav.sections`. */
+  key: string;
+  items: NavItem[];
 }
 
-/** Single source for sidebar, command palette and shortcuts. */
-export const NAV_ITEMS: readonly NavItem[] = [
-  { key: "overview", path: "/app", icon: "overview", permission: "dashboard.access", shortcut: "o" },
-  { key: "facilities", path: "/app/facilities", icon: "facilities", permission: "bookings.read", shortcut: "f" },
-  { key: "staff", path: "/app/staff", icon: "staff", permission: "staff.read", shortcut: "s" },
-  { key: "audit", path: "/app/audit", icon: "audit", permission: "audit.read", shortcut: "a" },
+const PLANNED_VISIBILITY: Permission = "organization.ownership";
+
+const live = (key: string, icon: NavIcon, path: string, permission: Permission, shortcut?: string): LiveNavItem => ({
+  status: "live", key, icon, path, permission, shortcut,
+});
+const planned = (key: string, icon: NavIcon, phase: string): PlannedNavItem => ({ status: "planned", key, icon, phase });
+
+export const NAV_SECTIONS: readonly NavSection[] = [
+  {
+    key: "command",
+    items: [
+      live("overview", "overview", "/app", "dashboard.access", "o"),
+      planned("intelligence", "intelligence", "09"),
+      planned("notifications", "notifications", "07"),
+    ],
+  },
+  {
+    key: "operations",
+    items: [
+      planned("calendar", "calendar", "03"),
+      planned("reservations", "reservations", "03"),
+      live("facilities", "facilities", "/app/facilities", "bookings.read", "f"),
+      planned("blocks", "blocks", "03"),
+      planned("recurring", "recurring", "03"),
+      planned("bulk", "bulk", "03"),
+      planned("checkin", "checkin", "03"),
+    ],
+  },
+  {
+    key: "sports",
+    items: [
+      planned("games", "games", "06"),
+      planned("tournaments", "tournaments", "06"),
+      planned("leagues", "leagues", "06"),
+      planned("events", "events", "06"),
+      // Al Wasl's own ticketing (ENTERTAINER is excluded from the project).
+      planned("ticketing", "ticketing", "06"),
+      planned("parties", "parties", "06"),
+      planned("teams", "teams", "06"),
+    ],
+  },
+  {
+    // Academy module (D-045): batch A live; the rest waits on Phase 03 batch B, finance (04) and later phases.
+    key: "academies",
+    items: [
+      live("academyOverview", "academies", "/app/academies", "academies.read"),
+      live("academyDirectory", "directory", "/app/academies/directory", "academies.read"),
+      live("academyContacts", "customers", "/app/academies/contacts", "academies.read"),
+      planned("academyContracts", "invoices", "03"),
+      planned("academyRecurring", "recurring", "03"),
+      planned("academySchedules", "calendar", "03"),
+      planned("academyCoaches", "teams", "03"),
+      planned("academyCamps", "events", "06"),
+      planned("academyInvoices", "payments", "04"),
+      planned("academyBalances", "reconciliation", "04"),
+      planned("academyPerformance", "reports", "09"),
+      planned("academyComms", "inbox", "07"),
+      planned("academySettings", "settings", "03"),
+    ],
+  },
+  {
+    key: "customers",
+    items: [
+      planned("crm", "customers", "03"),
+      planned("memberships", "memberships", "03"),
+      planned("packages", "packages", "03"),
+      planned("loyalty", "loyalty", "10"),
+      planned("credits", "credits", "04"),
+      planned("guardians", "guardians", "03"),
+    ],
+  },
+  {
+    key: "finance",
+    items: [
+      planned("revenue", "revenue", "04"),
+      planned("invoices", "invoices", "04"),
+      planned("payments", "payments", "04"),
+      planned("refunds", "refunds", "04"),
+      planned("pos", "pos", "04"),
+      planned("inventory", "inventory", "04"),
+      planned("addons", "addons", "04"),
+      planned("expenses", "expenses", "04"),
+      planned("reconciliation", "reconciliation", "04"),
+      planned("financialReports", "reports", "09"),
+    ],
+  },
+  {
+    key: "affiliates",
+    items: [
+      planned("affiliateOverview", "affiliates", "08"),
+      planned("affiliateDirectory", "directory", "08"),
+      planned("commissionRules", "rules", "08"),
+      planned("commissionLedger", "ledger", "08"),
+      planned("payouts", "payouts", "08"),
+      planned("referrals", "referrals", "08"),
+      planned("affiliatePerformance", "reports", "09"),
+      planned("partners", "partners", "08"),
+      planned("vouchers", "vouchers", "08"),
+    ],
+  },
+  {
+    key: "marketing",
+    items: [
+      planned("inbox", "inbox", "07"),
+      planned("whatsapp", "whatsapp", "07"),
+      planned("campaigns", "campaigns", "10"),
+      planned("promotions", "promotions", "10"),
+      planned("coupons", "coupons", "10"),
+      planned("automations", "automations", "10"),
+      planned("retention", "retention", "10"),
+    ],
+  },
+  {
+    key: "administration",
+    items: [
+      live("staff", "staff", "/app/staff", "staff.read", "s"),
+      planned("roles", "roles", "03"),
+      planned("integrations", "integrations", "07"),
+      planned("reporting", "reports", "09"),
+      planned("settings", "settings", "03"),
+      planned("security", "security", "11"),
+      live("audit", "audit", "/app/audit", "audit.read", "a"),
+      live("readiness", "readiness", "/app/readiness", "organization.ownership"),
+    ],
+  },
 ];
 
-/** Navigation is permission-aware; hiding is cosmetic — pages authorize again. */
-export function visibleNav(permissions: ReadonlySet<string>): NavItem[] {
-  return NAV_ITEMS.filter((i) => permissions.has(i.permission));
+export const LIVE_NAV_ITEMS: readonly LiveNavItem[] = NAV_SECTIONS.flatMap((s) =>
+  s.items.filter((i): i is LiveNavItem => i.status === "live"),
+);
+
+/** Sections the actor may see: live items they hold the permission for; planned items for the owner only. */
+export function visibleNav(permissions: ReadonlySet<string>): NavSection[] {
+  const showPlanned = permissions.has(PLANNED_VISIBILITY);
+  return NAV_SECTIONS.map((s) => ({
+    key: s.key,
+    items: s.items.filter((i) => (i.status === "live" ? permissions.has(i.permission) : showPlanned)),
+  })).filter((s) => s.items.length > 0);
 }

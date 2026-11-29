@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import { Providers } from "@/components/providers";
 import { directionOf, isLocale, LOCALES } from "@/i18n/config";
 import { BUSINESS_TIME_ZONE } from "@/lib/dates";
+import { siteUrl } from "@/lib/site";
 
 const latin = Inter({ subsets: ["latin"], variable: "--font-latin", display: "swap" });
 const arabic = IBM_Plex_Sans_Arabic({
@@ -29,6 +30,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: t("appName"), template: `%s · ${t("appName")}` },
     robots: { index: false, follow: false },
+    metadataBase: siteUrl(),
+    applicationName: t("appName"),
+    // favicon.ico, apple-icon.png and manifest.ts in src/app are picked up by Next.js file conventions.
+    openGraph: { siteName: t("appName"), type: "website" },
   };
 }
 
@@ -43,7 +48,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
   return (
     <html lang={locale} dir={dir} className={`${latin.variable} ${arabic.variable}`} suppressHydrationWarning>
-      <body className="min-h-dvh">
+      {/* Browser extensions (e.g. Grammarly) inject attributes on <body> before hydration. */}
+      <body className="min-h-dvh" suppressHydrationWarning>
         <NextIntlClientProvider locale={locale} messages={messages} timeZone={BUSINESS_TIME_ZONE}>
           <Providers nonce={nonce} dir={dir}>
             {children}

@@ -59,19 +59,21 @@ export function Field({
 }
 
 export function Panel({ className, ...props }: ComponentProps<"section">) {
-  return <section className={cn("rounded-panel border bg-surface-raised", className)} {...props} />;
+  return <section className={cn("rounded-panel border bg-surface-raised shadow-card", className)} {...props} />;
 }
 
 export function Badge({
   className,
   tone = "neutral",
   ...props
-}: ComponentProps<"span"> & { tone?: "neutral" | "success" | "warning" | "danger" | "brand" }) {
+}: ComponentProps<"span"> & { tone?: "neutral" | "success" | "warning" | "danger" | "info" | "brand" }) {
+  // Tinted background + full-strength text; every status also carries a text label (never colour alone).
   const tones = {
-    neutral: "bg-muted text-foreground",
+    neutral: "bg-muted text-muted-foreground",
     success: "bg-success/12 text-success",
     warning: "bg-warning/12 text-warning",
     danger: "bg-danger/12 text-danger",
+    info: "bg-info/12 text-info",
     brand: "bg-brand text-brand-foreground",
   } as const;
   return (

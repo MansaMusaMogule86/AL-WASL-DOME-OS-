@@ -3,6 +3,7 @@ import {
   addDays,
   businessDateOf,
   businessDayRange,
+  businessMonthRange,
   DateError,
   formatDateTime,
   isoWeekday,
@@ -94,5 +95,22 @@ describe("helpers", () => {
     const i = new Date("2026-12-01T14:00:00Z");
     expect(formatDateTime(i, "en")).toMatch(/6:00\s?PM/);
     expect(formatDateTime(i, "ar")).toMatch(/6:00/);
+  });
+});
+
+describe("businessMonthRange (Asia/Dubai)", () => {
+  it("starts at local midnight on the 1st and ends at local midnight on the next 1st", () => {
+    const r = businessMonthRange(parseBusinessDate("2026-11-29"));
+    expect(r.start.toISOString()).toBe("2026-10-31T20:00:00.000Z");
+    expect(r.end.toISOString()).toBe("2026-11-30T20:00:00.000Z");
+  });
+  it("rolls over the year in December", () => {
+    const r = businessMonthRange(parseBusinessDate("2026-12-31"));
+    expect(r.start.toISOString()).toBe("2026-11-30T20:00:00.000Z");
+    expect(r.end.toISOString()).toBe("2026-12-31T20:00:00.000Z");
+  });
+  it("handles February in a leap year", () => {
+    const r = businessMonthRange(parseBusinessDate("2028-02-29"));
+    expect(r.end.getTime() - r.start.getTime()).toBe(29 * 86_400_000);
   });
 });

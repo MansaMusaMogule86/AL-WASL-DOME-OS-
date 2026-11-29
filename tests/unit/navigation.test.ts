@@ -1,0 +1,73 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { LIVE_NAV_ITEMS, NAV_SECTIONS, visibleNav, type NavSection } from "@/components/dashboard/nav";
+import { isPermission, ROLE_GRANTS, STAFF_ROLES } from "@/modules/permissions/catalogue";
+import en from "@/i18n/messages/en.json";
+
+const grants = (role: (typeof STAFF_ROLES)[number]) => new Set<string>(ROLE_GRANTS[role]);
+const keys = (nav: NavSection[]) => nav.flatMap((s) => s.items.map((i) => i.key));
+const liveKeys = (nav: NavSection[]) => nav.flatMap((s) => s.items.filter((i) => i.status === "live").map((i) => i.key));
+
+describe("navigation registry (D-041)", () => {
+  it("every live item points at a page that exists and a real permission", () => {
+    for (const item of LIVE_NAV_ITEMS) {
+      expect(isPermission(item.permission), item.key).toBe(true);
+      const page = path.resolve("src/app/[locale]/(dashboard)", `.${item.path}`, "page.tsx");
+      expect(existsSync(page), `${item.key} → ${page}`).toBe(true);
+    }
+  });
+
+  it("planned items carry a phase and no link", () => {
+    for (const s of NAV_SECTIONS)
+      for (const i of s.items)
+        if (i.status === "planned") {
+          expect(i.phase).toMatch(/^\d{2}$/);
+          expect("path" in i, i.key).toBe(false);
+        }
+  });
+
+  it("keys are unique and every label exists in the catalogue", () => {
+    const all = NAV_SECTIONS.flatMap((s) => s.items.map((i) => i.key));
+    expect(new Set(all).size).toBe(all.length);
+    for (const k of all) expect(en.nav.items, k).toHaveProperty(k);
+    for (const s of NAV_SECTIONS) expect(en.nav.sections, s.key).toHaveProperty(s.key);
+  });
+
+  it("shortcuts are unique", () => {
+    const sc = LIVE_NAV_ITEMS.map((i) => i.shortcut).filter(Boolean);
+    expect(new Set(sc).size).toBe(sc.length);
+  });
+
+  it("owner sees every section, all live modules and the planned roadmap", () => {
+    const nav = visibleNav(grants("owner"));
+    expect(nav.map((s) => s.key)).toEqual(NAV_SECTIONS.map((s) => s.key));
+    expect(liveKeys(nav).sort()).toEqual(LIVE_NAV_ITEMS.map((i) => i.key).sort());
+  });
+
+  const ACADEMY_LIVE = ["academyContacts", "academyDirectory", "academyOverview"];
+
+  it("receptionist sees only permitted live modules and no planned items", () => {
+    const nav = visibleNav(grants("receptionist"));
+    expect(keys(nav).sort()).toEqual([...ACADEMY_LIVE, "facilities", "overview"].sort());
+  });
+
+  it("accountant and auditor get audit but no staff management beyond their grants", () => {
+    expect(keys(visibleNav(grants("accountant"))).sort()).toEqual([...ACADEMY_LIVE, "audit", "facilities", "overview"].sort());
+    expect(keys(visibleNav(grants("auditor"))).sort()).toEqual([...ACADEMY_LIVE, "audit", "facilities", "overview", "staff"].sort());
+  });
+
+  it("academy pages require academies.read", () => {
+    const withoutAcademies = new Set([...grants("receptionist")].filter((p) => p !== "academies.read"));
+    expect(keys(visibleNav(withoutAcademies)).filter((k) => k.startsWith("academy"))).toEqual([]);
+  });
+
+  it("no non-owner staff role sees planned items", () => {
+    for (const role of STAFF_ROLES.filter((r) => r !== "owner"))
+      for (const s of visibleNav(grants(role))) for (const i of s.items) expect(i.status, `${role}:${i.key}`).toBe("live");
+  });
+
+  it("empty permissions → empty navigation", () => {
+    expect(visibleNav(new Set())).toEqual([]);
+  });
+});

@@ -1,0 +1,137 @@
+{
+  "$comment": "PRELIMINARY research (owner brief 2026-11-29) + official-website checks on 2026-11-29. Not commercial data: no contract, rental rate, reservation or invoice may be derived from this file. Advertised schedules/prices are what academies publish to consumers. Load with: pnpm academies:import -- --org <slug> --file docs/research/academies.preliminary.json [--dry-run]",
+  "academies": [
+    {
+      "nameEn": "ABC Football Academy",
+      "category": "football_academy",
+      "relationshipStatus": "venue_associated",
+      "verificationStatus": "partially_verified",
+      "pipelineStage": "contact_identified",
+      "website": "https://www.abcfootball.academy/",
+      "email": "abc.f.academy@gmail.com",
+      "phone": "+971557301090",
+      "locationNote": "Al Wasl Dome (research brief; not stated on the official website)",
+      "programs": ["Youth football", "Personal coaching", "Player development"],
+      "advertisedAgeMin": 5,
+      "advertisedAgeMax": 18,
+      "advertisedWeekdays": [1, 3, 5, 6],
+      "advertisedHours": "18:30–20:00 (reported in research brief)",
+      "notes": "Commercial agreement pending verification. Official website brands the organization as \"ABC Sport Academy\".",
+      "sources": [
+        { "sourceType": "research_brief", "outcome": "not_checked", "summary": "Owner brief 2026-11-29: venue association with Al Wasl Dome identified; training Mon, Wed, Fri, Sat 18:30–20:00; commercial agreement pending verification." },
+        { "sourceType": "official_website", "url": "https://www.abcfootball.academy/", "checkedOn": "2026-11-29", "outcome": "partially_confirmed", "summary": "Site name \"ABC Sport Academy\" (differs from brief). Email Abc.f.academy@gmail.com and phone +971557301090 confirmed. Ages \"5 to 18\". No mention of Al Wasl, Koora Dome or Al Jaddaf; only an office address (Churchill Tower, Business Bay). Training days/times not shown." }
+      ]
+    },
+    {
+      "nameEn": "PSG Academy UAE",
+      "legalName": "Paris Saint-Germain Academy UAE",
+      "category": "international_football_academy",
+      "relationshipStatus": "venue_associated",
+      "verificationStatus": "verified",
+      "pipelineStage": "contact_identified",
+      "website": "https://psg-academyuae.com/",
+      "email": "contact@psg-academyuae.com",
+      "phone": "+971564012274",
+      "locationNote": "Al Wasl – Koora Dome, Al Jaddaf (official location page)",
+      "programs": ["Youth football development", "Boys U5–U10 (17:00–18:00)", "Boys U11–U13 (18:00–19:00)"],
+      "advertisedWeekdays": [2, 4],
+      "advertisedHours": "17:00–19:00 by age category",
+      "notes": "Venue association confirmed on the official site; commercial agreement with Al Wasl Dome pending verification.",
+      "sources": [
+        { "sourceType": "research_brief", "outcome": "not_checked", "summary": "Owner brief 2026-11-29: Al Wasl Koora Dome; Tue and Thu 17:00–19:00 by age category; phone +971 56 401 2274; commercial agreement pending verification." },
+        { "sourceType": "location_page", "url": "https://psg-academyuae.com/fc_location/al-jaddaf/", "checkedOn": "2026-11-29", "outcome": "confirmed", "summary": "\"Al Wasl -Koora Dome\" under Al Jaddaf. Tuesday and Thursday: 17:00–18:00 Boys U5–U10, 18:00–19:00 Boys U11–U13; \"Conducting Training only for Category U5 to U14\". Season 24/08/2026 – 02/07/2027. Email contact@psg-academyuae.com. No prices." },
+        { "sourceType": "official_website", "url": "https://psg-academyuae.com/", "checkedOn": "2026-11-29", "outcome": "confirmed", "summary": "Location list includes \"Al Wasl -Koora Dome\" (AL Jaddaf). UAE phone +971564012274. Ages U5 to U16 across the academy." }
+      ]
+    },
+    {
+      "nameEn": "Pro Football Academy",
+      "category": "football_academy",
+      "relationshipStatus": "venue_associated",
+      "verificationStatus": "unreachable",
+      "pipelineStage": "research_lead",
+      "website": "https://profootballacademy.com/ae/locations/",
+      "locationNote": "Al Wasl Koora Dome (research brief; not yet confirmed)",
+      "programs": ["Youth football", "Individual coaching", "Group coaching"],
+      "notes": "Official locations page refused automated access (HTTP 403); verify manually.",
+      "sources": [
+        { "sourceType": "research_brief", "outcome": "not_checked", "summary": "Owner brief 2026-11-29: Al Wasl Koora Dome; youth football, individual and group coaching; commercial agreement pending verification." },
+        { "sourceType": "location_page", "url": "https://profootballacademy.com/ae/locations/", "checkedOn": "2026-11-29", "outcome": "unreachable", "summary": "HTTP 403 Forbidden to automated retrieval; page content not checked." }
+      ]
+    },
+    {
+      "nameEn": "Star Football Academy",
+      "category": "football_academy",
+      "relationshipStatus": "venue_associated",
+      "verificationStatus": "partially_verified",
+      "pipelineStage": "contact_identified",
+      "website": "https://starfootballacademy.com/",
+      "phone": "+971506337857",
+      "locationNote": "Al Wasl Dome association per research brief; official site lists a \"Jadaf\" venue but does not name Al Wasl",
+      "programs": ["Indoor football training", "Youth player development"],
+      "advertisedAgeMin": 3,
+      "advertisedAgeMax": 21,
+      "notes": "Age range conflict: brief says 4–16, official website says 3–21 (website value stored, dated 2026-11-29).",
+      "sources": [
+        { "sourceType": "research_brief", "outcome": "not_checked", "summary": "Owner brief 2026-11-29: indoor football and youth development; ages 4 to 16; phone +971 50 633 7857; commercial agreement pending verification." },
+        { "sourceType": "official_website", "url": "https://starfootballacademy.com/", "checkedOn": "2026-11-29", "outcome": "conflicting", "summary": "Phone +971 50 633 7857 confirmed. Ages \"3–21\" (conflicts with brief 4–16). Venues listed include \"Jadaf\"; Al Wasl / Koora Dome not named. No training times or prices on the home page." }
+      ]
+    },
+    {
+      "nameEn": "Super Storm Sports Academy",
+      "category": "sports_academy",
+      "relationshipStatus": "unverified",
+      "verificationStatus": "unverified",
+      "pipelineStage": "contact_identified",
+      "phone": "+971504453234",
+      "programs": ["Football", "Swimming"],
+      "notes": "Public association with Al Wasl identified; current Dome tenancy requires verification.",
+      "sources": [
+        { "sourceType": "research_brief", "outcome": "not_checked", "summary": "Owner brief 2026-11-29: football and swimming; public contact +971 50 445 3234; current Dome tenancy requires verification. No official website supplied." }
+      ]
+    },
+    {
+      "nameEn": "We Make Footballers",
+      "category": "football_academy",
+      "relationshipStatus": "prospective",
+      "verificationStatus": "unverified",
+      "pipelineStage": "research_lead",
+      "programs": ["Youth football development"],
+      "notes": "Prospective / unverified organization only.",
+      "sources": [
+        { "sourceType": "research_brief", "outcome": "not_checked", "summary": "Owner brief 2026-11-29: unverified venue association; add as prospective only." }
+      ]
+    },
+    {
+      "nameEn": "Shoot / Shooting Academy (identity unverified)",
+      "category": "football_academy",
+      "relationshipStatus": "unverified",
+      "verificationStatus": "unverified",
+      "pipelineStage": "research_lead",
+      "notes": "Temporary name from a partial booking label in the original Playo photographs. Official name, website, contacts and contract are unknown and must not be invented.",
+      "sources": [
+        { "sourceType": "playo_photo", "outcome": "not_checked", "summary": "Partial booking name visible in the original Playo photographs (per owner brief 2026-11-29). Photographs not available in this repository (B-01)." }
+      ]
+    },
+    {
+      "nameEn": "Ajax UAE Academy",
+      "legalName": "Ajax Academy UAE",
+      "category": "camp_operator",
+      "relationshipStatus": "seasonal_operator",
+      "verificationStatus": "verified",
+      "pipelineStage": "contact_identified",
+      "website": "https://ajaxacademyuae.com/",
+      "email": "info@ajaxacademyuae.com",
+      "phone": "+971568881092",
+      "locationNote": "Camps at \"Koora Dome – Al Wasl Club, Dubai\" (official camps page)",
+      "programs": ["Summer football camp (historical, 2026)"],
+      "advertisedAgeMin": 6,
+      "advertisedAgeMax": 12,
+      "notes": "Historical seasonal event operator. Not a permanent tenant without confirmation. Camp prices below are CONSUMER prices charged by Ajax, not rent paid to Al Wasl Dome.",
+      "sources": [
+        { "sourceType": "research_brief", "outcome": "not_checked", "summary": "Owner brief 2026-11-29: historical camps 29 June – 10 July 2026; previously advertised AED 950/week and AED 250/day (consumer prices)." },
+        { "sourceType": "location_page", "url": "https://ajaxacademyuae.com/ajax-uae-camps/", "checkedOn": "2026-11-29", "outcome": "confirmed", "summary": "\"Koora Dome – Al Wasl Club, Dubai\". Camp 29 June – 10 July 2026 (Week 1: 29 Jun–3 Jul; Week 2: 6–10 Jul), daily 09:00–12:00, ages 6–12. Consumer prices: AED 950/week, AED 250/day walk-in, exclusive of 5% VAT. Phones (04) 246 2912, +971568881092; info@ajaxacademyuae.com." },
+        { "sourceType": "official_website", "url": "https://ajaxacademyuae.com/", "checkedOn": "2026-11-29", "outcome": "partially_confirmed", "summary": "Regular training venues are DIA Al Barsha (Dubai) and Sharjah; Al Wasl / Koora Dome not listed for term programs — supports seasonal-only classification." }
+      ]
+    }
+  ]
+}

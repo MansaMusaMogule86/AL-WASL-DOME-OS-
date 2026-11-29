@@ -2,37 +2,46 @@
 
 import { Command } from "cmdk";
 import {
-  KeyboardIcon,
-  CalendarRangeIcon,
-  LayoutDashboardIcon,
-  LogOutIcon,
-  MenuIcon,
-  MonitorIcon,
-  MoonIcon,
-  PanelLeftCloseIcon,
-  PanelLeftOpenIcon,
-  ScrollTextIcon,
-  SearchIcon,
-  SunIcon,
-  UsersIcon,
+  BabyIcon, BadgePercentIcon, BanknoteIcon, BellIcon, BookUserIcon, BoxesIcon, CalendarDaysIcon, CalendarRangeIcon,
+  ChartColumnIcon, ChevronDownIcon, ClipboardListIcon, Clock3Icon, ContactIcon, CreditCardIcon, FileTextIcon, GaugeIcon,
+  GiftIcon, GraduationCapIcon, HandshakeIcon, HeartHandshakeIcon, IdCardIcon, InboxIcon, KeyboardIcon, LayersIcon,
+  LayoutDashboardIcon, Link2Icon, ListOrderedIcon, LogOutIcon, MedalIcon, MegaphoneIcon, MenuIcon, MessageCircleIcon,
+  MonitorIcon, MoonIcon, PackageIcon, PackagePlusIcon, PaletteIcon, PanelLeftCloseIcon, PanelLeftOpenIcon, PartyPopperIcon,
+  PercentIcon, PlugIcon, QrCodeIcon, ReceiptIcon, RepeatIcon, ScaleIcon, ScrollTextIcon, SearchIcon, SettingsIcon,
+  ShieldCheckIcon, ShieldIcon, ShirtIcon, ShoppingCartIcon, SparklesIcon, SunIcon, TagIcon, TicketCheckIcon, TicketIcon,
+  TrendingUpIcon, TrophyIcon, Undo2Icon, UserRoundIcon, UsersIcon, WalletIcon, WorkflowIcon, WrenchIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { DropdownMenu as DM } from "radix-ui";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Brand } from "@/components/shared/brand";
 import { LanguageSwitch } from "@/components/shared/language-switch";
+import { ThemeSwitcher } from "@/components/shared/theme-switcher";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 import { signOutAction } from "@/modules/authentication/actions";
-import type { NavIcon, NavItem } from "./nav";
+import type { LiveNavItem, NavIcon, NavSection } from "./nav";
 
 const ICONS: Record<NavIcon, typeof UsersIcon> = {
-  overview: LayoutDashboardIcon,
-  facilities: CalendarRangeIcon,
-  staff: UsersIcon,
-  audit: ScrollTextIcon,
+  overview: LayoutDashboardIcon, intelligence: SparklesIcon, notifications: BellIcon,
+  calendar: CalendarDaysIcon, reservations: ClipboardListIcon, facilities: CalendarRangeIcon, blocks: WrenchIcon,
+  recurring: RepeatIcon, bulk: LayersIcon, checkin: QrCodeIcon,
+  games: TrophyIcon, tournaments: MedalIcon, leagues: ListOrderedIcon, academies: GraduationCapIcon, events: TicketIcon,
+  parties: PartyPopperIcon, teams: ShirtIcon, ticketing: TicketCheckIcon,
+  customers: ContactIcon, memberships: IdCardIcon, packages: PackageIcon, loyalty: GiftIcon, credits: WalletIcon,
+  guardians: BabyIcon,
+  revenue: TrendingUpIcon, invoices: FileTextIcon, payments: CreditCardIcon, refunds: Undo2Icon, pos: ShoppingCartIcon,
+  inventory: BoxesIcon, addons: PackagePlusIcon, expenses: ReceiptIcon, reconciliation: ScaleIcon, reports: ChartColumnIcon,
+  affiliates: HandshakeIcon, directory: BookUserIcon, rules: PercentIcon, ledger: ScrollTextIcon, payouts: BanknoteIcon,
+  referrals: Link2Icon, partners: HeartHandshakeIcon, vouchers: TagIcon,
+  inbox: InboxIcon, whatsapp: MessageCircleIcon, campaigns: MegaphoneIcon, promotions: BadgePercentIcon, coupons: TicketIcon,
+  automations: WorkflowIcon, retention: HeartHandshakeIcon,
+  staff: UsersIcon, roles: ShieldCheckIcon, integrations: PlugIcon, settings: SettingsIcon, security: ShieldIcon,
+  audit: ScrollTextIcon, readiness: GaugeIcon,
 };
 
 const SIDEBAR_KEY = "alwasl.sidebar.collapsed";
@@ -60,9 +69,12 @@ function isTypingTarget(el: EventTarget | null) {
   return !!t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
 }
 
+const menuItem =
+  "flex h-9 cursor-default items-center gap-2.5 rounded-control px-2.5 text-sm outline-none data-[highlighted]:bg-muted";
+
 export interface AppShellProps {
   locale: "en" | "ar";
-  nav: NavItem[];
+  nav: NavSection[];
   organizationName: string;
   roleName: string;
   userLabel: string;
@@ -81,6 +93,10 @@ export function AppShell({ locale, nav, organizationName, roleName, userLabel, i
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const liveItems = useMemo(
+    () => nav.flatMap((s) => s.items.filter((i): i is LiveNavItem => i.status === "live")),
+    [nav],
+  );
 
   const toggleSidebar = useCallback(() => {
     try {
@@ -110,42 +126,85 @@ export function AppShell({ locale, nav, organizationName, roleName, userLabel, i
         return;
       }
       if (Date.now() - pendingG < 1200) {
-        const item = nav.find((i) => i.shortcut === e.key);
+        const item = liveItems.find((i) => i.shortcut === e.key);
         if (item) go(item.path);
         pendingG = 0;
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [nav, go, toggleSidebar]);
+  }, [liveItems, go, toggleSidebar]);
 
-  const isActive = (path: string) =>
-    path === "/app" ? pathname === `/${locale}/app` : pathname.startsWith(`/${locale}${path}`);
+  // Only the most specific matching item is active (e.g. /app/academies/directory ≠ /app/academies, /app ≠ /app/facilities).
+  const activePath = liveItems
+    .map((i) => i.path)
+    .filter((p) => pathname === `/${locale}${p}` || (p !== "/app" && pathname.startsWith(`/${locale}${p}/`)))
+    .sort((x, y) => y.length - x.length)[0];
+
+  const initials = userLabel.slice(0, 2).toUpperCase();
 
   const navList = (
-    <ul className="grid gap-0.5">
-      {nav.map((item) => {
-        const Icon = ICONS[item.icon];
-        const active = isActive(item.path);
+    <div className="grid gap-2">
+      {nav.map((section) => {
+        const hasLive = section.items.some((i) => i.status === "live");
         return (
-          <li key={item.key}>
-            <Link
-              href={`/${locale}${item.path}`}
-              aria-current={active ? "page" : undefined}
-              title={collapsed ? t(item.key) : undefined}
-              onClick={() => setMobileOpen(false)}
+          // Sections with a live module start open; sections with only future modules start closed.
+          <details key={section.key} open={hasLive} className={cn("group/section", collapsed && !hasLive && "lg:hidden")}>
+            <summary
               className={cn(
-                "flex h-9 items-center gap-3 rounded-control px-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
-                active && "bg-muted text-foreground shadow-[inset_3px_0_0_var(--brand)] rtl:shadow-[inset_-3px_0_0_var(--brand)]",
+                "flex h-7 cursor-pointer list-none items-center gap-2 rounded-control px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-sidebar-muted hover:text-white [&::-webkit-details-marker]:hidden",
+                collapsed && "lg:hidden",
               )}
             >
-              <Icon className="size-4 shrink-0" aria-hidden />
-              <span className={cn(collapsed && "lg:sr-only")}>{t(item.key)}</span>
-            </Link>
-          </li>
+              <span className="flex-1 truncate">{t(`sections.${section.key}`)}</span>
+              <ChevronDownIcon className="size-3.5 transition-transform group-open/section:rotate-180" aria-hidden />
+            </summary>
+            <ul className="mt-0.5 grid gap-0.5">
+              {section.items.map((item) => {
+                const Icon = ICONS[item.icon];
+                const label = t(`items.${item.key}`);
+                if (item.status === "planned") {
+                  // Not built: visibly inert, no link, no fake functionality. Readiness details live on /app/readiness.
+                  return (
+                    <li key={item.key} className={cn(collapsed && "lg:hidden")}>
+                      <span
+                        aria-disabled="true"
+                        title={t("notAvailable")}
+                        className="flex h-9 items-center gap-3 rounded-control px-3 text-[13px] text-sidebar-muted/80"
+                      >
+                        <Icon className="size-4 shrink-0 opacity-60" aria-hidden />
+                        <span className="flex-1 truncate">{label}</span>
+                        <Clock3Icon className="size-3.5 shrink-0 opacity-60" aria-hidden />
+                        <span className="sr-only">({t("notAvailable")})</span>
+                      </span>
+                    </li>
+                  );
+                }
+                const active = item.path === activePath;
+                return (
+                  <li key={item.key}>
+                    <Link
+                      href={`/${locale}${item.path}`}
+                      aria-current={active ? "page" : undefined}
+                      title={collapsed ? label : undefined}
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        "flex h-9 items-center gap-3 rounded-control px-3 text-[13px] font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-white",
+                        collapsed && "lg:justify-center lg:px-0",
+                        active && "bg-brand text-brand-foreground hover:bg-brand-hover hover:text-brand-foreground",
+                      )}
+                    >
+                      <Icon className="size-4 shrink-0" aria-hidden />
+                      <span className={cn("truncate", collapsed && "lg:sr-only")}>{label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
         );
       })}
-    </ul>
+    </div>
   );
 
   return (
@@ -157,27 +216,30 @@ export function AppShell({ locale, nav, organizationName, roleName, userLabel, i
         {t("skipToContent")}
       </a>
 
-      {/* Sidebar */}
+      {/* Sidebar — black in every theme */}
       <aside
         className={cn(
-          "fixed inset-y-0 start-0 z-40 flex w-60 flex-col border-e bg-surface transition-[width] lg:static",
-          collapsed && "lg:w-14",
+          "fixed inset-y-0 start-0 z-40 flex w-[264px] flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200 lg:sticky lg:top-0 lg:h-dvh",
+          collapsed && "lg:w-[72px]",
           mobileOpen ? "flex" : "hidden lg:flex",
         )}
       >
-        <div className="flex h-14 items-center gap-2 border-b px-3">
-          <span aria-hidden className="h-6 w-1.5 shrink-0 rounded-full bg-brand" />
-          <span className={cn("truncate text-sm font-semibold", collapsed && "lg:sr-only")}>{organizationName}</span>
+        <div className={cn("flex h-16 shrink-0 items-center border-b border-sidebar-border px-4", collapsed && "lg:justify-center lg:px-2")}>
+          <Brand collapsed={collapsed} onDark />
         </div>
-        <nav aria-label={t("main")} className="flex-1 overflow-y-auto p-2">
+        <nav aria-label={t("main")} className="flex-1 overflow-y-auto px-2 py-3 [scrollbar-color:var(--sidebar-accent)_transparent]">
           {navList}
         </nav>
-        <div className="border-t p-2">
+        <div className="shrink-0 border-t border-sidebar-border p-2">
           <button
             type="button"
             onClick={toggleSidebar}
-            className="hidden h-9 w-full items-center gap-3 rounded-control px-2.5 text-sm text-muted-foreground hover:bg-muted lg:flex"
+            className={cn(
+              "hidden h-9 w-full items-center gap-3 rounded-control px-3 text-[13px] text-sidebar-muted hover:bg-sidebar-accent hover:text-white lg:flex",
+              collapsed && "lg:justify-center lg:px-0",
+            )}
             aria-label={collapsed ? t("expand") : t("collapse")}
+            aria-expanded={!collapsed}
           >
             {collapsed ? (
               <PanelLeftOpenIcon className="size-4 rtl:-scale-x-100" aria-hidden />
@@ -192,57 +254,117 @@ export function AppShell({ locale, nav, organizationName, roleName, userLabel, i
         <button
           type="button"
           aria-label={tc("close")}
-          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur-none">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur sm:px-5">
           <button
             type="button"
             className="rounded-control p-2 hover:bg-muted lg:hidden"
             aria-label={t("openMenu")}
             onClick={() => setMobileOpen(true)}
           >
-            <MenuIcon className="size-4" aria-hidden />
+            <MenuIcon className="size-5" aria-hidden />
           </button>
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="flex h-9 w-full max-w-sm items-center gap-2 rounded-control border px-3 text-sm text-muted-foreground hover:bg-muted"
+            className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-control border bg-surface-raised px-3 text-sm text-muted-foreground hover:border-input sm:max-w-md"
           >
-            <SearchIcon className="size-4" aria-hidden />
-            <span className="flex-1 text-start">{t("commandPalette")}</span>
-            <kbd className="hidden rounded border px-1.5 font-mono text-[11px] sm:inline" dir="ltr">
+            <SearchIcon className="size-4 shrink-0" aria-hidden />
+            <span className="flex-1 truncate text-start">{t("commandPalette")}</span>
+            <kbd className="hidden rounded border bg-muted px-1.5 font-mono text-[11px] sm:inline" dir="ltr">
               Ctrl K
             </kbd>
           </button>
-          <div className="ms-auto flex items-center gap-3">
+
+          <div className="ms-auto flex items-center gap-1 sm:gap-2">
             {isDemo ? (
-              <Badge tone="warning" title={t("demoOrg")}>
+              <Badge tone="warning" title={t("demoOrg")} className="hidden font-semibold uppercase tracking-wide sm:inline-flex">
                 {tc("demo")}
               </Badge>
             ) : null}
             <button
               type="button"
               onClick={() => setHelpOpen(true)}
-              className="hidden rounded-control p-2 hover:bg-muted sm:block"
+              className="hidden rounded-control p-2 text-muted-foreground hover:bg-muted hover:text-foreground md:block"
               aria-label={t("shortcuts")}
             >
               <KeyboardIcon className="size-4" aria-hidden />
             </button>
-            <LanguageSwitch />
-            <div className="hidden text-end text-xs leading-tight sm:block">
-              <div className="font-medium">{userLabel}</div>
-              <div className="text-muted-foreground">{roleName}</div>
-            </div>
-            <form action={signOutAction}>
-              <input type="hidden" name="locale" value={locale} />
-              <button type="submit" className="rounded-control p-2 hover:bg-muted" aria-label={t("signOut")}>
-                <LogOutIcon className="size-4 rtl:-scale-x-100" aria-hidden />
-              </button>
-            </form>
+
+            {/* Notifications: no notification backend yet (Phase 07) — the menu says so instead of faking items. */}
+            <DM.Root>
+              <DM.Trigger className="rounded-control p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={t("items.notifications")}>
+                <BellIcon className="size-4" aria-hidden />
+              </DM.Trigger>
+              <DM.Portal>
+                <DM.Content align="end" sideOffset={8} className="z-50 w-72 rounded-panel border bg-popover p-3 text-sm shadow-lg">
+                  <p className="font-medium">{t("items.notifications")}</p>
+                  <p className="mt-1 text-muted-foreground">{t("notificationsUnavailable")}</p>
+                </DM.Content>
+              </DM.Portal>
+            </DM.Root>
+
+            <LanguageSwitch className="hidden rounded-control px-2 py-1.5 text-sm font-medium hover:bg-muted sm:block" />
+            <ThemeSwitcher className="hidden md:inline-flex" />
+
+            <DM.Root>
+              <DM.Trigger className="flex items-center gap-2 rounded-control p-1 hover:bg-muted" aria-label={t("userMenu")}>
+                <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-foreground">
+                  {initials}
+                </span>
+                <span className="hidden text-start text-xs leading-tight lg:block">
+                  <span className="block max-w-40 truncate font-medium">{userLabel}</span>
+                  <span className="block text-muted-foreground">{roleName}</span>
+                </span>
+                <ChevronDownIcon className="hidden size-3.5 text-muted-foreground lg:block" aria-hidden />
+              </DM.Trigger>
+              <DM.Portal>
+                <DM.Content align="end" sideOffset={8} className="z-50 w-64 rounded-panel border bg-popover p-1.5 shadow-lg">
+                  <div className="px-2.5 py-2 text-xs">
+                    <p className="truncate text-sm font-medium">{userLabel}</p>
+                    <p className="text-muted-foreground">
+                      {roleName} · {organizationName}
+                    </p>
+                  </div>
+                  <DM.Separator className="my-1 h-px bg-border" />
+                  {(
+                    [
+                      ["profile", UserRoundIcon, "#profile"],
+                      ["accountSettings", SettingsIcon, ""],
+                      ["appearance", PaletteIcon, "#appearance"],
+                      ["securityMfa", ShieldCheckIcon, "#security"],
+                    ] as const
+                  ).map(([key, Icon, hash]) => (
+                    <DM.Item key={key} className={menuItem} onSelect={() => router.push(`/${locale}/app/preferences${hash}`)}>
+                      <Icon className="size-4 text-muted-foreground" aria-hidden />
+                      {t(key)}
+                    </DM.Item>
+                  ))}
+                  <div className="flex items-center justify-between px-2.5 py-1.5 md:hidden">
+                    <span className="text-sm">{t("theme")}</span>
+                    <ThemeSwitcher />
+                  </div>
+                  <div className="px-2.5 py-1.5 sm:hidden">
+                    <LanguageSwitch />
+                  </div>
+                  <DM.Separator className="my-1 h-px bg-border" />
+                  <form action={signOutAction}>
+                    <input type="hidden" name="locale" value={locale} />
+                    <DM.Item asChild className={cn(menuItem, "w-full text-danger")}>
+                      <button type="submit">
+                        <LogOutIcon className="size-4 rtl:-scale-x-100" aria-hidden />
+                        {t("signOut")}
+                      </button>
+                    </DM.Item>
+                  </form>
+                </DM.Content>
+              </DM.Portal>
+            </DM.Root>
           </div>
         </header>
 
@@ -255,20 +377,16 @@ export function AppShell({ locale, nav, organizationName, roleName, userLabel, i
       <Dialog open={paletteOpen} onOpenChange={setPaletteOpen}>
         <DialogContent title={t("commandPalette")} closeLabel={tc("close")} className="p-0">
           <Command label={t("commandPalette")} className="grid">
-            <Command.Input
-              autoFocus
-              placeholder={t("commandPalette")}
-              className="h-11 border-b bg-transparent px-4 text-sm outline-none"
-            />
+            <Command.Input autoFocus placeholder={t("commandPalette")} className="h-11 border-b bg-transparent px-4 text-sm outline-none" />
             <Command.List className="max-h-80 overflow-y-auto p-2">
               <Command.Empty className="p-3 text-sm text-muted-foreground">{t("noResults")}</Command.Empty>
               <Command.Group heading={t("pages")} className="text-xs text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1">
-                {nav.map((item) => {
+                {liveItems.map((item) => {
                   const Icon = ICONS[item.icon];
                   return (
                     <Command.Item
                       key={item.key}
-                      value={`${t(item.key)} ${item.key}`}
+                      value={`${t(`items.${item.key}`)} ${item.key}`}
                       onSelect={() => {
                         setPaletteOpen(false);
                         go(item.path);
@@ -276,7 +394,7 @@ export function AppShell({ locale, nav, organizationName, roleName, userLabel, i
                       className="flex h-9 cursor-default items-center gap-2 rounded-control px-2 text-sm text-foreground data-[selected=true]:bg-muted"
                     >
                       <Icon className="size-4" aria-hidden />
-                      {t(item.key)}
+                      {t(`items.${item.key}`)}
                     </Command.Item>
                   );
                 })}

@@ -305,3 +305,10 @@ Implemented in `supabase/migrations/2026112800{0100..0500}_*.sql`; mirrored in `
 
 Configuration tables: members read; `facilities.manage` / `pricing.manage` write (no demo rows via the app). Booking tables:
 `bookings.read` select only.
+
+## 8. Phase 03 academy batch A (as built, D-045 — migration 0900)
+`academies` (name_en unique per org on `lower(btrim())`, category, relationship_status, verification_status, pipeline_stage,
+contact fields in E.164 / https-only, `advertised_*` consumer-facing schedule/age/program data, color, archived_at, is_demo),
+`academy_contacts` (one primary per academy, email or phone required), `academy_verification_sources` (source_type, url,
+checked_on, outcome, summary; append-only; checked ⇒ dated). Contracts, schedules, sessions, documents, invoice/affiliate
+links and portal members are deliberately deferred (see D-045 for where each will live).
