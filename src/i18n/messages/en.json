@@ -1135,6 +1135,14 @@
       "marketingPending": {
         "title": "Communications, WhatsApp & Campaigns",
         "description": "Unified inbox, WhatsApp notifications, promotions, and retention automations."
+      },
+      "sportsEvents": {
+        "title": "Sports & events",
+        "description": "Games, teams, leagues, tournaments, events and parties — every pitch through the booking engine."
+      },
+      "ticketingDoor": {
+        "title": "Ticketing at the door",
+        "description": "Check event tickets in by code."
       }
     },
     "steps": {
@@ -1237,6 +1245,34 @@
       "complete": {
         "title": "Tour Complete",
         "body": "You can replay this walkthrough, switch to Presentation Mode, or explore deeper role training anytime from the Guide menu in the header."
+      },
+      "sportsGames": {
+        "title": "Games",
+        "body": "Create a game: it books the pitch, then take registrations. When it is full, players join the waitlist and move up automatically."
+      },
+      "sportsTeams": {
+        "title": "Teams",
+        "body": "Keep teams and their players here; leagues and tournaments use them."
+      },
+      "sportsLeagues": {
+        "title": "Leagues",
+        "body": "Enter teams, generate a round-robin, book each match's pitch and record results — the table updates itself."
+      },
+      "sportsTournaments": {
+        "title": "Tournaments",
+        "body": "Seeded knockout brackets: byes and winners advance automatically; a draw needs a penalty winner."
+      },
+      "sportsEvents": {
+        "title": "Events",
+        "body": "Book the spaces an event needs, add ticket types, publish, then issue tickets. Prices are recorded, not collected yet."
+      },
+      "sportsParties": {
+        "title": "Parties",
+        "body": "Book the party area with an optional package that sets the duration and the guest limit."
+      },
+      "sportsTicketing": {
+        "title": "Door check-in",
+        "body": "Type the ticket code. Each code works once; used and void codes are refused."
       }
     }
   },
@@ -1725,7 +1761,24 @@
       "recurringCreated": "Recurring series created.",
       "recurringPartial": "Series created; conflicting dates were skipped.",
       "checkInReversed": "Check-in reversed.",
-      "seriesCancelled": "Series cancelled. Upcoming dates were released."
+      "seriesCancelled": "Series cancelled. Upcoming dates were released.",
+      "gameCreated": "Game created and pitch booked.",
+      "playerAdded": "Player added.",
+      "saved": "Saved.",
+      "teamCreated": "Team created.",
+      "memberAdded": "Player added to the team.",
+      "competitionCreated": "Competition created. Now enter the teams.",
+      "teamEntered": "Team entered.",
+      "fixturesGenerated": "Fixtures generated.",
+      "matchScheduled": "Pitch booked for the match.",
+      "resultSaved": "Result saved.",
+      "eventCreated": "Event created. Book its spaces and add ticket types.",
+      "resourceBooked": "Space booked for the event.",
+      "ticketTypeAdded": "Ticket type added.",
+      "ticketsIssued": "Tickets issued.",
+      "checkedIn": "Ticket checked in. Welcome in!",
+      "packageCreated": "Package added.",
+      "partyCreated": "Party booked."
     },
     "errors": {
       "generic": "Something went wrong. Nothing was changed.",
@@ -1750,7 +1803,13 @@
       "internal": "Something went wrong. Nothing was changed.",
       "unknownResource": "Unknown facility code.",
       "tooManyRows": "Too many rows in one batch.",
-      "atomicRolledBack": "Nothing was created: at least one row failed. Fix the rows below, or choose to skip failing rows."
+      "atomicRolledBack": "Nothing was created: at least one row failed. Fix the rows below, or choose to skip failing rows.",
+      "sportsNotAllowed": "This is not possible in the record's current state (or you cannot edit it now).",
+      "capacityReached": "There are not enough places or tickets left.",
+      "fixturesInvalid": "Fixtures cannot be generated: check the number of teams, or they already exist.",
+      "resultInvalid": "This result is not valid for this match (a knockout draw needs a penalty winner).",
+      "ticketInvalid": "Unknown ticket, already used, or void.",
+      "resultLocked": "The next round has already been played; this result can no longer change."
     },
     "reservations": {
       "title": "Reservations",
@@ -2119,6 +2178,287 @@
         "title": "Update",
         "body": "Open the notification centre for details."
       }
+    }
+  },
+  "sports": {
+    "moneyNotCollected": "Recorded only — not collected (payments arrive in Phase 04).",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "waitlist": "waiting",
+    "actions": "Actions",
+    "competition": "Competition",
+    "round": "Round {n}",
+    "final": "Final",
+    "semiFinal": "Semi-finals",
+    "quarterFinal": "Quarter-finals",
+    "pens": "pens",
+    "tbd": "To be decided",
+    "bye": "bye",
+    "vs": "vs",
+    "schedule": "Book pitch",
+    "reschedule": "Re-book",
+    "result": "Result",
+    "homeGoals": "Home",
+    "awayGoals": "Away",
+    "homePens": "Home pens",
+    "awayPens": "Away pens",
+    "saveResult": "Save result",
+    "standings": "Standings",
+    "pointsRule": "Win {win} · Draw {draw} · Loss {loss} points. Ties: goal difference, then goals scored.",
+    "entries": "Teams entered",
+    "noEntries": "No teams entered yet.",
+    "withdraw": "Withdraw",
+    "enterTeam": "Enter team",
+    "generateFixtures": "Generate fixtures",
+    "generateHintLeague": "Generating creates a round-robin schedule (every team meets every other team) and locks the entries and settings.",
+    "generateHintKnockout": "Generating creates the bracket from the seeds (1 v lowest); top seeds get byes when the field is not a power of two. Entries and settings are then locked.",
+    "cancelCompetition": "Cancel competition",
+    "cancelCompetitionHint": "Releases every future pitch booking of unplayed matches. Played results are kept.",
+    "max": "max",
+    "free": "Free",
+    "min": "min",
+    "priceTbc": "Price to be confirmed",
+    "abbr": {
+      "p": "P",
+      "w": "W",
+      "d": "D",
+      "l": "L",
+      "gf": "GF",
+      "ga": "GA",
+      "gd": "GD",
+      "pts": "Pts"
+    },
+    "status": {
+      "open": "Open",
+      "closed": "Registration closed",
+      "cancelled": "Cancelled",
+      "completed": "Completed",
+      "draft": "Draft",
+      "published": "Published",
+      "in_progress": "In progress",
+      "registered": "Registered",
+      "waitlisted": "Waitlist",
+      "checked_in": "Checked in",
+      "no_show": "No-show",
+      "withdrawn": "Withdrawn",
+      "issued": "Valid",
+      "void": "Void",
+      "confirmed": "Confirmed",
+      "active": "Active",
+      "archived": "Archived",
+      "pending": "Not booked",
+      "scheduled": "Booked",
+      "not_collected": "Not collected",
+      "complimentary": "Complimentary"
+    },
+    "format": {
+      "5v5": "5-a-side",
+      "6v6": "6-a-side",
+      "7v7": "7-a-side",
+      "9v9": "9-a-side",
+      "other": "Other"
+    },
+    "skill": {
+      "open": "All levels",
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "teamCategory": {
+      "community": "Community",
+      "corporate": "Corporate",
+      "academy": "Academy",
+      "internal": "Internal",
+      "other": "Other"
+    },
+    "memberRole": {
+      "captain": "Captain",
+      "player": "Player",
+      "coach": "Coach",
+      "manager": "Team manager"
+    },
+    "competitionFormat": {
+      "league": "League",
+      "knockout": "Knockout tournament"
+    },
+    "eventKind": {
+      "community": "Community",
+      "corporate": "Corporate",
+      "tournament_day": "Tournament day",
+      "screening": "Match screening",
+      "camp_day": "Camp day",
+      "other": "Other"
+    },
+    "fields": {
+      "title": "Title",
+      "pitch": "Pitch / space",
+      "date": "Date",
+      "start": "Start",
+      "end": "End",
+      "format": "Format",
+      "skill": "Level",
+      "capacity": "Capacity",
+      "feePerPlayer": "Fee per player (AED)",
+      "organizer": "Organizer",
+      "phone": "Phone",
+      "notes": "Notes",
+      "when": "When",
+      "players": "Players",
+      "status": "Status",
+      "reason": "Reason",
+      "playerName": "Player name",
+      "side": "Side",
+      "teamName": "Team",
+      "shortName": "Short name",
+      "category": "Category",
+      "color": "Colour",
+      "captain": "Captain",
+      "shirt": "Shirt",
+      "role": "Role",
+      "name": "Name",
+      "season": "Season",
+      "startsOn": "Starts",
+      "endsOn": "Ends",
+      "maxTeams": "Max teams",
+      "matchMinutes": "Match length (min)",
+      "entryFee": "Entry fee per team (AED)",
+      "pointsWin": "Win",
+      "pointsDraw": "Draw",
+      "pointsLoss": "Loss",
+      "doubleRound": "Home and away (two legs)",
+      "teams": "Teams",
+      "progress": "Played",
+      "seed": "Seed",
+      "kind": "Type",
+      "endDate": "End date",
+      "ticketed": "Ticketed",
+      "description": "Description",
+      "tickets": "Tickets",
+      "price": "Price (AED)",
+      "issued": "Issued",
+      "quantity": "Quantity",
+      "ticketType": "Ticket type",
+      "holder": "Holder",
+      "code": "Ticket code",
+      "payment": "Payment",
+      "space": "Space",
+      "package": "Package",
+      "duration": "Duration (min)",
+      "guests": "Guests",
+      "host": "Host",
+      "celebrant": "Celebrating",
+      "age": "Age",
+      "maxGuests": "Max guests",
+      "inclusions": "Includes",
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)"
+    },
+    "games": {
+      "title": "Games",
+      "subtitle": "Organized pick-up games: book a pitch, take registrations, keep a waitlist and check players in.",
+      "new": "New game",
+      "create": "Book pitch and create game",
+      "empty": "No games here.",
+      "addPlayer": "Add a player",
+      "register": "Register",
+      "waitlistHint": "When the game is full, new players join the waitlist; the first one moves up automatically when a place is freed.",
+      "registrations": "Players",
+      "noPlayers": "No players yet.",
+      "checkIn": "Check in",
+      "undoCheckIn": "Undo check-in",
+      "noShow": "No-show",
+      "removePlayer": "Remove",
+      "close": "Close registration",
+      "reopen": "Reopen registration",
+      "complete": "Mark completed",
+      "cancel": "Cancel game and release pitch"
+    },
+    "teams": {
+      "title": "Teams",
+      "subtitle": "Teams and their players, used in leagues and tournaments.",
+      "new": "New team",
+      "create": "Create team",
+      "active": "Active",
+      "all": "All",
+      "empty": "No teams yet.",
+      "archive": "Archive",
+      "restore": "Restore",
+      "addMember": "Add a player",
+      "add": "Add",
+      "roster": "Roster",
+      "noMembers": "No players yet.",
+      "removeMember": "Remove",
+      "restoreMember": "Restore",
+      "competitions": "Competitions"
+    },
+    "leagues": {
+      "title": "Leagues",
+      "subtitle": "Round-robin leagues with fixtures, results and a live table.",
+      "new": "New league",
+      "create": "Create league",
+      "empty": "No leagues yet."
+    },
+    "tournaments": {
+      "title": "Tournaments",
+      "subtitle": "Knockout tournaments with seeded brackets, results and penalties.",
+      "new": "New tournament",
+      "create": "Create tournament",
+      "empty": "No tournaments yet."
+    },
+    "events": {
+      "title": "Events",
+      "subtitle": "Community, corporate and screening events: book the spaces, sell nothing yet, issue and check tickets.",
+      "new": "New event",
+      "create": "Create event",
+      "empty": "No events here.",
+      "sameDay": "Leave empty if it ends the same day.",
+      "notTicketed": "Not ticketed",
+      "codesIssued": "Tickets issued — give these codes to the holder:",
+      "spaces": "Spaces booked",
+      "noSpaces": "No spaces booked yet.",
+      "release": "Release",
+      "bookSpace": "Book for the whole event",
+      "ticketTypes": "Ticket types",
+      "noTypes": "Add at least one ticket type before publishing.",
+      "addType": "Add ticket type",
+      "issue": "Issue tickets",
+      "issueBtn": "Issue",
+      "paymentNote": "Paid ticket types are issued as “Not collected”: take payment through your current process until payments are connected (Phase 04).",
+      "noTickets": "No tickets issued.",
+      "void": "Void",
+      "publish": "Publish",
+      "unpublish": "Back to draft",
+      "complete": "Mark completed",
+      "cancel": "Cancel event"
+    },
+    "ticketing": {
+      "title": "Ticketing",
+      "subtitle": "Door check-in for ticketed events.",
+      "checkIn": "Check a ticket in",
+      "checkInBtn": "Check in",
+      "hint": "Type the code printed on the ticket (for example TK-7QK2M9XA). Each code works once.",
+      "live": "Live ticketed events",
+      "noEvents": "No published ticketed events.",
+      "inside": "Checked in",
+      "unpaid": "Not collected",
+      "unpaidNote": "“Not collected” counts paid tickets whose payment is not recorded in this system yet (Phase 04).",
+      "recent": "Recent check-ins"
+    },
+    "parties": {
+      "title": "Parties",
+      "subtitle": "Birthday and group parties in the party area, with optional packages.",
+      "new": "New party",
+      "create": "Book and create party",
+      "noPackage": "No package (set a duration)",
+      "durationHint": "Only needed without a package.",
+      "empty": "No parties here.",
+      "complete": "Completed",
+      "cancel": "Cancel",
+      "packages": "Packages",
+      "noPackages": "No packages yet.",
+      "retire": "Retire",
+      "reactivate": "Reactivate",
+      "addPackage": "Add package"
     }
   }
 }

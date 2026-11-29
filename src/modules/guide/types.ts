@@ -74,6 +74,13 @@ export const TOUR_TARGETS = {
   facilitiesGrid: "facilities-grid",
   staffDirectory: "staff-directory",
   auditLog: "audit-log",
+  sportsGames: "sports-games",
+  sportsTeams: "sports-teams",
+  sportsLeagues: "sports-leagues",
+  sportsTournaments: "sports-tournaments",
+  sportsEvents: "sports-events",
+  sportsTicketing: "sports-ticketing",
+  sportsParties: "sports-parties",
 } as const;
 
 export type TourTargetId = (typeof TOUR_TARGETS)[keyof typeof TOUR_TARGETS];

@@ -385,3 +385,24 @@ channels (email, WhatsApp, push) need a provider decision and written authorizat
 - UI: header bell with unread badge (REST polling every 60 s, on focus and after page actions — Supabase Realtime is not
   in the stack), `/app/notifications` (filters, keyset paging, read/unread, mark all, preferences), nav item "g n".
   REST: `GET /api/v1/notifications`, `POST /api/v1/notifications/read`, `GET|PUT /api/v1/notifications/preferences`.
+
+### D-050 Sports & events section ahead of Phase 02 sign-off (2026-11-29)
+**Context:** owner instruction "build the entire sports and events section" (2026-11-29). The seven planned items
+(Games, Tournaments, Leagues, Events, Ticketing, Parties, Teams) were Phase 06 (roadmap batch F, "needs B, D"). As with
+D-046/D-048/D-049 the owner authorized this as an exception on the DEMO layout.
+**Decision:** migration 1500 adds `teams`, `team_members`, `games`, `game_registrations`, `competitions` (one model,
+`format ∈ league, knockout` per DATABASE_SCHEMA), `competition_teams`, `matches`, view `competition_standings` (derived,
+security_invoker), `events`, `event_resources`, `event_ticket_types`, `event_tickets`, `party_packages`, `parties`;
+permissions `sports.read` (OW MG AC RC OP MK AU) and `sports.manage` (OW MG RC OP) from the PERMISSION_MATRIX row.
+- **Availability:** every game, match, event space and party is a booking made by `create_booking_core` (kinds `game`,
+  `event`); the exclusion constraint stays the only authority (rule 8). Cancelling releases the booking; re-scheduling a
+  match books the new slot before releasing the old one.
+- **Money:** fees, entry fees, ticket and package prices are recorded terms (bigint fils, nullable) — nothing is collected,
+  posted or refunded. Tickets are `not_collected` (priced) or `complimentary` (free) until Phase 04 (rule 6, 9; B-04/B-07).
+- **People:** players, holders and hosts are name + phone (as bookings, D-040) until the customer CRM (Phase 03).
+- **Rules in SQL:** game capacity with automatic waitlist promotion (row lock per game); round-robin fixtures (circle method,
+  optional return legs) and seeded knockout brackets with byes; knockout draws need a penalty winner; a result cannot
+  change once the next round is played; ticket issuance limited by type quantity and event capacity (row lock per event);
+  one-time check-in codes `TK-XXXXXXXX`; party packages set duration and guest limit. Errors AW050–AW055.
+- **Not built:** paid registration / online ticket sales and the organizer & customer portals (need payments and the
+  public portal); group-stage formats (`group_knockout`), match events/statistics, player profiles beyond rosters.

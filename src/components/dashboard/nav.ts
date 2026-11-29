@@ -76,14 +76,15 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   {
     key: "sports",
     items: [
-      planned("games", "games", "06"),
-      planned("tournaments", "tournaments", "06"),
-      planned("leagues", "leagues", "06"),
-      planned("events", "events", "06"),
+      // D-050: live on the DEMO layout; money is recorded, never collected (Phase 04).
+      live("games", "games", "/app/games", "sports.read"),
+      live("tournaments", "tournaments", "/app/tournaments", "sports.read"),
+      live("leagues", "leagues", "/app/leagues", "sports.read"),
+      live("events", "events", "/app/events", "sports.read"),
       // Al Wasl's own ticketing (ENTERTAINER is excluded from the project).
-      planned("ticketing", "ticketing", "06"),
-      planned("parties", "parties", "06"),
-      planned("teams", "teams", "06"),
+      live("ticketing", "ticketing", "/app/ticketing", "sports.read"),
+      live("parties", "parties", "/app/parties", "sports.read"),
+      live("teams", "teams", "/app/teams", "sports.read"),
     ],
   },
   {

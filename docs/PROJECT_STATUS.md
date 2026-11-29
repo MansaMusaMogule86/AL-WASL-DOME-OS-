@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-11-29 (in-app notification centre, D-049; Phase 02 awaiting B-02)_
+_Last updated: 2026-11-29 (sports & events section, D-050; Phase 02 awaiting B-02)_
 
 | Phase | Status |
 |---|---|
@@ -11,8 +11,27 @@ _Last updated: 2026-11-29 (in-app notification centre, D-049; Phase 02 awaiting 
 | Academy batch A — directory, contacts, verification, profiles | **IMPLEMENTED (uncommitted, 2026-11-29)** — D-045, migration 0900. Batches B–D gated (see roadmap) |
 | Module 01 — booking calendar | **IMPLEMENTED on the DEMO layout (uncommitted, 2026-11-29)** — D-046, no migration. `/app/calendar` live in the sidebar. Production use blocked by B-02 |
 | Academy operational set | **IMPLEMENTED on the DEMO layout (uncommitted, 2026-11-29)** — D-048, migration 1200 (applied to the local stack only). Contracts, recurring reservations, training schedules, coaches & representatives, camps, performance, settings live. Invoices/balances (Phase 04) and communications (provider) remain planned |
+| Sports & events (games, teams, leagues, tournaments, events, ticketing, parties) | **IMPLEMENTED on the DEMO layout (2026-11-29)** — D-050, migration 1500. Prices recorded, never collected (Phase 04); paid sales and organizer/customer portals not built |
 | In-app notification centre | **IMPLEMENTED (2026-11-29)** — D-049, migration 1400. Bell + `/app/notifications` + preferences + REST. Email/WhatsApp delivery not built (provider authorization, Phase 07) |
 | 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
+
+## Sports & events (2026-11-29) — evidence
+Owner-authorized exception (D-050). Migration `20261129001500_sports_events.sql`.
+- DB (plain PostgreSQL 17): `sports` **12/12** — game bookings through the engine (pitch and full-dome conflicts refused,
+  0 overlaps), capacity → waitlist → promotion, duplicate phone refused, cancel needs a reason and frees the pitch,
+  read-only roles refused (operations allowed); round robin 4/5/3×2 teams (each pair once, no team twice per round),
+  standings 3/1/0 with goal difference and completion; knockout 5 teams → 8-slot bracket with 3 byes, penalties,
+  advancement, locked results after the next round; match booking + re-booking releases the old slot; ticket type
+  quantity and event capacity limits, check-in once (case-insensitive), void/unknown refused, cancellation voids unused
+  tickets and frees spaces; party package duration and guest limit; cross-organization and aal1 isolation.
+  **Found by these tests:** a knockout match fed by two byes received only one team (UPDATE … FROM applies one joined
+  row per target) — fixed with one statement per slot.
+- Unit **251/251** (navigation and guide registry updated: two live tutorials replace the pending games/ticketing ones),
+  typecheck, lint (0 errors), i18n 1 978 keys parity.
+- E2E (real local Supabase, production build): `sports` **6/6** — game + waitlist promotion + double-booking refused;
+  teams → league → fixtures → result → table; knockout bye; event ticket type → publish → issue → door check-in once;
+  party with package; axe (WCAG 2.2 AA serious/critical) clean on all 7 pages in English and Arabic (RTL).
+  **Found by these tests:** transitions without a reason field (publish, close, complete) were rejected as invalid — fixed.
 
 ## In-app notification centre (2026-11-29) — evidence
 **Full gate `pnpm verify` PASS on `2ab55a6`** (unit 251, DB 190 × plain PG / real Supabase / pooler, E2E 28, gitleaks clean).

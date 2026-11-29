@@ -62,7 +62,7 @@ the gate must be re-run on Node 22 before sign-off.
 | Gross booking revenue / collected payments / outstanding / net after refunds | `/app` tiles show "—" | — | needs `payments`, `invoices`, `refunds`, ledger | finance perms (not seeded) | — | Planned | 04 |
 | Revenue trends, recent transactions | — | — | ledger | — | — | Planned | 04 |
 | Occupancy heatmap | — | derivable from `bookings` | existing | `bookings.read` | — | Planned | 03 (B) |
-| Upcoming games / events | — | — | `games`, `events` | — | — | Planned | 06 |
+| Upcoming games / events | ✔ `/app/games`, `/app/events` | — | ✔ `games`, `events` (1500) | ✔ | ✔ DB + E2E | Implemented (R1, D-050) | 06 |
 | Academy revenue | — | — | `academies`, `invoices` | — | — | Planned | 03/04 |
 | Affiliate / commission / payout / partner metrics | — | — | see §8 | — | — | Planned | 08 (E) |
 | Notifications (in-app) | ✔ bell + `/app/notifications` | ✔ `/api/v1/notifications*` | ✔ `notifications`, `notification_preferences` (1400) | ✔ | ✔ DB 11, unit 7, E2E | Implemented (R1, D-049); email/WhatsApp channels Planned 07 | 07 |
@@ -94,10 +94,10 @@ the gate must be re-run on Node 22 before sign-off.
 | Recurring academy bookings, academy calendar, conflict preview | **Implemented (D-048)** — contract slots → `allocate_academy_contract` / `preview_academy_allocation` over `create_booking_core`; camps via `schedule_academy_camp`; pages contracts, recurring, schedules, coaches, camps, performance, settings | Billing (Phase 04) and communications (provider) still gated |
 | Academy billing, statements, balances | Planned (Phase 04, Academy batch C) | B-04, B-07 |
 | Academy portal, academy ↔ affiliate link, camps, AI academy reports | Planned (Academy batch D) | Phases 06–10 |
-| Football games (per-player places), organizer management, capacity, waiting list, QR check-in, profitability | Planned (06, batch F) | Requires customers (03), payments (04). Capacity anti-oversell: row lock / counter check in a DB function, same pattern as D-038. Game reserves its pitch through `create_booking(kind='game')` |
-| Tournaments, leagues, teams & players | Planned (06) | Entity list in DATABASE_SCHEMA §4 |
+| Football games (per-player places), organizer management, capacity, waiting list, QR check-in, profitability | **Partial (R1, D-050)** — `/app/games`: pitch via `create_booking_core(kind=game)`, capacity + waitlist under a row lock, check-in, sides | Organizer portal, QR codes, profitability (needs 03 customers, 04 payments) |
+| Tournaments, leagues, teams & players | **Implemented (R1, D-050)** — migration 1500, `/app/leagues`, `/app/tournaments`, `/app/teams`; DB 12 + E2E 6 | Group stages, match events/statistics, player profiles: Planned (06) |
 | Academies (contracts, schedules → recurring bookings, attendance) | Planned (03, batch C) | `booking.kind='academy'` already exists in the engine |
-| Events & parties (packages, tickets) | Planned (06) | `booking.kind='event'` exists |
+| Events & parties (packages, tickets) | **Implemented (R1, D-050)** — `/app/events`, `/app/ticketing`, `/app/parties`; ticket issuance + door check-in | Paid sales / online tickets need Phase 04 payments + portal |
 
 ## 5. Customers (Phase 03; loyalty Phase 10)
 

@@ -53,16 +53,18 @@ describe("navigation registry (D-041)", () => {
   // Operations pages gated by bookings.read (modules 02, 04–07); creating/releasing is re-checked on each page and in SQL.
   // "security" needs only dashboard.access, so every signed-in staff member sees it.
   const OPERATIONS_LIVE = ["reservations", "blocks", "recurring", "bulk", "checkin", "security"];
+  // Sports & events (D-050): sports.read — every staff role except none (PERMISSION_MATRIX: F or R for all staff roles).
+  const SPORTS_LIVE = ["events", "games", "leagues", "parties", "teams", "ticketing", "tournaments"];
 
   it("receptionist sees only permitted live modules and no planned items", () => {
     const nav = visibleNav(grants("receptionist"));
-    expect(keys(nav).sort()).toEqual([...ACADEMY_LIVE, ...OPERATIONS_LIVE, "calendar", "facilities", "notifications", "overview"].sort());
+    expect(keys(nav).sort()).toEqual([...ACADEMY_LIVE, ...OPERATIONS_LIVE, ...SPORTS_LIVE, "calendar", "facilities", "notifications", "overview"].sort());
   });
 
   it("accountant and auditor get audit but no staff management beyond their grants", () => {
     // reporting needs audit.read; roles needs staff.read.
-    expect(keys(visibleNav(grants("accountant"))).sort()).toEqual([...ACADEMY_LIVE, ...OPERATIONS_LIVE, "audit", "calendar", "facilities", "notifications", "overview", "reporting"].sort());
-    expect(keys(visibleNav(grants("auditor"))).sort()).toEqual([...ACADEMY_LIVE, ...OPERATIONS_LIVE, "audit", "calendar", "facilities", "notifications", "overview", "reporting", "roles", "staff"].sort());
+    expect(keys(visibleNav(grants("accountant"))).sort()).toEqual([...ACADEMY_LIVE, ...OPERATIONS_LIVE, ...SPORTS_LIVE, "audit", "calendar", "facilities", "notifications", "overview", "reporting"].sort());
+    expect(keys(visibleNav(grants("auditor"))).sort()).toEqual([...ACADEMY_LIVE, ...OPERATIONS_LIVE, ...SPORTS_LIVE, "audit", "calendar", "facilities", "notifications", "overview", "reporting", "roles", "staff"].sort());
   });
 
   it("academy pages require academies.read", () => {

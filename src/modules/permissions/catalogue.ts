@@ -27,6 +27,9 @@ export const PERMISSIONS = [
   "academies.read",
   "academies.manage",
   "academies.export",
+  // Sports & events (D-050)
+  "sports.read",
+  "sports.manage",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -67,6 +70,8 @@ export const ROLE_GRANTS: Record<SystemRole, readonly Permission[]> = {
     "academies.read",
     "academies.manage",
     "academies.export",
+    "sports.read",
+    "sports.manage",
   ],
   manager: [
     "dashboard.access",
@@ -85,12 +90,17 @@ export const ROLE_GRANTS: Record<SystemRole, readonly Permission[]> = {
     "operations.blocks",
     "academies.read",
     "academies.manage",
+    "sports.read",
+    "sports.manage",
   ],
-  accountant: ["dashboard.access", "audit.read", "bookings.read", "academies.read"],
-  receptionist: ["dashboard.access", "bookings.read", "bookings.create", "bookings.modify", "bookings.cancel", "academies.read"],
-  operations: ["dashboard.access", "facilities.manage", "bookings.read", "operations.blocks", "academies.read"],
-  marketing: ["dashboard.access", "bookings.read", "academies.read"],
-  auditor: ["dashboard.access", "staff.read", "audit.read", "bookings.read", "academies.read"],
+  accountant: ["dashboard.access", "audit.read", "bookings.read", "academies.read", "sports.read"],
+  receptionist: [
+    "dashboard.access", "bookings.read", "bookings.create", "bookings.modify", "bookings.cancel", "academies.read",
+    "sports.read", "sports.manage",
+  ],
+  operations: ["dashboard.access", "facilities.manage", "bookings.read", "operations.blocks", "academies.read", "sports.read", "sports.manage"],
+  marketing: ["dashboard.access", "bookings.read", "academies.read", "sports.read"],
+  auditor: ["dashboard.access", "staff.read", "audit.read", "bookings.read", "academies.read", "sports.read"],
   academy_rep: [],
   organizer: [],
   affiliate: [],

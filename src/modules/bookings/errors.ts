@@ -26,6 +26,13 @@ const MAP: Record<string, ApiError> = {
   AW024: { status: 422, code: "REASON_REQUIRED", title: "A reason is required for this action." },
   AW030: { status: 409, code: "PRICING_CONFLICT", title: "Pricing rules overlap at the same priority." },
   AW031: { status: 409, code: "RESOURCE_IN_USE", title: "The resource has upcoming bookings." },
+  // Sports & events (migration 1500)
+  AW050: { status: 409, code: "SPORTS_NOT_ALLOWED", title: "This is not possible in the record's current state." },
+  AW051: { status: 409, code: "CAPACITY_REACHED", title: "There are not enough places or tickets left." },
+  AW052: { status: 409, code: "FIXTURES_INVALID", title: "Fixtures cannot be generated for this competition." },
+  AW053: { status: 422, code: "RESULT_INVALID", title: "The result is not valid for this match." },
+  AW054: { status: 409, code: "TICKET_INVALID", title: "The ticket is unknown, already used or void." },
+  AW055: { status: 409, code: "RESULT_LOCKED", title: "The next round has already been played." },
   "22023": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
   "22P02": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
 };

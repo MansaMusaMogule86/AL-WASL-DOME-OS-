@@ -95,3 +95,13 @@ All require an MFA (aal2) session, enforced in the database. Verified by `tests/
 Academy representatives (`academy_rep`) get no grants until the academy portal (batch D) links them to one academy.
 Contract approval, pricing and financial permissions arrive with batches B/C. Verified by `tests/db/permission-matrix.test.ts`
 and `tests/db/academies.test.ts`.
+
+## Sports & events (D-050)
+
+| Permission | OW | MG | AC | RC | OP | MK | AU |
+|---|---|---|---|---|---|---|---|
+| sports.read (games, teams, competitions, events, tickets, parties) | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| sports.manage (create/run them; books pitches through the engine; ticket check-in) | ✔ | ✔ | — | ✔ | ✔ | — | — |
+
+Seeded by migration 1500; `tests/db/permission-matrix.test.ts` keeps it equal to `src/modules/permissions/catalogue.ts`.
+Organizer (GO) and customer portals from the main matrix row are not built yet.

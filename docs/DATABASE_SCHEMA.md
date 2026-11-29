@@ -236,6 +236,11 @@ offered_hold_booking_id. Offer = creates a short hold for the waitlisted custome
 `games`, `game_registrations`, `game_organizers`, `player_profiles`, `teams`, `team_members`, `game_teams`,
 `game_checkins`, `competitions`, `competition_stages`, `competition_registrations`, `matches`, `match_events`,
 `match_statistics`, view `competition_standings`; `events`, `event_packages`, `event_registrations`, `event_tickets`.
+_Implemented early (D-050, migration 1500): `teams`, `team_members`, `games`, `game_registrations`, `competitions`
+(league | knockout), `competition_teams`, `matches`, view `competition_standings`, `events`, `event_resources`,
+`event_ticket_types`, `event_tickets`, `party_packages`, `parties`. Not yet: `game_organizers`, `player_profiles`,
+`game_teams`, `game_checkins` (registrations carry check-in), `competition_stages`, `match_events`, `match_statistics`,
+`event_packages`/`event_registrations` (ticket types cover them)._
 
 ### Inventory & POS (Phase 04)
 `product_categories`, `products` (kind `goods, rental, service`), `inventory_locations`, `inventory_movements`
