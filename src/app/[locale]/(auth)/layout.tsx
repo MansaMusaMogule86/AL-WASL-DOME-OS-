@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { Brand } from "@/components/shared/brand";
 import { LanguageSwitch } from "@/components/shared/language-switch";
 import { ThemeSwitcher } from "@/components/shared/theme-switcher";
-import { OG_IMAGE } from "@/lib/site";
+import { BRANDING, OG_IMAGE } from "@/lib/site";
 
 // Sign-in, MFA, password recovery and invitation pages share the official Al Wasl OG artwork & metadata.
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
  * - Desktop (lg+): 60% pure-black left showcase displaying /branding/og-image.png (object-contain, never cropped)
  *   and 40% right authentication workspace with crest, form, language & theme switchers.
  * - Mobile (<lg): Compact panoramic OG artwork banner above the centered form.
- * - Kept strictly separate from the CRM dashboard hero (/branding/facilities/al-wasl-dome-interior.webp).
+ * - Assets come from BRANDING (src/lib/site.ts); the dashboard hero photo is never used here.
  */
 export default async function AuthLayout({ children }: { children: ReactNode }) {
   const locale = await rootLocale();
@@ -36,7 +36,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
       >
         <div className="relative aspect-[1200/630] w-full max-w-[920px]">
           <Image
-            src={OG_IMAGE.url}
+            src={BRANDING.authenticationArtwork}
             alt={OG_IMAGE.alt}
             fill
             priority

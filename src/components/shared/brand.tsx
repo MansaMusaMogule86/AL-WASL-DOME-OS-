@@ -1,8 +1,9 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { BRANDING } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-export const BRAND_LOGO = "/branding/al-wasl-logo.png";
+export const BRAND_LOGO = BRANDING.logo;
 
 /**
  * Brand identity: crest + "AL WASL DOME" + "SPORTS MANAGEMENT". Kept separate from tenant data

@@ -16,7 +16,7 @@ import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { DropdownMenu as DM } from "radix-ui";
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AcademyLogo } from "@/components/academies/academy-logo";
 import { GuideHeaderMenu } from "@/components/guide/guide-header-menu";
 import { TourProvider } from "@/components/guide/tour-provider";
@@ -126,6 +126,7 @@ function AppShellInner({ locale, nav, academies = [], organizationName, roleName
   const intelligence = useIntelligence();
   const pathname = usePathname();
   const router = useRouter();
+  const signOutForm = useRef<HTMLFormElement>(null);
   const { setTheme } = useTheme();
   const collapsed = useSyncExternalStore(subscribeSidebar, readSidebar, () => false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -465,18 +466,17 @@ function AppShellInner({ locale, nav, academies = [], organizationName, roleName
                     <LanguageSwitch />
                   </div>
                   <DM.Separator className="my-1 h-px bg-border" />
-                  <form action={signOutAction}>
-                    <input type="hidden" name="locale" value={locale} />
-                    <DM.Item asChild className={cn(menuItem, "w-full text-danger")}>
-                      <button type="submit">
-                        <LogOutIcon className="size-4 rtl:-scale-x-100" aria-hidden />
-                        {t("signOut")}
-                      </button>
-                    </DM.Item>
-                  </form>
+                  <DM.Item className={cn(menuItem, "w-full text-danger")} onSelect={() => signOutForm.current?.requestSubmit()}>
+                    <LogOutIcon className="size-4 rtl:-scale-x-100" aria-hidden />
+                    {t("signOut")}
+                  </DM.Item>
                 </DM.Content>
               </DM.Portal>
             </DM.Root>
+            {/* Outside the menu: selecting an item closes (unmounts) the menu before a nested form could submit. */}
+            <form ref={signOutForm} action={signOutAction} hidden>
+              <input type="hidden" name="locale" value={locale} />
+            </form>
           </div>
         </header>
 

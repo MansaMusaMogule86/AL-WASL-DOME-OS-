@@ -42,7 +42,7 @@ export function AcademyDirectoryTable({ rows, locale, canManage, total }: Academ
 
   const base = `/${locale}/app/academies`;
   const displayName = (a: AcademyRow) => (locale === "ar" && a.nameAr ? a.nameAr : a.nameEn);
-  const rowHeight = density === "compact" ? "h-12" : "h-[60px]";
+  const rowHeight = density === "compact" ? "h-14" : "h-[60px]"; // fits the 48 px logo
 
   const buildActions = (a: AcademyRow): RowActionItem[] => {
     const items: RowActionItem[] = [

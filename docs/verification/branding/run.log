@@ -1,0 +1,34 @@
+PASS / redirects to /en http://localhost:3300/en
+PASS / (→ /en): og-image.png visibly rendered 1200x630 css, natural 1200x630, fit contain
+PASS / (→ /en): no Dome photo 
+PASS /en landing: og-image.png visibly rendered 1200x630 css, natural 1200x630, fit contain
+PASS /en landing: no Dome photo 
+PASS /ar landing: og-image.png visibly rendered 1200x630 css, natural 1200x630, fit contain
+PASS /ar landing: no Dome photo 
+PASS /ar is rtl 
+PASS /en landing: Staff sign in button 
+PASS sign-in: og-image.png visibly rendered 784x412 css, natural 864x453, fit contain
+PASS sign-in: no Dome photo 
+PASS sign-in ar: og-image.png visibly rendered 784x412 css, natural 864x453, fit contain
+PASS sign-in ar: no Dome photo 
+PASS password recovery: og-image.png visibly rendered 784x412 css, natural 864x453, fit contain
+PASS password recovery: no Dome photo 
+PASS password reset (/en/sign-in): og-image.png visibly rendered 784x412 css, natural 864x453, fit contain
+PASS password reset (/en/sign-in): no Dome photo 
+PASS invitation acceptance: og-image.png visibly rendered 784x412 css, natural 864x453, fit contain
+PASS invitation acceptance: no Dome photo 
+PASS sign-in 390: og-image.png visibly rendered 358x188 css, natural 390x204, fit contain
+PASS sign-in 390: no Dome photo 
+PASS 390: artwork above the form 
+PASS landing 390: og-image.png visibly rendered 358x188 css, natural 390x204, fit contain
+PASS landing 390: no Dome photo 
+PASS MFA enrolment: og-image.png visibly rendered 784x412 css, natural 864x453, fit contain
+PASS MFA enrolment: no Dome photo 
+PASS dashboard keeps the Dome interior hero 
+PASS dashboard does not use og-image 
+PASS MFA verification: og-image.png visibly rendered 784x412 css, natural 864x453, fit contain
+PASS MFA verification: no Dome photo 
+PASS MFA verification screen shows code entry (not enrolment) 
+PASS og-image requests all HTTP 200 20 requests, statuses 200
+sample request: /_next/image?url=/branding/og-image.png&w=1200&q=75 200
+dome requests (dashboard only expected): 1 [ 200 ]

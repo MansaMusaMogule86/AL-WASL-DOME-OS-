@@ -6,10 +6,11 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { DOME_HERO_IMAGE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { DashboardRange } from "@/modules/dashboard/server/executive";
 
-export const DOME_HERO_IMAGE = "/branding/facilities/al-wasl-dome-interior.webp";
+export { DOME_HERO_IMAGE };
 
 export interface DashboardHeroProps {
   locale: "en" | "ar";

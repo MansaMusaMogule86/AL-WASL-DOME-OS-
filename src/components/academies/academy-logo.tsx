@@ -11,13 +11,17 @@ import {
   type AcademyLogoSize,
 } from "@/modules/academies/logos";
 
-const PADDING_BY_SIZE: Record<AcademyLogoSize, string> = {
-  calendar: "p-0.5 rounded",
-  dropdown: "p-1 rounded-control",
-  widget: "p-1 rounded-control",
-  table: "p-1.5 rounded-control",
-  card: "p-2.5 rounded-panel",
-  profile: "p-3 rounded-panel",
+/**
+ * Assets are pre-normalized (512×512, logo ≈ 92% of the canvas — see docs/branding/README.md),
+ * so the frame adds only 2–3 px: more padding would shrink logos that already carry their own margin.
+ */
+const FRAME_BY_SIZE: Record<AcademyLogoSize, string> = {
+  calendar: "p-px rounded-[4px]",
+  dropdown: "p-[2px] rounded-[6px]",
+  widget: "p-[2px] rounded-[8px]",
+  table: "p-[2px] rounded-[8px]",
+  card: "p-[3px] rounded-[8px]",
+  profile: "p-[3px] rounded-[8px]",
 };
 
 const INITIALS_TEXT_BY_SIZE: Record<AcademyLogoSize, string> = {
@@ -44,7 +48,7 @@ export interface AcademyLogoProps {
   previewSrc?: string | null;
   /** Calendar/brand color for the initials fallback when no logo is available. */
   color?: string | null;
-  /** Standardized CRM size preset (calendar=24, dropdown=32, widget=40, table=44, card=96, profile=112). */
+  /** Standardized CRM size preset (calendar=24, dropdown=32, widget=40, table=48, card=96, profile=112). */
   size?: AcademyLogoSize;
   /** Optional localized alt text; defaults to "<name> logo". */
   alt?: string;
@@ -105,7 +109,7 @@ export function AcademyLogo({
         }}
         className={cn(
           "inline-flex shrink-0 select-none items-center justify-center font-semibold tracking-tight",
-          size === "calendar" ? "rounded" : size === "card" || size === "profile" ? "rounded-panel" : "rounded-control",
+          FRAME_BY_SIZE[size],
           color ? "text-white" : "bg-foreground text-background",
           INITIALS_TEXT_BY_SIZE[size],
           className,
@@ -121,7 +125,7 @@ export function AcademyLogo({
       style={{ width: px, height: px }}
       className={cn(
         "relative inline-flex shrink-0 items-center justify-center overflow-hidden border border-border/80 bg-white",
-        PADDING_BY_SIZE[size],
+        FRAME_BY_SIZE[size],
         className,
       )}
     >
@@ -133,7 +137,7 @@ export function AcademyLogo({
         priority={priority}
         unoptimized={unoptimized}
         onError={() => setFailedSrc(resolvedSrc)}
-        className="h-full w-full object-contain"
+        className="h-full w-full object-contain object-center"
       />
     </span>
   );
