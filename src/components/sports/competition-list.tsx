@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { BookingNotice, type Search } from "@/components/bookings/ops-ui";
 import { EmptyState } from "@/components/shared/states";
-import { formGrid, SportsForm, SportsStatus, submitBtn, TextField } from "@/components/sports/sports-ui";
+import { EnumSelect, formGrid, SportsForm, SportsStatus, submitBtn, TextField } from "@/components/sports/sports-ui";
 import { Field, PageHeader, Panel, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
 import { can, type StaffActor } from "@/lib/auth/actor";
 import { listCompetitions } from "@/modules/sports/server/queries";
@@ -14,7 +14,7 @@ export async function CompetitionList({ actor, locale, format, sp }: {
   const t = await getTranslations("sports");
   const key = format === "league" ? "leagues" : "tournaments";
   const back = `app/${key}`;
-  const rows = await listCompetitions(actor, format);
+  const rows = await listCompetitions(actor, format === "league" ? ["league"] : ["knockout", "group_knockout"]);
   const manage = can(actor, "sports.manage");
   return (
     <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-5" data-tour={`sports-${key}`}>
@@ -24,8 +24,11 @@ export async function CompetitionList({ actor, locale, format, sp }: {
         <Panel className="p-4">
           <h2 className="mb-3 font-semibold">{t(`${key}.new`)}</h2>
           <SportsForm op="competition.create" back={back} locale={locale} className="grid gap-3">
-            <input type="hidden" name="format" value={format} />
+            {format === "league" ? <input type="hidden" name="format" value="league" /> : null}
             <div className={formGrid}>
+              {format === "knockout" ? (
+                <EnumSelect id="c-format" name="format" label={t("fields.competitionFormat")} values={["knockout", "group_knockout"]} ns="sports.competitionFormat" />
+              ) : null}
               <TextField id="c-name" name="name" label={t("fields.name")} required maxLength={120} />
               <TextField id="c-season" name="season" label={t("fields.season")} maxLength={40} placeholder="2026/27" />
               <TextField id="c-start" name="startsOn" type="date" label={t("fields.startsOn")} />
@@ -46,6 +49,8 @@ export async function CompetitionList({ actor, locale, format, sp }: {
                 </>
               ) : (
                 <>
+                  <TextField id="c-groups" name="groupCount" type="number" min={2} max={8} label={t("fields.groupCount")} hint={t("fields.groupCountHint")} />
+                  <TextField id="c-adv" name="advancePerGroup" type="number" min={1} max={2} label={t("fields.advancePerGroup")} defaultValue={2} />
                   <input type="hidden" name="pointsWin" value="3" /><input type="hidden" name="pointsDraw" value="1" />
                   <input type="hidden" name="pointsLoss" value="0" />
                 </>
@@ -64,7 +69,7 @@ export async function CompetitionList({ actor, locale, format, sp }: {
               {rows.map((c) => (
                 <TR key={c.id}>
                   <TD><Link className="font-medium underline-offset-4 hover:underline" href={`/${locale}/app/competitions/${c.id}`}>{c.name}</Link></TD>
-                  <TD>{c.season ?? "—"}</TD>
+                  <TD>{c.season ?? "—"}{format === "knockout" ? <span className="block text-xs text-muted-foreground">{t(`competitionFormat.${c.format}`)}</span> : null}</TD>
                   <TD className="tabular-nums">{c.teams}</TD>
                   <TD className="tabular-nums">{c.matches ? `${c.played}/${c.matches}` : "—"}</TD>
                   <TD><SportsStatus value={c.status} /></TD>

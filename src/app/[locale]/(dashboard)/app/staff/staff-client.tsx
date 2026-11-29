@@ -21,7 +21,7 @@ function useErrorMessage(state: StaffActionState) {
   return state.error ? t(`errors.${state.error}`) : null;
 }
 
-export function InviteDialog({ locale, roles }: { locale: string; roles: RoleOption[] }) {
+export function InviteDialog({ locale, roles, triggerLabel }: { locale: string; roles: RoleOption[]; triggerLabel?: string }) {
   const t = useTranslations("staff");
   const tc = useTranslations("common");
   const [open, setOpen] = useState(false);
@@ -38,9 +38,9 @@ export function InviteDialog({ locale, roles }: { locale: string; roles: RoleOpt
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="brand">{t("invite")}</Button>
+        <Button variant="brand">{triggerLabel ?? t("invite")}</Button>
       </DialogTrigger>
-      <DialogContent title={t("invite")} closeLabel={tc("close")}>
+      <DialogContent title={triggerLabel ?? t("invite")} closeLabel={tc("close")}>
         {state.ok && state.inviteUrl ? (
           <div className="grid gap-3">
             <Alert tone="success">{t("inviteCreated")}</Alert>

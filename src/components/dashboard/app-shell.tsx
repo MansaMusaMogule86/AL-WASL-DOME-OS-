@@ -287,7 +287,7 @@ function AppShellInner({ locale, nav, academies = [], organizationName, roleName
       <aside
         data-tour="sidebar-nav"
         className={cn(
-          "fixed inset-y-0 start-0 z-[var(--z-sidebar)] flex w-[240px] flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200 lg:sticky lg:top-0 lg:h-dvh",
+          "fixed inset-y-0 start-0 z-[var(--z-sidebar)] flex w-[240px] flex-col bg-sidebar print:!hidden text-sidebar-foreground transition-[width] duration-200 lg:sticky lg:top-0 lg:h-dvh",
           collapsed && "lg:w-[68px]",
           mobileOpen ? "flex" : "hidden lg:flex",
         )}
@@ -328,7 +328,7 @@ function AppShellInner({ locale, nav, academies = [], organizationName, roleName
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-[var(--z-header)] flex h-14 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur sm:px-4">
+        <header className="sticky top-0 z-[var(--z-header)] flex h-14 print:hidden items-center gap-2 border-b bg-background/90 px-3 backdrop-blur sm:px-4">
           <button
             type="button"
             className="rounded-control p-2 hover:bg-muted lg:hidden"

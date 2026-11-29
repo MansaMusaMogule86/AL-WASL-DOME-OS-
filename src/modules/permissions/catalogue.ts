@@ -30,6 +30,7 @@ export const PERMISSIONS = [
   // Sports & events (D-050)
   "sports.read",
   "sports.manage",
+  "organizer.portal", // D-051: game organizers (non-staff)
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -102,7 +103,7 @@ export const ROLE_GRANTS: Record<SystemRole, readonly Permission[]> = {
   marketing: ["dashboard.access", "bookings.read", "academies.read", "sports.read"],
   auditor: ["dashboard.access", "staff.read", "audit.read", "bookings.read", "academies.read", "sports.read"],
   academy_rep: [],
-  organizer: [],
+  organizer: ["organizer.portal"],
   affiliate: [],
   partner_user: [],
   customer: [],

@@ -97,16 +97,16 @@ export async function getTeam(actor: StaffActor, id: string) {
 }
 
 // -------------------------------------------------------------- competitions
-export async function listCompetitions(actor: StaffActor, format: "league" | "knockout") {
+export async function listCompetitions(actor: StaffActor, formats: readonly ("league" | "knockout" | "group_knockout")[]) {
   const rows = await run(actor, sql`
-    select c.id, c.name, c.season_label, c.starts_on, c.ends_on, c.status,
+    select c.id, c.name, c.format, c.season_label, c.starts_on, c.ends_on, c.status,
            (select count(*) from app.competition_teams ct where ct.competition_id = c.id and ct.status = 'registered')::int as teams,
            (select count(*) from app.matches m where m.competition_id = c.id and not m.is_bye)::int as matches,
            (select count(*) from app.matches m where m.competition_id = c.id and m.status = 'completed' and not m.is_bye)::int as played
-      from app.competitions c where c.organization_id = ${org(actor)} and c.format = ${format}
+      from app.competitions c where c.organization_id = ${org(actor)} and c.format = any(${`{${formats.join(",")}}`}::text[])
      order by case c.status when 'in_progress' then 0 when 'draft' then 1 else 2 end, c.created_at desc limit 100`);
   return rows.map((r) => ({
-    id: String(r.id), name: String(r.name), season: str(r.season_label), startsOn: str(r.starts_on), endsOn: str(r.ends_on),
+    id: String(r.id), name: String(r.name), format: String(r.format), season: str(r.season_label), startsOn: str(r.starts_on), endsOn: str(r.ends_on),
     status: String(r.status), teams: Number(r.teams), matches: Number(r.matches), played: Number(r.played),
   }));
 }
@@ -116,39 +116,57 @@ export interface MatchRow {
   homeId: string | null; homeName: string | null; awayId: string | null; awayName: string | null;
   homeScore: number | null; awayScore: number | null; homePen: number | null; awayPen: number | null;
   winnerId: string | null; scheduledAt: string | null; resourceEn: string | null; resourceAr: string | null;
+  stage: "league" | "group" | "knockout"; group: string | null;
+  events: { id: string; teamId: string; player: string; kind: string; minute: number | null }[];
 }
 
 export async function getCompetition(actor: StaffActor, id: string) {
   const [c] = await run(actor, sql`select * from app.competitions where id = ${id}::uuid and organization_id = ${org(actor)}`);
   if (!c) return null;
-  const entries = await run(actor, sql`select ct.id, ct.team_id, ct.seed, ct.status, t.name from app.competition_teams ct
+  const entries = await run(actor, sql`select ct.id, ct.team_id, ct.seed, ct.status, ct.group_label, t.name from app.competition_teams ct
     join app.teams t on t.id = ct.team_id where ct.competition_id = ${id}::uuid order by ct.status, ct.seed nulls last, t.name`);
   const matches = await run(actor, sql`
     select m.*, h.name as home_name, a.name as away_name, r.name_en, r.name_ar from app.matches m
       left join app.teams h on h.id = m.home_team_id left join app.teams a on a.id = m.away_team_id
       left join app.facility_resources r on r.id = m.resource_id
      where m.competition_id = ${id}::uuid order by m.round, m.match_no`);
-  const standings = c.format === "league"
+  const standings = c.format !== "knockout"
     ? await run(actor, sql`select * from app.competition_standings where competition_id = ${id}::uuid
-                            order by points desc, goal_difference desc, goals_for desc, team_name`)
+                            order by group_label nulls first, points desc, goal_difference desc, goals_for desc, team_name`)
     : [];
+  const events = await run(actor, sql`select e.id, e.match_id, e.team_id, e.player_name, e.kind, e.minute from app.match_events e
+    join app.matches m on m.id = e.match_id where m.competition_id = ${id}::uuid and e.removed_at is null
+    order by e.minute nulls last, e.created_at`);
+  const players = await run(actor, sql`select * from app.competition_player_stats where competition_id = ${id}::uuid
+    order by goals desc, assists desc, player_name`);
+  const rosters = await run(actor, sql`select m.id, m.team_id, m.player_name, m.shirt_number from app.team_members m
+    join app.competition_teams ct on ct.team_id = m.team_id where ct.competition_id = ${id}::uuid and m.active
+    order by m.shirt_number nulls last, m.player_name`);
   return {
-    id: String(c.id), name: String(c.name), format: String(c.format) as "league" | "knockout", season: str(c.season_label),
+    id: String(c.id), name: String(c.name), format: String(c.format) as "league" | "knockout" | "group_knockout",
+    groupCount: num(c.group_count), advancePerGroup: Number(c.advance_per_group), season: str(c.season_label),
     startsOn: str(c.starts_on), endsOn: str(c.ends_on), status: String(c.status), doubleRound: Boolean(c.double_round),
     pointsWin: Number(c.points_win), pointsDraw: Number(c.points_draw), pointsLoss: Number(c.points_loss),
     matchMinutes: Number(c.match_minutes), maxTeams: Number(c.max_teams), entryFeeMinor: str(c.entry_fee_minor),
     currency: String(c.currency), notes: str(c.notes),
-    entries: entries.map((e) => ({ id: String(e.id), teamId: String(e.team_id), name: String(e.name), seed: num(e.seed), status: String(e.status) })),
+    entries: entries.map((e) => ({ id: String(e.id), teamId: String(e.team_id), name: String(e.name), seed: num(e.seed), status: String(e.status), group: str(e.group_label) })),
     matches: matches.map((m): MatchRow => ({
       id: String(m.id), round: Number(m.round), matchNo: Number(m.match_no), status: String(m.status), isBye: Boolean(m.is_bye),
       homeId: str(m.home_team_id), homeName: str(m.home_name), awayId: str(m.away_team_id), awayName: str(m.away_name),
       homeScore: num(m.home_score), awayScore: num(m.away_score), homePen: num(m.home_penalties), awayPen: num(m.away_penalties),
       winnerId: str(m.winner_team_id), scheduledAt: iso(m.scheduled_at), resourceEn: str(m.name_en), resourceAr: str(m.name_ar),
+      stage: String(m.stage) as MatchRow["stage"], group: str(m.group_label),
+      events: events.filter((e) => String(e.match_id) === String(m.id)).map((e) => ({
+        id: String(e.id), teamId: String(e.team_id), player: String(e.player_name), kind: String(e.kind), minute: num(e.minute) })),
     })),
     standings: standings.map((s) => ({
       teamId: String(s.team_id), name: String(s.team_name), played: Number(s.played), won: Number(s.won), drawn: Number(s.drawn),
       lost: Number(s.lost), gf: Number(s.goals_for), ga: Number(s.goals_against), gd: Number(s.goal_difference), points: Number(s.points),
+      group: str(s.group_label),
     })),
+    players: players.map((p) => ({ key: String(p.player_key), name: String(p.player_name), team: String(p.team_name),
+      goals: Number(p.goals), assists: Number(p.assists), yellow: Number(p.yellow_cards), red: Number(p.red_cards) })),
+    rosters: rosters.map((r) => ({ id: String(r.id), teamId: String(r.team_id), name: String(r.player_name), shirt: num(r.shirt_number) })),
   };
 }
 
@@ -235,4 +253,31 @@ export async function listParties(actor: StaffActor, when: "upcoming" | "past") 
     notes: str(p.notes), reference: String(p.reference), resourceEn: String(p.name_en), resourceAr: String(p.name_ar),
     packageEn: str(p.pkg_en), packageAr: str(p.pkg_ar), cancellationReason: str(p.cancellation_reason),
   }));
+}
+
+export async function getTicket(actor: StaffActor, id: string) {
+  const [t] = await run(actor, sql`select t.id, t.code, t.holder_name, t.status, t.payment_status, tt.name as type_name,
+      tt.price_minor, tt.currency, e.id as event_id, e.title, e.starts_at, e.ends_at
+    from app.event_tickets t join app.event_ticket_types tt on tt.id = t.ticket_type_id join app.events e on e.id = t.event_id
+    where t.id = ${id}::uuid and t.organization_id = ${org(actor)}`);
+  if (!t) return null;
+  return { id: String(t.id), code: String(t.code), holder: String(t.holder_name), status: String(t.status),
+    payment: String(t.payment_status), type: String(t.type_name), priceMinor: String(t.price_minor), currency: String(t.currency),
+    eventId: String(t.event_id), title: String(t.title), start: iso(t.starts_at)!, end: iso(t.ends_at)! };
+}
+
+export async function pendingGameRequests(actor: StaffActor) {
+  const rows = await run(actor, sql`select q.*, r.name_en, r.name_ar, nullif(p.full_name, '') as organizer
+      from app.game_requests q join app.facility_resources r on r.id = q.resource_id
+      join app.profiles p on p.id = q.organizer_user_id
+     where q.organization_id = ${org(actor)} and q.status = 'pending' order by q.starts_at limit 50`);
+  return rows.map((q) => ({ id: String(q.id), title: String(q.title), organizer: str(q.organizer), start: iso(q.starts_at)!,
+    end: iso(q.ends_at)!, capacity: Number(q.capacity), resourceEn: String(q.name_en), resourceAr: String(q.name_ar),
+    format: String(q.format), feeMinor: str(q.fee_minor), notes: str(q.notes) }));
+}
+
+/** Game organizers of this organization (needs staff.read: uses the audited staff directory function). */
+export async function listOrganizers(actor: StaffActor) {
+  const rows = await run(actor, sql`select * from app.staff_directory(${org(actor)}) where role_key = 'organizer'`);
+  return rows.map((r) => ({ id: String(r.member_id), name: str(r.full_name), email: String(r.email), status: String(r.status) }));
 }

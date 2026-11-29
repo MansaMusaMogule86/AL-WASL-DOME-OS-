@@ -105,3 +105,12 @@ and `tests/db/academies.test.ts`.
 
 Seeded by migration 1500; `tests/db/permission-matrix.test.ts` keeps it equal to `src/modules/permissions/catalogue.ts`.
 Organizer (GO) and customer portals from the main matrix row are not built yet.
+
+## Organizer portal (D-051)
+
+| Permission | GO (organizer) |
+|---|---|
+| organizer.portal — request games; register / check in / side / remove players and open/close registration of **own** games | ✔ (no MFA requirement; non-staff) |
+
+Organizers cannot approve their own requests, cancel or complete games, or read bookings, prices, facility configuration,
+other organizers' data or any staff page. Facility/pricing tables now require `dashboard.access` (staff only).

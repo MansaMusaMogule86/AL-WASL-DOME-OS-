@@ -105,16 +105,18 @@ const OPS: Record<string, Op> = {
   }),
   // --------------------------------------------------------- competitions
   "competition.create": op({
-    schema: z.object({ name: text(2, 120), format: z.enum(["league", "knockout"]), season: optText(40),
+    schema: z.object({ name: text(2, 120), format: z.enum(["league", "knockout", "group_knockout"]), season: optText(40),
+      groupCount: z.preprocess((v) => v ?? "", optInt(2, 8)), advancePerGroup: z.preprocess((v) => v ?? "2", int(1, 2)),
       startsOn: z.union([z.literal(""), date]).transform((v) => v || null),
       endsOn: z.union([z.literal(""), date]).transform((v) => v || null),
       doubleRound: checkbox, pointsWin: int(0, 10), pointsDraw: int(0, 10), pointsLoss: int(0, 10),
-      matchMinutes: int(30, 180), maxTeams: int(2, 64), entryFee: optMoney }),
+      matchMinutes: int(30, 180), maxTeams: int(2, 64), entryFee: optMoney })
+      .refine((d) => (d.format === "group_knockout") === (d.groupCount !== null)),
     run: (c, d) => sql`insert into app.competitions (organization_id, name, format, season_label, starts_on, ends_on, double_round,
-      points_win, points_draw, points_loss, match_minutes, max_teams, entry_fee_minor, created_by)
+      points_win, points_draw, points_loss, match_minutes, max_teams, entry_fee_minor, group_count, advance_per_group, created_by)
       values (${c.orgId}::uuid, ${d.name}, ${d.format}, ${d.season}, ${d.startsOn}::date, ${d.endsOn}::date, ${d.doubleRound},
               ${d.pointsWin}, ${d.pointsDraw}, ${d.pointsLoss}, ${d.matchMinutes}, ${d.maxTeams}, ${d.entryFee}::bigint,
-              ${c.actor.userId}::uuid) returning id`,
+              ${d.groupCount}, ${d.advancePerGroup}, ${c.actor.userId}::uuid) returning id`,
     ok: "competitionCreated", to: (r) => `app/competitions/${String(r?.id)}`,
   }),
   "competition.addTeam": op({
@@ -138,6 +140,32 @@ const OPS: Record<string, Op> = {
     schema: z.object({ competitionId: uuid, reason }),
     run: (_c, d) => sql`select app.cancel_competition(${d.competitionId}::uuid, ${d.reason})`,
     ok: "saved", to: (_r, d) => `app/competitions/${d.competitionId}`,
+  }),
+  "competition.advance": op({
+    schema: z.object({ competitionId: uuid }),
+    run: (_c, d) => sql`select app.advance_to_knockout(${d.competitionId}::uuid) as n`,
+    ok: "knockoutCreated", to: (_r, d) => `app/competitions/${d.competitionId}`,
+  }),
+  "match.event": op({
+    schema: z.object({ competitionId: uuid, matchId: uuid, teamId: uuid,
+      memberId: z.union([z.literal(""), uuid]).transform((v) => v || null), playerName: optText(120),
+      kind: z.enum(["goal", "own_goal", "assist", "yellow", "red"]), minute: optInt(0, 130) })
+      .refine((d) => d.memberId !== null || d.playerName !== null),
+    run: (c, d) => sql`insert into app.match_events (organization_id, match_id, team_id, member_id, player_name, kind, minute, created_by)
+      values (${c.orgId}::uuid, ${d.matchId}::uuid, ${d.teamId}::uuid, ${d.memberId}::uuid, ${d.playerName ?? "—"}, ${d.kind},
+              ${d.minute}, ${c.actor.userId}::uuid) returning id`,
+    ok: "eventRecorded", to: (_r, d) => `app/competitions/${d.competitionId}`,
+  }),
+  "match.eventRemove": op({
+    schema: z.object({ competitionId: uuid, eventId: uuid }),
+    run: (c, d) => sql`update app.match_events set removed_at = now()
+      where id = ${d.eventId}::uuid and organization_id = ${c.orgId}::uuid returning id`,
+    ok: "saved", to: (_r, d) => `app/competitions/${d.competitionId}`,
+  }),
+  "request.decide": op({
+    schema: z.object({ requestId: uuid, approve: z.enum(["1", "0"]), reason: optReason }),
+    run: (_c, d) => sql`select app.decide_game_request(${d.requestId}::uuid, ${d.approve === "1"}, ${d.reason}) as id`,
+    ok: "requestDecided", to: (r, d) => (d.approve === "1" && r?.id ? `app/games/${String(r.id)}` : "app/games"),
   }),
   "match.schedule": op({
     schema: z.object({ competitionId: uuid, matchId: uuid, resourceId: uuid, date, startTime: hhmm }),

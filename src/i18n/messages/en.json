@@ -1778,7 +1778,11 @@
       "ticketsIssued": "Tickets issued.",
       "checkedIn": "Ticket checked in. Welcome in!",
       "packageCreated": "Package added.",
-      "partyCreated": "Party booked."
+      "partyCreated": "Party booked.",
+      "knockoutCreated": "Knockout stage created.",
+      "eventRecorded": "Recorded.",
+      "requestDecided": "Request decided.",
+      "requestSent": "Request sent. Staff will approve or reject it."
     },
     "errors": {
       "generic": "Something went wrong. Nothing was changed.",
@@ -2279,7 +2283,8 @@
     },
     "competitionFormat": {
       "league": "League",
-      "knockout": "Knockout tournament"
+      "knockout": "Knockout tournament",
+      "group_knockout": "Group stage + knockout"
     },
     "eventKind": {
       "community": "Community",
@@ -2351,7 +2356,15 @@
       "maxGuests": "Max guests",
       "inclusions": "Includes",
       "nameEn": "Name (English)",
-      "nameAr": "Name (Arabic)"
+      "nameAr": "Name (Arabic)",
+      "competitionFormat": "Format",
+      "groupCount": "Groups",
+      "groupCountHint": "Only for group stage + knockout (2–8).",
+      "advancePerGroup": "Qualify per group",
+      "player": "Player",
+      "playerNameIfNotListed": "Name (if not listed)",
+      "eventKind": "Event",
+      "minute": "Minute"
     },
     "games": {
       "title": "Games",
@@ -2442,7 +2455,16 @@
       "inside": "Checked in",
       "unpaid": "Not collected",
       "unpaidNote": "“Not collected” counts paid tickets whose payment is not recorded in this system yet (Phase 04).",
-      "recent": "Recent check-ins"
+      "recent": "Recent check-ins",
+      "ticket": "Ticket",
+      "print": "Print",
+      "qrAlt": "QR code for ticket {code}",
+      "openTicket": "Open ticket {code} with QR code",
+      "scan": "Scan with camera",
+      "scanUnsupported": "This browser cannot scan QR codes (try Chrome on Android). Type the code instead.",
+      "scanDenied": "Camera access was refused. Allow the camera for this site, or type the code.",
+      "cameraView": "Camera view for scanning",
+      "stopScan": "Stop scanning"
     },
     "parties": {
       "title": "Parties",
@@ -2459,6 +2481,64 @@
       "retire": "Retire",
       "reactivate": "Reactivate",
       "addPackage": "Add package"
+    },
+    "groupRound": "Group stage · matchday {n}",
+    "knockoutRound": "Knockout round {n}",
+    "group": "Group {g}",
+    "advanceRule": "The top {n} of each group go through to the knockout stage (points, then goal difference, then goals scored).",
+    "groupStageDone": "Every group match has a result. Create the knockout bracket from the group tables.",
+    "createKnockout": "Create knockout stage",
+    "topScorers": "Top scorers",
+    "topAssists": "Assists",
+    "discipline": "Cards",
+    "noStats": "Nothing recorded yet.",
+    "matchEvents": "Match events",
+    "removeEvent": "Remove event for {player}",
+    "addEvent": "Record goal / card",
+    "playerNotListed": "Not on the roster",
+    "record": "Record",
+    "eventKindShort": {
+      "goal": "Goal",
+      "own_goal": "Own goal",
+      "assist": "Assist",
+      "yellow": "Yellow card",
+      "red": "Red card"
+    },
+    "generateHintGroups": "Teams are spread over {groups} groups by seed (snake order); each group plays a round robin. Entries and settings are then locked.",
+    "requests": {
+      "title": "Organizer requests",
+      "by": "Requested by {name}",
+      "approve": "Approve and book pitch",
+      "reject": "Reject",
+      "hint": "Approving books the pitch through the booking engine; if the time is no longer free, nothing changes and you can reject with a reason."
+    },
+    "organizers": {
+      "title": "Game organizers",
+      "role": "Game organizer",
+      "invite": "Invite organizer",
+      "empty": "No organizers yet.",
+      "hint": "Organizers sign in to their own portal: they request games and manage the players of their own games only — no prices, bookings or customer data."
+    }
+  },
+  "organizer": {
+    "portal": "Organizer portal",
+    "title": "My games",
+    "subtitle": "Request games, then manage your players.",
+    "requestTitle": "Request a game",
+    "requestHint": "Al Wasl staff confirm every request; the pitch is only booked once they approve.",
+    "sendRequest": "Send request",
+    "myRequests": "My requests",
+    "noRequests": "No requests yet.",
+    "withdraw": "Withdraw",
+    "openGame": "Open game",
+    "myGames": "My games",
+    "noGames": "No approved games yet.",
+    "cancelByStaff": "To cancel the game or change the time, contact Al Wasl staff.",
+    "requestStatus": {
+      "pending": "Waiting for approval",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn"
     }
   }
 }

@@ -62,6 +62,7 @@ export const games = app.table("games", {
   createdBy: uuid("created_by"),
   createdAt: ts("created_at").notNull(),
   updatedAt: ts("updated_at").notNull(),
+  organizerUserId: uuid("organizer_user_id"),
 });
 
 export const gameRegistrations = app.table("game_registrations", {
@@ -92,6 +93,8 @@ export const competitions = app.table("competitions", {
   pointsLoss: smallint("points_loss").notNull(),
   matchMinutes: smallint("match_minutes").notNull(),
   maxTeams: smallint("max_teams").notNull(),
+  groupCount: smallint("group_count"),
+  advancePerGroup: smallint("advance_per_group").notNull(),
   entryFeeMinor: money("entry_fee_minor"),
   currency: char("currency", { length: 3 }).notNull(),
   notes: text("notes"),
@@ -108,6 +111,7 @@ export const competitionTeams = app.table("competition_teams", {
   teamId: uuid("team_id").notNull(),
   seed: smallint("seed"),
   status: text("status").notNull(),
+  groupLabel: char("group_label", { length: 1 }),
   createdAt: ts("created_at").notNull(),
 });
 
@@ -131,6 +135,8 @@ export const matches = app.table("matches", {
   isBye: boolean("is_bye").notNull(),
   nextMatchId: uuid("next_match_id"),
   nextSlot: text("next_slot"),
+  stage: text("stage").notNull(),
+  groupLabel: char("group_label", { length: 1 }),
   createdAt: ts("created_at").notNull(),
   updatedAt: ts("updated_at").notNull(),
 });
@@ -229,6 +235,44 @@ export const parties = app.table("parties", {
   cancellationReason: text("cancellation_reason"),
   isDemo: boolean("is_demo").notNull(),
   createdBy: uuid("created_by"),
+  createdAt: ts("created_at").notNull(),
+  updatedAt: ts("updated_at").notNull(),
+});
+
+// ---- migration 1600 (D-051)
+export const matchEvents = app.table("match_events", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  matchId: uuid("match_id").notNull(),
+  teamId: uuid("team_id").notNull(),
+  memberId: uuid("member_id"),
+  playerName: text("player_name").notNull(),
+  kind: text("kind").notNull(),
+  minute: smallint("minute"),
+  removedAt: ts("removed_at"),
+  createdBy: uuid("created_by"),
+  createdAt: ts("created_at").notNull(),
+});
+
+export const gameRequests = app.table("game_requests", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  organizerUserId: uuid("organizer_user_id").notNull(),
+  resourceId: uuid("resource_id").notNull(),
+  startsAt: ts("starts_at").notNull(),
+  endsAt: ts("ends_at").notNull(),
+  title: text("title").notNull(),
+  format: text("format").notNull(),
+  skillLevel: text("skill_level").notNull(),
+  capacity: smallint("capacity").notNull(),
+  feeMinor: money("fee_minor"),
+  notes: text("notes"),
+  status: text("status").notNull(),
+  decisionReason: text("decision_reason"),
+  decidedBy: uuid("decided_by"),
+  decidedAt: ts("decided_at"),
+  gameId: uuid("game_id"),
+  isDemo: boolean("is_demo").notNull(),
   createdAt: ts("created_at").notNull(),
   updatedAt: ts("updated_at").notNull(),
 });

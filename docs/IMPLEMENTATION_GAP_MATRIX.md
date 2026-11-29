@@ -94,8 +94,8 @@ the gate must be re-run on Node 22 before sign-off.
 | Recurring academy bookings, academy calendar, conflict preview | **Implemented (D-048)** — contract slots → `allocate_academy_contract` / `preview_academy_allocation` over `create_booking_core`; camps via `schedule_academy_camp`; pages contracts, recurring, schedules, coaches, camps, performance, settings | Billing (Phase 04) and communications (provider) still gated |
 | Academy billing, statements, balances | Planned (Phase 04, Academy batch C) | B-04, B-07 |
 | Academy portal, academy ↔ affiliate link, camps, AI academy reports | Planned (Academy batch D) | Phases 06–10 |
-| Football games (per-player places), organizer management, capacity, waiting list, QR check-in, profitability | **Partial (R1, D-050)** — `/app/games`: pitch via `create_booking_core(kind=game)`, capacity + waitlist under a row lock, check-in, sides | Organizer portal, QR codes, profitability (needs 03 customers, 04 payments) |
-| Tournaments, leagues, teams & players | **Implemented (R1, D-050)** — migration 1500, `/app/leagues`, `/app/tournaments`, `/app/teams`; DB 12 + E2E 6 | Group stages, match events/statistics, player profiles: Planned (06) |
+| Football games (per-player places), organizer management, capacity, waiting list, QR check-in, profitability | **Implemented (R1, D-050/D-051)** except profitability — organizer portal with staff-approved requests, capacity + waitlist, QR tickets + camera check-in | Profitability needs payments (04) |
+| Tournaments, leagues, teams & players | **Implemented (R1, D-050/D-051)** — leagues, knockouts, group stage + knockout, match events, top scorers/assists/cards | Player profiles across teams: Planned |
 | Academies (contracts, schedules → recurring bookings, attendance) | Planned (03, batch C) | `booking.kind='academy'` already exists in the engine |
 | Events & parties (packages, tickets) | **Implemented (R1, D-050)** — `/app/events`, `/app/ticketing`, `/app/parties`; ticket issuance + door check-in | Paid sales / online tickets need Phase 04 payments + portal |
 

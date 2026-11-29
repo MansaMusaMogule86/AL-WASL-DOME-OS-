@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BookingNotice, type Search } from "@/components/bookings/ops-ui";
 import { EmptyState } from "@/components/shared/states";
 import { SportsForm, submitBtn, TextField, timeOf, WhenCell } from "@/components/sports/sports-ui";
+import { TicketScanner } from "@/components/sports/ticket-scanner";
 import { PageHeader, Panel, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
 import { isLocale } from "@/i18n/config";
 import { authorize, can } from "@/lib/auth/actor";
@@ -33,6 +34,7 @@ export default async function TicketingPage({ searchParams }: { searchParams: Pr
           <SportsForm op="ticket.checkin" back="app/ticketing" locale={locale} className="flex flex-wrap items-end gap-3">
             <TextField id="tk-code" name="code" label={t("fields.code")} required placeholder="TK-XXXXXXXX" dir="ltr" maxLength={11} className="w-56" />
             <button type="submit" className={submitBtn}>{t("ticketing.checkInBtn")}</button>
+            <TicketScanner inputId="tk-code" />
           </SportsForm>
           <p className="mt-2 text-xs text-muted-foreground">{t("ticketing.hint")}</p>
         </Panel>

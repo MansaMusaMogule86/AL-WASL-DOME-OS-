@@ -17,7 +17,9 @@ Developed by Mansas Moguls for Al Wasl Dome (Dubai, UAE).
   Also the **in-app notification centre** (D-049, migration 1400; derived from `audit_logs`). Email/WhatsApp/push
   delivery needs a provider + written authorization and is not built. And the **sports & events section** (D-050,
   migration 1500: games, teams, leagues, tournaments, events, ticketing, parties — every pitch through the booking
-  engine; prices recorded, never collected until Phase 04).
+  engine; prices recorded, never collected until Phase 04) and its part 2 (D-051, migration 1600: match statistics,
+  group stage + knockout, ticket QR / camera check-in, **organizer portal** at `/{locale}/organizer` for the non-staff
+  `organizer` role — requests need staff approval).
 - Open client decisions: D-010 payment provider, D-015 brand assets, D-016 hosting region / PDPL.
 
 ## Source of truth

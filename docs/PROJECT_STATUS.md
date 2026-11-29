@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-11-29 (sports & events section, D-050; Phase 02 awaiting B-02)_
+_Last updated: 2026-11-29 (sports & events part 2, D-051; Phase 02 awaiting B-02)_
 
 | Phase | Status |
 |---|---|
@@ -12,8 +12,24 @@ _Last updated: 2026-11-29 (sports & events section, D-050; Phase 02 awaiting B-0
 | Module 01 — booking calendar | **IMPLEMENTED on the DEMO layout (uncommitted, 2026-11-29)** — D-046, no migration. `/app/calendar` live in the sidebar. Production use blocked by B-02 |
 | Academy operational set | **IMPLEMENTED on the DEMO layout (uncommitted, 2026-11-29)** — D-048, migration 1200 (applied to the local stack only). Contracts, recurring reservations, training schedules, coaches & representatives, camps, performance, settings live. Invoices/balances (Phase 04) and communications (provider) remain planned |
 | Sports & events (games, teams, leagues, tournaments, events, ticketing, parties) | **IMPLEMENTED on the DEMO layout (2026-11-29)** — D-050, migration 1500. Prices recorded, never collected (Phase 04); paid sales and organizer/customer portals not built |
+| Sports & events part 2 — match stats, group stage + knockout, ticket QR + camera check-in, organizer portal | **IMPLEMENTED on the DEMO layout (2026-11-29)** — D-051, migration 1600. Also tightened facility/pricing read access to staff |
 | In-app notification centre | **IMPLEMENTED (2026-11-29)** — D-049, migration 1400. Bell + `/app/notifications` + preferences + REST. Email/WhatsApp delivery not built (provider authorization, Phase 07) |
 | 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
+
+## Sports & events part 2 (2026-11-29) — evidence
+Owner-authorized (D-051). Migration `20261129001600_sports_events_2.sql`.
+- DB (plain PostgreSQL 17): **222/222** incl. `sports-2` **5/5** — goals ≤ score, wrong team/player refused, result
+  below recorded goals refused, soft removal, derived stats; 8 teams → 2 snake-seeded groups → 12 group matches →
+  bracket A1 v B2 / B1 v A2, groups locked after, completion only after the final; organizer invites allowed (customer
+  invites still refused), request → approval books through the engine (conflict leaves it pending), organizer sees only
+  own requests/games/players, cannot self-approve, cancel, or see bookings/prices. The 1500 `sports` tests pass unchanged
+  after the fixture refactor.
+  **Found by these tests:** organizers could read every pricing rule (facility policies only checked membership) — fixed.
+- Unit **251/251**, typecheck, lint (0 errors), i18n 2 048 keys parity.
+- E2E (real local Supabase, production build): `sports` **8/8** — adds a recorded goal → top scorers; group stage →
+  knockout final; ticket page with QR; organizer signs in → portal (staff pages redirect back) → request → owner approves
+  → organizer registers a player; organizer invite link; axe clean on the portal and on all 7 staff pages in en/ar.
+  **Found by these tests:** none in the app (two test-script mistakes fixed).
 
 ## Sports & events (2026-11-29) — evidence
 **Full gate `pnpm verify` PASS on `87cdf1a`** (unit 251, DB 215 × plain PG / real Supabase / pooler, E2E 34, gitleaks clean).

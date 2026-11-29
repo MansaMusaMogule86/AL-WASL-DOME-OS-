@@ -3,12 +3,13 @@ import { locale as rootLocale } from "next/root-params";
 import Link from "next/link";
 import { Amount, BookingNotice, one, type Search } from "@/components/bookings/ops-ui";
 import { EmptyState } from "@/components/shared/states";
-import { EnumSelect, formGrid, ResourceSelect, SportsForm, SportsStatus, submitBtn, Tabs, TextField, WhenCell } from "@/components/sports/sports-ui";
+import { dangerBtn, EnumSelect, formGrid, ResourceSelect, SportsForm, SportsStatus, submitBtn, Tabs, TextField, WhenCell } from "@/components/sports/sports-ui";
 import { PageHeader, Panel, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
 import { isLocale } from "@/i18n/config";
 import { authorize, can } from "@/lib/auth/actor";
 import { businessDateOf } from "@/lib/dates";
-import { listGames, resourceOptions } from "@/modules/sports/server/queries";
+import { InviteDialog } from "../staff/staff-client";
+import { listGames, listOrganizers, pendingGameRequests, resourceOptions } from "@/modules/sports/server/queries";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("sports.games"))("title") };
@@ -22,7 +23,10 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const when = one(sp.when) === "past" ? "past" : "upcoming";
   const manage = can(actor, "sports.manage");
-  const [games, resources] = await Promise.all([listGames(actor, when), manage ? resourceOptions(actor) : []]);
+  const canStaff = can(actor, "staff.read");
+  const [games, resources, requests, organizers] = await Promise.all([
+    listGames(actor, when), manage ? resourceOptions(actor) : [], pendingGameRequests(actor), canStaff ? listOrganizers(actor) : [],
+  ]);
 
   return (
     <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-5" data-tour="sports-games">
@@ -50,6 +54,36 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
             </div>
             <div><button type="submit" className={submitBtn}>{t("games.create")}</button></div>
           </SportsForm>
+        </Panel>
+      ) : null}
+      {requests.length ? (
+        <Panel>
+          <h2 className="border-b p-3 font-semibold">{t("requests.title")} <span className="text-sm font-normal text-muted-foreground">({requests.length})</span></h2>
+          <ul className="divide-y">
+            {requests.map((r) => (
+              <li key={r.id} className="grid gap-2 p-3 lg:grid-cols-[minmax(0,1fr)_auto]">
+                <div className="grid gap-0.5 text-sm">
+                  <span className="font-medium">{r.title}</span>
+                  <span><WhenCell start={r.start} end={r.end} locale={locale} /> · {locale === "ar" ? r.resourceAr : r.resourceEn} · {t(`format.${r.format}`)} · {r.capacity} {t("fields.players")}</span>
+                  <span className="text-xs text-muted-foreground">{t("requests.by", { name: r.organizer ?? "—" })}{r.notes ? ` · ${r.notes}` : ""}</span>
+                </div>
+                {manage ? (
+                  <div className="flex flex-wrap items-end gap-2">
+                    <SportsForm op="request.decide" back="app/games" locale={locale}>
+                      <input type="hidden" name="requestId" value={r.id} /><input type="hidden" name="approve" value="1" />
+                      <button type="submit" className={submitBtn}>{t("requests.approve")}</button>
+                    </SportsForm>
+                    <SportsForm op="request.decide" back="app/games" locale={locale} className="flex items-end gap-2">
+                      <input type="hidden" name="requestId" value={r.id} /><input type="hidden" name="approve" value="0" />
+                      <TextField id={`rq-${r.id}`} name="reason" label={t("fields.reason")} required maxLength={500} />
+                      <button type="submit" className={dangerBtn}>{t("requests.reject")}</button>
+                    </SportsForm>
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          <p className="border-t p-3 text-xs text-muted-foreground">{t("requests.hint")}</p>
         </Panel>
       ) : null}
       <Panel>
@@ -82,6 +116,25 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
           </Table>
         )}
       </Panel>
+      {canStaff ? (
+        <Panel>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b p-3">
+            <h2 className="font-semibold">{t("organizers.title")}</h2>
+            {can(actor, "staff.manage") ? <InviteDialog locale={locale} roles={[{ key: "organizer", label: t("organizers.role") }]} triggerLabel={t("organizers.invite")} /> : null}
+          </div>
+          {organizers.length === 0 ? <p className="p-3 text-sm text-muted-foreground">{t("organizers.empty")}</p> : (
+            <ul className="divide-y text-sm">
+              {organizers.map((o) => (
+                <li key={o.id} className="flex flex-wrap items-center gap-2 p-3">
+                  <span className="font-medium">{o.name ?? o.email}</span><span dir="ltr" className="text-muted-foreground">{o.email}</span>
+                  <SportsStatus value={o.status} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="border-t p-3 text-xs text-muted-foreground">{t("organizers.hint")}</p>
+        </Panel>
+      ) : null}
     </div>
   );
 }

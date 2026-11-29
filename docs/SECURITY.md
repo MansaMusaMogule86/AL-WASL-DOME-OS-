@@ -96,7 +96,7 @@ obligations), post-mortem template (Phase 11).
 | Privilege escalation | Managers cannot grant/revoke owner; no self-modification; last owner protected | `guards.test.ts` |
 | Audit | Append-only, trigger-written, reasons for role/status changes, redaction | `audit-and-invitations.test.ts` |
 | Invitations | 256-bit token, SHA-256 at rest, email-bound, ≤14 days, single use | same |
-| CSP | nonce + strict-dynamic for scripts; `frame-ancestors 'none'`; HSTS; nosniff; Referrer-Policy; Permissions-Policy | `auth-gate.test.ts` (CSP), `public.spec.ts` |
+| CSP | nonce + strict-dynamic for scripts; `frame-ancestors 'none'`; HSTS; nosniff; Referrer-Policy; Permissions-Policy (all features off except `camera=(self)` for ticket QR scanning, D-051) | `auth-gate.test.ts` (CSP), `public.spec.ts` |
 | Open redirect | `safeNextPath` allow-list | `auth-gate.test.ts` |
 | Rate limiting | sign-in 5/min (IP+email hash), reset 3/5min, MFA 6/min, invites, mutations; Upstash with in-memory fallback | code review; Supabase Auth limits apply too |
 | Secrets | `server-only`, ESLint bans service-role key & client DB imports, bundle scanner, gitleaks in CI | lint probe + planted-secret test |

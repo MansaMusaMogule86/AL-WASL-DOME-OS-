@@ -406,3 +406,29 @@ permissions `sports.read` (OW MG AC RC OP MK AU) and `sports.manage` (OW MG RC O
   one-time check-in codes `TK-XXXXXXXX`; party packages set duration and guest limit. Errors AW050–AW055.
 - **Not built:** paid registration / online ticket sales and the organizer & customer portals (need payments and the
   public portal); group-stage formats (`group_knockout`), match events/statistics, player profiles beyond rosters.
+
+### D-051 Sports & events part 2: match statistics, group stage, ticket QR, organizer portal (2026-11-29)
+**Context:** owner chose all four remaining sports items (2026-11-29) after D-050. Same owner-authorized exception basis.
+**Decision:** migration 1600 and UI:
+- **Match events & statistics:** `match_events` (goal, own goal, assist, yellow, red; roster player or free name; minute;
+  soft removal — no DELETE grants). A trigger keeps recorded goals ≤ the score and the player in the scoring team; a result
+  cannot drop below the recorded goals. View `competition_player_stats` (derived) feeds top scorers, assists and cards.
+- **Group stage + knockout:** `competitions.format = group_knockout` (2–8 groups, 1–2 qualify per group). Teams are
+  snake-seeded into groups, each group plays a round robin (`matches.stage = group`), the group table is the standings
+  view by `group_label`, and `advance_to_knockout` builds a seeded bracket (winners then runners-up, both in group order →
+  group mates never meet in round one). Group results lock once the knockout exists. Fixture generation was refactored
+  into `build_round_robin` / `build_bracket`; the 1500 tests still pass unchanged.
+- **Ticket QR:** printable ticket page with a QR code of the ticket code only (PNG data URL; `qrcode` 1.5.4, exact pin).
+  Door scanning uses the browser's BarcodeDetector where available and says so where not (manual code entry stays).
+  `Permissions-Policy` now allows `camera=(self)`; every other feature stays disabled.
+- **Organizer portal:** non-staff role `organizer` gets `organizer.portal`. Organizers are invited like staff (the
+  invitation guard now allows exactly this one non-staff role), sign in without staff access and land on
+  `/{locale}/organizer` (own requests, own games, own players' name/phone/status only — PERMISSION_MATRIX note 8). They
+  **request** games; staff approve (`decide_game_request` books through `create_game` → engine; a conflict changes
+  nothing) or reject with a reason. Organizers can register / check in / side / remove players and open/close
+  registration of their own games; cancelling or completing stays with staff. MFA is not required for organizers
+  (non-staff, no access to staff data); revisit before production (risk register).
+- **Security fix found while testing (pre-existing since Phase 02):** facility, unit, mapping, hours, availability and
+  pricing tables were readable by any member (`is_member`). That was equivalent to "staff" while only staff existed;
+  organizers are the first non-staff members, so those policies now require `dashboard.access`. Organizers get a
+  separate policy for active pitch **names** only. `organization_settings` remains member-readable (no prices/secrets).

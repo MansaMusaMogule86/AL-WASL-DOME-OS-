@@ -19,6 +19,7 @@ test.setTimeout(120_000);
 
 const run = randomBytes(4).toString("hex");
 const owner = { email: `sp-owner-${run}@example.com`, password: `Owner-${randomBytes(6).toString("hex")}A1` };
+const organizer = { email: `sp-organizer-${run}@example.com`, password: `Organizer-${randomBytes(6).toString("hex")}A1` };
 const totps = new TotpBook();
 const D: BusinessDate = addDays(businessDateOf(new Date()), 20);
 let page: Page;
@@ -30,7 +31,11 @@ test.beforeAll(async ({ browser }) => {
   if (o.error) throw o.error;
   const sql = postgres(process.env.ADMIN_DATABASE_URL!, { max: 1, onnotice: () => {} });
   const slug = `e2e-sp-${run}`;
-  await sql`select app_private.bootstrap_organization(${slug}, 'E2E TEST LLC', ${`E2E Sports ${run}`}, 'اختبار الرياضة', ${o.data.user!.id}, true)`;
+  const [org] = await sql`select app_private.bootstrap_organization(${slug}, 'E2E TEST LLC', ${`E2E Sports ${run}`}, 'اختبار الرياضة', ${o.data.user!.id}, true) as id`;
+  const g = await admin.createUser({ email: organizer.email, password: organizer.password, email_confirm: true, user_metadata: { full_name: "E2E Organizer" } });
+  if (g.error) throw g.error;
+  await sql`insert into app.organization_members (organization_id, user_id, role_id)
+            select ${org!.id}, ${g.data.user!.id}, id from app.roles where organization_id is null and key = 'organizer'`;
   await applyFacilityConfig(sql, facilityConfigSchema.parse(demoFacilityConfig(slug)));
   await sql.end();
   page = await (await browser.newContext()).newPage();
@@ -97,6 +102,12 @@ test("teams → league: fixtures, a result and the live table", async () => {
   await result.getByLabel("Away").fill("1");
   await result.getByRole("button", { name: "Save result" }).click();
   await ok("Result saved.");
+  const ev = page.getByRole("form", { name: "Record goal / card" }).first();
+  await page.getByText("Record goal / card").first().click();
+  await ev.getByLabel("Name (if not listed)").fill("E2E Striker");
+  await ev.getByRole("button", { name: "Record" }).click();
+  await ok("Recorded.");
+  await expect(page.getByRole("table", { name: "Top scorers" })).toContainText("E2E Striker");
   const table = page.getByRole("table", { name: "Standings" });
   await expect(table.getByRole("row").nth(1)).toContainText("3"); // the winner leads with 3 points
   await shot("league");
@@ -115,6 +126,37 @@ test("knockout: three teams give a bye to the top seed", async () => {
   await expect(page.getByRole("heading", { name: "Final", exact: true })).toBeVisible();
   await expect(page.getByText("bye").first()).toBeVisible();
   await shot("knockout");
+});
+
+test("group stage + knockout: two groups, then the bracket", async () => {
+  await page.goto("/en/app/teams");
+  await page.getByLabel("Team", { exact: true }).fill("E2E Wolves");
+  await page.getByRole("button", { name: "Create team" }).click();
+  await page.goto("/en/app/tournaments");
+  await page.getByLabel("Name").fill("E2E Groups Cup");
+  await page.getByLabel("Format").selectOption("group_knockout");
+  await page.getByLabel("Groups").fill("2");
+  await page.getByLabel("Qualify per group").fill("1");
+  await page.getByRole("button", { name: "Create tournament" }).click();
+  await ok(/Competition created/);
+  for (const name of ["E2E Lions", "E2E Tigers", "E2E Bears", "E2E Wolves"]) {
+    await page.getByLabel("Team", { exact: true }).selectOption({ label: name });
+    await page.getByRole("button", { name: "Enter team" }).click();
+    await ok("Team entered.");
+  }
+  await page.getByRole("button", { name: "Generate fixtures" }).click();
+  await expect(page.getByRole("heading", { name: "Group A" })).toBeVisible();
+  for (let i = 0; i < 2; i++) {
+    const f = page.getByRole("form", { name: "Result" }).nth(i);
+    await f.getByLabel("Home").fill("1");
+    await f.getByLabel("Away").fill("0");
+    await f.getByRole("button", { name: "Save result" }).click();
+    await ok("Result saved.");
+  }
+  await page.getByRole("button", { name: "Create knockout stage" }).click();
+  await ok("Knockout stage created.");
+  await expect(page.getByRole("heading", { name: "Final", exact: true })).toBeVisible();
+  await shot("groups");
 });
 
 test("event: ticket type, publish, issue, door check-in once", async () => {
@@ -137,6 +179,9 @@ test("event: ticket type, publish, issue, door check-in once", async () => {
   const code = (await page.locator("span.font-mono").first().innerText()).trim().split(/\s+/)[0]!;
   expect(code).toMatch(/^TK-[A-Z0-9]{8}$/);
   await shot("event");
+  await page.getByRole("link", { name: `Open ticket ${code} with QR code` }).click();
+  await expect(page.getByRole("img", { name: `QR code for ticket ${code}` })).toBeVisible();
+  await shot("ticket-qr");
 
   await page.goto("/en/app/ticketing");
   await page.getByLabel("Ticket code").fill(code.toLowerCase());
@@ -162,6 +207,41 @@ test("party: package sets the length; the party area is booked", async () => {
   await ok("Party booked.");
   await expect(page.getByRole("row", { name: /E2E Parent/ })).toContainText("E2E Birthday 2h");
   await shot("parties");
+});
+
+test("organizer portal: request → staff approval → organizer runs registrations", async ({ browser }) => {
+  const org = await (await browser.newContext()).newPage();
+  await signIn(org, organizer);
+  await expect(org).toHaveURL(/\/en\/organizer$/);          // non-staff: straight to the portal, never the dashboard
+  await org.getByLabel("Title").fill("E2E Thursday kickabout");
+  await org.getByRole("button", { name: "Send request" }).click();
+  await expect(org.getByText("Request sent. Staff will approve or reject it.")).toBeVisible();
+  await expect(org.getByText("Waiting for approval")).toBeVisible();
+  await org.goto("/en/app/games");
+  await expect(org).toHaveURL(/\/en\/organizer$/);          // staff pages are closed to organizers
+
+  await page.goto("/en/app/games");
+  await expect(page.getByRole("heading", { name: /Organizer requests/ })).toBeVisible();
+  await page.getByRole("button", { name: "Approve and book pitch" }).click();
+  await ok("Request decided.");
+  await shot("organizer-approved");
+
+  await org.goto("/en/organizer");
+  await org.getByRole("link", { name: "E2E Thursday kickabout" }).click();
+  await org.getByLabel("Player name").fill("E2E Guest Player");
+  await org.getByRole("button", { name: "Register", exact: true }).click();
+  await expect(org.getByRole("row", { name: /E2E Guest Player/ })).toContainText("Registered");
+  await org.screenshot({ path: "test-results/sports-organizer-portal.png", fullPage: true });
+  const res = await new AxeBuilder({ page: org }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(res.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  // Approval opened the new game; it is linked to its organizer. Invite dialog for organizers exists for owners.
+  await expect(page.getByRole("heading", { name: "E2E Thursday kickabout" })).toBeVisible();
+  await page.goto("/en/app/games");
+  await expect(page.getByText("E2E Organizer").first()).toBeVisible(); // listed among organizers
+  await page.getByRole("button", { name: "Invite organizer" }).click();
+  await page.getByLabel("Invitee email").fill(`sp-new-org-${run}@example.com`);
+  await page.getByRole("button", { name: "Create invitation" }).click();
+  await expect(page.getByTestId("invite-url")).toHaveValue(/\/en\/invite\//);
 });
 
 test("every sports page passes axe in English and Arabic (RTL)", async () => {

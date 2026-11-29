@@ -132,8 +132,13 @@ export const requireStaff = cache(async (locale: Locale): Promise<StaffActor> =>
     case "mfa-enroll":
     case "mfa-verify":
       redirect(`/${locale}/mfa`);
-    case "no-access":
+    case "no-access": {
+      // Game organizers are members without staff access: send them to their portal (D-051).
+      const claims = await getVerifiedClaims();
+      const memberships = claims ? await getMemberships(claims) : [];
+      if (memberships.some((m) => m.roleKey === "organizer")) redirect(`/${locale}/organizer`);
       redirect(`/${locale}/no-access`);
+    }
     case "ok":
       return r.actor;
   }

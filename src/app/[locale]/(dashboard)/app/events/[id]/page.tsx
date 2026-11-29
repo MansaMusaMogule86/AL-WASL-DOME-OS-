@@ -146,7 +146,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
               <TBody>
                 {e.tickets.map((x) => (
                   <TR key={x.id}>
-                    <TD className="font-mono text-xs" dir="ltr">{x.code}</TD>
+                    <TD className="font-mono text-xs" dir="ltr"><Link className="underline-offset-4 hover:underline" href={`/${locale}/app/ticketing/tickets/${x.id}`} aria-label={t("ticketing.openTicket", { code: x.code })}>{x.code}</Link></TD>
                     <TD>{x.holder} {x.phone ? <span dir="ltr" className="text-xs text-muted-foreground">{x.phone}</span> : null}</TD>
                     <TD>{x.type}</TD>
                     <TD><SportsStatus value={x.payment} /></TD>
