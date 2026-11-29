@@ -86,7 +86,17 @@ if [ "$QUICK" = 0 ]; then
   SUPABASE_STEPS=("DB tests — real Supabase, direct" "DB tests — real Supabase via Supavisor pooler"
                   "demo seed (local stack)" "E2E — public + full MFA staff journey" "gitleaks (full history)")
   step "Docker available" docker_ready
-  step "start local Supabase (incl. pooler)" $SB start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,postgres-meta
+  start_supabase() {
+    # Containers resuming after a Docker restart briefly report "not ready: starting"; retry before failing.
+    local attempt
+    for attempt in 1 2 3 4 5 6; do
+      $SB start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,postgres-meta && return 0
+      echo "supabase start attempt $attempt failed; retrying in 10 s"
+      sleep 10
+    done
+    return 1
+  }
+  step "start local Supabase (incl. pooler)" start_supabase
   eval "$($SB status -o env 2>/dev/null | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY|DB_URL)=')"
   if [ -z "${DB_URL:-}" ] || [ -z "${API_URL:-}" ]; then
     skip_rest "${SUPABASE_STEPS[@]}"
