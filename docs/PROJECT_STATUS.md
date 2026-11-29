@@ -16,6 +16,7 @@ _Last updated: 2026-11-29 (sports & events section, D-050; Phase 02 awaiting B-0
 | 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
 
 ## Sports & events (2026-11-29) — evidence
+**Full gate `pnpm verify` PASS on `87cdf1a`** (unit 251, DB 215 × plain PG / real Supabase / pooler, E2E 34, gitleaks clean).
 Owner-authorized exception (D-050). Migration `20261129001500_sports_events.sql`.
 - DB (plain PostgreSQL 17): `sports` **12/12** — game bookings through the engine (pitch and full-dome conflicts refused,
   0 overlaps), capacity → waitlist → promotion, duplicate phone refused, cancel needs a reason and frees the pitch,
