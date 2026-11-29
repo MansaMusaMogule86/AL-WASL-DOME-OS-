@@ -50,14 +50,19 @@ describe("navigation registry (D-041)", () => {
     "academyPerformance", "academyRecurring", "academySchedules", "academySettings",
   ];
 
+  // Operations pages gated by bookings.read (modules 02, 04–07); creating/releasing is re-checked on each page and in SQL.
+  // "security" needs only dashboard.access, so every signed-in staff member sees it.
+  const OPERATIONS_LIVE = ["reservations", "blocks", "recurring", "bulk", "checkin", "security"];
+
   it("receptionist sees only permitted live modules and no planned items", () => {
     const nav = visibleNav(grants("receptionist"));
-    expect(keys(nav).sort()).toEqual([...ACADEMY_LIVE, "calendar", "facilities", "overview"].sort());
+    expect(keys(nav).sort()).toEqual([...ACADEMY_LIVE, ...OPERATIONS_LIVE, "calendar", "facilities", "overview"].sort());
   });
 
   it("accountant and auditor get audit but no staff management beyond their grants", () => {
-    expect(keys(visibleNav(grants("accountant"))).sort()).toEqual([...ACADEMY_LIVE, "audit", "calendar", "facilities", "overview"].sort());
-    expect(keys(visibleNav(grants("auditor"))).sort()).toEqual([...ACADEMY_LIVE, "audit", "calendar", "facilities", "overview", "staff"].sort());
+    // reporting needs audit.read; roles needs staff.read.
+    expect(keys(visibleNav(grants("accountant"))).sort()).toEqual([...ACADEMY_LIVE, ...OPERATIONS_LIVE, "audit", "calendar", "facilities", "overview", "reporting"].sort());
+    expect(keys(visibleNav(grants("auditor"))).sort()).toEqual([...ACADEMY_LIVE, ...OPERATIONS_LIVE, "audit", "calendar", "facilities", "overview", "reporting", "roles", "staff"].sort());
   });
 
   it("academy pages require academies.read", () => {

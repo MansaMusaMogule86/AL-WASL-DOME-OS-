@@ -1645,5 +1645,345 @@
       "alreadyAllocated": "Sessions are already allocated for these dates.",
       "noSlots": "Add at least one weekly slot first."
     }
+  },
+  "bookingOps": {
+    "filters": {
+      "all": "All",
+      "apply": "Apply",
+      "choose": "Choose…"
+    },
+    "fields": {
+      "search": "Search",
+      "from": "From",
+      "to": "To",
+      "facility": "Facility",
+      "status": "Status",
+      "source": "Source",
+      "reference": "Reference",
+      "when": "When",
+      "customer": "Customer",
+      "phone": "Phone",
+      "amount": "Amount",
+      "notes": "Notes",
+      "reason": "Reason",
+      "reasonHint": "Required to cancel",
+      "cancellationReason": "Cancellation reason",
+      "holdExpires": "Hold expires",
+      "movedFrom": "Moved from",
+      "date": "Date",
+      "startTime": "Start",
+      "endTime": "End",
+      "item": "Item",
+      "actions": "Actions"
+    },
+    "status": {
+      "held": "Held",
+      "pending_payment": "Pending payment",
+      "confirmed": "Confirmed",
+      "checked_in": "Checked in",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "no_show": "No-show",
+      "expired": "Expired",
+      "active": "Active",
+      "ended": "Ended"
+    },
+    "kind": {
+      "customer": "Customer",
+      "academy": "Academy",
+      "event": "Event",
+      "game": "Game",
+      "internal": "Internal",
+      "external_channel": "External channel",
+      "maintenance": "Maintenance"
+    },
+    "channel": {
+      "reception": "Reception",
+      "online": "Online",
+      "phone": "Phone",
+      "partner": "Partner",
+      "playo": "Playo",
+      "api": "API"
+    },
+    "action": {
+      "confirmed": "Confirm",
+      "cancelled": "Cancel booking",
+      "checked_in": "Check in",
+      "completed": "Mark completed",
+      "no_show": "Mark no-show",
+      "move": "Reschedule"
+    },
+    "ok": {
+      "status_confirmed": "Booking confirmed.",
+      "status_cancelled": "Booking cancelled.",
+      "status_checked_in": "Checked in.",
+      "status_completed": "Marked as completed.",
+      "status_no_show": "Marked as no-show.",
+      "moved": "Booking rescheduled.",
+      "blockCreated": "Maintenance block created.",
+      "blockReleased": "Maintenance block released.",
+      "recurringCreated": "Recurring series created.",
+      "recurringPartial": "Series created; conflicting dates were skipped.",
+      "checkInReversed": "Check-in reversed.",
+      "seriesCancelled": "Series cancelled. Upcoming dates were released."
+    },
+    "errors": {
+      "generic": "Something went wrong. Nothing was changed.",
+      "validation": "Please check the form and try again.",
+      "rateLimited": "Too many requests. Please wait a moment.",
+      "forbidden": "You do not have permission for this action.",
+      "slotUnavailable": "That time is no longer available.",
+      "duplicate": "A record with these details already exists.",
+      "misalignedSlot": "The time must align to the facility's slot length.",
+      "outsideOperatingHours": "The venue is not open at this time.",
+      "closed": "The facility is closed for this period.",
+      "inPast": "Bookings cannot start in the past.",
+      "invalidDuration": "That duration is not allowed for this facility.",
+      "resourceUnavailable": "This facility is not available for booking.",
+      "noPrice": "No price is configured for this facility and time.",
+      "invalidTransition": "That status change is not allowed now.",
+      "idempotencyConflict": "This request was already used with different details.",
+      "recurringConflict": "Some dates cannot be booked.",
+      "notFound": "Not found.",
+      "reasonRequired": "Please give a reason (at least 3 characters).",
+      "validationFailed": "The request is invalid.",
+      "internal": "Something went wrong. Nothing was changed.",
+      "unknownResource": "Unknown facility code.",
+      "tooManyRows": "Too many rows in one batch.",
+      "atomicRolledBack": "Nothing was created: at least one row failed. Fix the rows below, or choose to skip failing rows."
+    },
+    "reservations": {
+      "title": "Reservations",
+      "subtitle": "Search, review and manage every booking.",
+      "searchHint": "Reference, name or phone",
+      "empty": "No reservations match.",
+      "emptyHint": "Widen the date range or clear filters.",
+      "badRange": "Choose a valid range of at most 92 days.",
+      "capped": "Showing the first 200 results. Narrow the filters to see more.",
+      "backToList": "Back to reservations",
+      "viewOriginal": "View original",
+      "paymentNote": "Payment status is not tracked here yet. Payments arrive with the finance phase and are independent of booking status.",
+      "actions": "Actions",
+      "reschedule": "Reschedule",
+      "rescheduleNote": "Moves the booking atomically. If the new slot is taken, nothing changes. The original is kept in the history.",
+      "pricing": "Price snapshot",
+      "noItems": "No priced items.",
+      "timeline": "Status timeline"
+    },
+    "blocks": {
+      "title": "Maintenance blocks",
+      "subtitle": "Close ground for maintenance. Blocks use the same allocation engine as bookings.",
+      "new": "New block",
+      "preview": "Preview impact",
+      "create": "Create block",
+      "needReason": "Enter a reason (at least 3 characters) to create the block.",
+      "conflictsTitle": "{count, plural, one {# reservation conflicts} other {# reservations conflict}}",
+      "conflictsBody": "Blocks never cancel bookings silently. Move or cancel these reservations first, then create the block.",
+      "resolveFirst": "Resolve the conflicts first.",
+      "noConflicts": "No active reservations are affected.",
+      "empty": "No upcoming maintenance blocks.",
+      "emptyHint": "Created blocks appear here and in the booking calendar.",
+      "release": "Release",
+      "releaseReason": "Reason to release",
+      "note": "A Full Dome block also closes the indoor pitches it covers, and the reverse."
+    },
+    "recurring": {
+      "title": "Recurring bookings",
+      "subtitle": "Weekly series, previewed before anything is booked.",
+      "new": "New series",
+      "weekday": "Weekday",
+      "duration": "Minutes",
+      "every": "Repeat every",
+      "weeks": "{count, plural, one {# week} other {# weeks}}",
+      "preview": "Preview dates",
+      "noOccurrences": "No dates fall in this range.",
+      "summary": "{total} dates · {bad} cannot be booked",
+      "free": "Available",
+      "conflict": "Conflict",
+      "skipConflicts": "Skip dates that cannot be booked",
+      "atomicNote": "All dates are booked together or none are.",
+      "partialNote": "Without skipping, nothing is created while any date conflicts.",
+      "create": "Create series",
+      "noPermission": "You can view series but not create them.",
+      "empty": "No recurring series yet.",
+      "emptyHint": "Create a series above.",
+      "pattern": "Pattern",
+      "period": "Period",
+      "upcoming": "Upcoming / total",
+      "note": "Series are limited to 26 weeks. Each date is an ordinary booking and can be cancelled individually from Reservations.",
+      "cancelSeries": "Cancel series",
+      "cancelReason": "Reason to cancel"
+    },
+    "bulk": {
+      "title": "Bulk bookings",
+      "subtitle": "Create many reservations from a reviewed batch.",
+      "batch": "Batch (one reservation per line)",
+      "format": "Columns: facility code, date (YYYY-MM-DD), start (HH:MM), end (HH:MM), optional name, optional +phone. Up to {max} rows. Facility codes: {codes}.",
+      "skipFailures": "Skip failing rows (otherwise nothing is created if any row fails)",
+      "dryRun": "Dry run",
+      "commit": "Create bookings",
+      "working": "Working…",
+      "line": "Line",
+      "rowOk": "Will be created",
+      "previewSummary": "{ok} rows ready · {bad} problems",
+      "committed": "{created} bookings created · {failed} problems",
+      "downloadReport": "Download failure report",
+      "parseErrors": {
+        "columns": "Wrong number of columns",
+        "date": "Invalid date",
+        "time": "Invalid time (use HH:MM)",
+        "range": "End must be after start",
+        "phone": "Invalid phone (use +971…)",
+        "duplicate": "Duplicate row"
+      },
+      "noPermission": "You do not have permission to create bookings.",
+      "note": "Run a dry run first: it checks every row against live availability and pricing, then rolls everything back. Retrying the same batch never creates duplicates."
+    },
+    "checkin": {
+      "title": "Reception & check-in",
+      "subtitle": "Today's arrivals, late guests and attendance.",
+      "prev": "Previous day",
+      "today": "Today",
+      "next": "Next day",
+      "paymentNote": "Checking in records attendance only. It does not confirm or change any payment.",
+      "empty": "No bookings on this day.",
+      "emptyHint": "Pick another date or search by reference or name.",
+      "late": "Late / possible no-show",
+      "lateHint": "Confirmed bookings more than 15 minutes past their start.",
+      "upcoming": "Upcoming arrivals",
+      "arrived": "Arrived",
+      "none": "Nothing here.",
+      "reverse": "Reverse",
+      "reverseReason": "Reason to reverse"
+    }
+  },
+  "admin": {
+    "errors": {
+      "generic": "Something went wrong. Nothing was changed.",
+      "validation": "Please check the form and try again.",
+      "rateLimited": "Too many requests. Please wait a moment.",
+      "forbidden": "You do not have permission to change settings."
+    },
+    "roles": {
+      "title": "Roles & permissions",
+      "subtitle": "What each staff role can do. Enforced by the database, not just this screen.",
+      "note": "System roles are fixed templates and cannot be edited here. Sensitive permissions require a verified MFA session.",
+      "permission": "Permission",
+      "members": "{count, plural, one {# member} other {# members}}",
+      "sensitive": "Sensitive",
+      "granted": "Granted",
+      "notGranted": "Not granted"
+    },
+    "settings": {
+      "title": "Business settings",
+      "subtitle": "Booking defaults and document prefixes. Changes are audited.",
+      "saved": "Settings saved.",
+      "missing": "No settings row exists for this organization.",
+      "legalName": "Legal name",
+      "timezone": "Time zone",
+      "currency": "Currency",
+      "trn": "Tax registration number",
+      "notSet": "Not set",
+      "fixedNote": "Legal name, time zone, currency and TRN are fixed here. Changing them needs a reviewed decision (A-07).",
+      "slot": "Default slot length",
+      "slotHint": "Used when a facility does not define its own.",
+      "minutes": "{count} min",
+      "hold": "Hold time (seconds)",
+      "holdHint": "How long an unpaid hold keeps the slot (60–3600).",
+      "defaultLocale": "Default language",
+      "invoicePrefix": "Invoice prefix",
+      "receiptPrefix": "Receipt prefix",
+      "prefixHint": "Capital letters, digits and dashes, up to 12.",
+      "save": "Save settings"
+    },
+    "security": {
+      "title": "Security",
+      "subtitle": "Your session and the protections enforced for everyone.",
+      "account": "Account",
+      "role": "Role",
+      "assurance": "Session assurance",
+      "aal2": "MFA verified",
+      "aal1": "Password only",
+      "manageMfa": "Manage multi-factor authentication",
+      "controls": "Platform controls",
+      "enforced": "Enforced",
+      "policies": {
+        "mfa": {
+          "title": "Multi-factor for staff.",
+          "body": "Staff permissions only apply in an MFA-verified session, checked in the database."
+        },
+        "rls": {
+          "title": "Tenant isolation.",
+          "body": "Row-level security is forced on every organization table."
+        },
+        "audit": {
+          "title": "Audit trail.",
+          "body": "Privileged and booking changes are recorded in the same transaction."
+        },
+        "secrets": {
+          "title": "No secrets in the browser.",
+          "body": "The service-role key is server-only."
+        },
+        "session": {
+          "title": "Fresh permissions.",
+          "body": "A suspended member loses access on their next request."
+        }
+      }
+    },
+    "integrations": {
+      "title": "Integrations",
+      "subtitle": "Status of external connections.",
+      "note": "No external provider is connected. Connections need written authorization first; nothing here stores credentials or calls a provider.",
+      "name": "Integration",
+      "purpose": "Purpose",
+      "status": "Status",
+      "blocker": "Waiting on",
+      "notConnected": "Not connected",
+      "items": {
+        "payments": {
+          "name": "Payment provider",
+          "purpose": "Card and online payments"
+        },
+        "gmail": {
+          "name": "Gmail",
+          "purpose": "Shared inbox"
+        },
+        "whatsapp": {
+          "name": "WhatsApp",
+          "purpose": "Customer messaging"
+        },
+        "playo": {
+          "name": "Playo",
+          "purpose": "External channel bookings"
+        },
+        "tickets": {
+          "name": "Event ticketing",
+          "purpose": "Al Wasl's own ticket sales"
+        }
+      },
+      "blockers": {
+        "d010": "Payment provider decision (D-010)",
+        "authorization": "Provider authorization",
+        "native": "Ticketing build and sale permission"
+      }
+    },
+    "reporting": {
+      "title": "Reporting",
+      "subtitle": "Bookings and booked value by facility.",
+      "from": "From",
+      "to": "To",
+      "apply": "Apply",
+      "badRange": "Choose a valid range of at most 366 days.",
+      "definition": "Booked value is the agreed price of confirmed, checked-in and completed bookings starting in the period. It is not collected payment or revenue. Maintenance blocks are excluded.",
+      "empty": "No facilities to report on.",
+      "emptyHint": "Facilities appear once the layout is loaded.",
+      "facility": "Facility",
+      "bookings": "Bookings",
+      "attended": "Attended",
+      "noShow": "No-show",
+      "cancelled": "Cancelled",
+      "booked": "Booked value",
+      "total": "Total"
+    }
   }
 }

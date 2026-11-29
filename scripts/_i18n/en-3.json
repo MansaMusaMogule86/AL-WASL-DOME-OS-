@@ -1,0 +1,44 @@
+{
+  "bulk": {
+    "title": "Bulk bookings",
+    "subtitle": "Create many reservations from a reviewed batch.",
+    "batch": "Batch (one reservation per line)",
+    "format": "Columns: facility code, date (YYYY-MM-DD), start (HH:MM), end (HH:MM), optional name, optional +phone. Up to {max} rows. Facility codes: {codes}.",
+    "skipFailures": "Skip failing rows (otherwise nothing is created if any row fails)",
+    "dryRun": "Dry run",
+    "commit": "Create bookings",
+    "working": "Working…",
+    "line": "Line",
+    "rowOk": "Will be created",
+    "previewSummary": "{ok} rows ready · {bad} problems",
+    "committed": "{created} bookings created · {failed} problems",
+    "downloadReport": "Download failure report",
+    "parseErrors": {
+      "columns": "Wrong number of columns",
+      "date": "Invalid date",
+      "time": "Invalid time (use HH:MM)",
+      "range": "End must be after start",
+      "phone": "Invalid phone (use +971…)",
+      "duplicate": "Duplicate row"
+    },
+    "noPermission": "You do not have permission to create bookings.",
+    "note": "Run a dry run first: it checks every row against live availability and pricing, then rolls everything back. Retrying the same batch never creates duplicates."
+  },
+  "checkin": {
+    "title": "Reception & check-in",
+    "subtitle": "Today's arrivals, late guests and attendance.",
+    "prev": "Previous day",
+    "today": "Today",
+    "next": "Next day",
+    "paymentNote": "Checking in records attendance only. It does not confirm or change any payment.",
+    "empty": "No bookings on this day.",
+    "emptyHint": "Pick another date or search by reference or name.",
+    "late": "Late / possible no-show",
+    "lateHint": "Confirmed bookings more than 15 minutes past their start.",
+    "upcoming": "Upcoming arrivals",
+    "arrived": "Arrived",
+    "none": "Nothing here.",
+    "reverse": "Reverse",
+    "reverseReason": "Reason to reverse"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "errors": { "generic": "Something went wrong. Nothing was changed.", "validation": "Please check the form and try again.", "rateLimited": "Too many requests. Please wait a moment.", "forbidden": "You do not have permission to change settings." },
+  "roles": {
+    "title": "Roles & permissions", "subtitle": "What each staff role can do. Enforced by the database, not just this screen.",
+    "note": "System roles are fixed templates and cannot be edited here. Sensitive permissions require a verified MFA session.",
+    "permission": "Permission", "members": "{count, plural, one {# member} other {# members}}", "sensitive": "Sensitive", "granted": "Granted", "notGranted": "Not granted"
+  },
+  "settings": {
+    "title": "Business settings", "subtitle": "Booking defaults and document prefixes. Changes are audited.", "saved": "Settings saved.",
+    "missing": "No settings row exists for this organization.", "legalName": "Legal name", "timezone": "Time zone", "currency": "Currency", "trn": "Tax registration number", "notSet": "Not set",
+    "fixedNote": "Legal name, time zone, currency and TRN are fixed here. Changing them needs a reviewed decision (A-07).",
+    "slot": "Default slot length", "slotHint": "Used when a facility does not define its own.", "minutes": "{count} min",
+    "hold": "Hold time (seconds)", "holdHint": "How long an unpaid hold keeps the slot (60–3600).", "defaultLocale": "Default language",
+    "invoicePrefix": "Invoice prefix", "receiptPrefix": "Receipt prefix", "prefixHint": "Capital letters, digits and dashes, up to 12.", "save": "Save settings"
+  },
+  "security": {
+    "title": "Security", "subtitle": "Your session and the protections enforced for everyone.", "account": "Account", "role": "Role", "assurance": "Session assurance",
+    "aal2": "MFA verified", "aal1": "Password only", "manageMfa": "Manage multi-factor authentication", "controls": "Platform controls", "enforced": "Enforced",
+    "policies": {
+      "mfa": { "title": "Multi-factor for staff.", "body": "Staff permissions only apply in an MFA-verified session, checked in the database." },
+      "rls": { "title": "Tenant isolation.", "body": "Row-level security is forced on every organization table." },
+      "audit": { "title": "Audit trail.", "body": "Privileged and booking changes are recorded in the same transaction." },
+      "secrets": { "title": "No secrets in the browser.", "body": "The service-role key is server-only." },
+      "session": { "title": "Fresh permissions.", "body": "A suspended member loses access on their next request." }
+    }
+  },
+  "integrations": {
+    "title": "Integrations", "subtitle": "Status of external connections.", "note": "No external provider is connected. Connections need written authorization first; nothing here stores credentials or calls a provider.",
+    "name": "Integration", "purpose": "Purpose", "status": "Status", "blocker": "Waiting on", "notConnected": "Not connected",
+    "items": {
+      "payments": { "name": "Payment provider", "purpose": "Card and online payments" },
+      "gmail": { "name": "Gmail", "purpose": "Shared inbox" },
+      "whatsapp": { "name": "WhatsApp", "purpose": "Customer messaging" },
+      "playo": { "name": "Playo", "purpose": "External channel bookings" },
+      "tickets": { "name": "Event ticketing", "purpose": "Al Wasl's own ticket sales" }
+    },
+    "blockers": { "d010": "Payment provider decision (D-010)", "authorization": "Provider authorization", "native": "Ticketing build and sale permission" }
+  },
+  "reporting": {
+    "title": "Reporting", "subtitle": "Bookings and booked value by facility.", "from": "From", "to": "To", "apply": "Apply", "badRange": "Choose a valid range of at most 366 days.",
+    "definition": "Booked value is the agreed price of confirmed, checked-in and completed bookings starting in the period. It is not collected payment or revenue. Maintenance blocks are excluded.",
+    "empty": "No facilities to report on.", "emptyHint": "Facilities appear once the layout is loaded.", "facility": "Facility", "bookings": "Bookings", "attended": "Attended", "noShow": "No-show", "cancelled": "Cancelled", "booked": "Booked value", "total": "Total"
+  }
+}

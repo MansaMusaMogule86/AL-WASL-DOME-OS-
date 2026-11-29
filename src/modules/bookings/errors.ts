@@ -44,6 +44,14 @@ export function mapDbError(e: unknown): ApiError {
   return (state && MAP[state]) || INTERNAL;
 }
 
+/**
+ * Translation key (under `bookingOps.errors`) for a database error: the API problem code in lowerCamelCase,
+ * e.g. SLOT_UNAVAILABLE → slotUnavailable. Server Actions return keys, never raw database text.
+ */
+export function errorKey(e: unknown): string {
+  return mapDbError(e).code.toLowerCase().replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
+}
+
 /** Transient errors worth one retry (serialization failure / deadlock). */
 export function isRetryable(e: unknown): boolean {
   const s = sqlStateOf(e);

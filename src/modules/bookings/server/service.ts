@@ -15,7 +15,7 @@ import type {
 type Row = Record<string, unknown>;
 
 /** Run SQL as the current user (RLS); retry once on serialization failure / deadlock. */
-async function run<T extends Row = Row>(actor: StaffActor, query: SQL, reason?: string): Promise<T[]> {
+export async function run<T extends Row = Row>(actor: StaffActor, query: SQL, reason?: string): Promise<T[]> {
   const exec = () => asCurrentUser(actor.claims, async (tx) => (await tx.execute(query)) as unknown as T[], reason);
   try {
     return await exec();
@@ -46,7 +46,7 @@ export interface BookingDto {
   createdAt: string;
 }
 
-function toDto(r: Row): BookingDto {
+export function toDto(r: Row): BookingDto {
   return {
     id: String(r.id),
     reference: String(r.reference),
@@ -72,7 +72,7 @@ function toDto(r: Row): BookingDto {
   };
 }
 
-const BOOKING_SELECT = sql`
+export const BOOKING_SELECT = sql`
   select b.id, b.reference, b.kind, b.status, b.resource_id, r.code as resource_code,
          r.name_en as resource_name_en, r.name_ar as resource_name_ar,
          lower(b.period) as starts_at, upper(b.period) as ends_at, b.hold_expires_at, b.channel,
@@ -165,7 +165,7 @@ export async function createBlock(actor: StaffActor, b: z.infer<typeof createBlo
   const [row] = await run<{ id: string }>(
     actor,
     sql`select app.create_booking(${b.resourceId}::uuid, ${b.start}::timestamptz, ${b.end}::timestamptz, 'maintenance',
-                                  'reception', null::int, ${idempotencyKey}, null, null, null, ${b.reason}) as id`,
+                                  'reception', null::int, ${idempotencyKey}, null, null, ${b.reason}, ${b.reason}) as id`,
   );
   return (await getBooking(actor, row!.id))!;
 }
@@ -214,4 +214,9 @@ export async function createRecurring(actor: StaffActor, b: z.infer<typeof recur
                                            ${b.skipConflicts})`,
   );
   return { seriesId: String(row!.series_id), created: Number(row!.created), skipped: Number(row!.skipped) };
+}
+
+export async function cancelRecurringSeries(actor: StaffActor, id: string, reason: string) {
+  const [row] = await run<{ n: number }>(actor, sql`select app.cancel_recurring_series(${id}::uuid, ${reason}) as n`);
+  return Number(row!.n);
 }
