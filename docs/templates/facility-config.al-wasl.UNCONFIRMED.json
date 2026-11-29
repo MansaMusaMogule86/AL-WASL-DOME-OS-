@@ -1,42 +1,333 @@
 {
-  "_README": "TEMPLATE — NOT CONFIRMED (B-02). Reported layout only. Fill every pricePerSlotMinor (fils, e.g. 15000 = AED 150.00 per slot) and operating hours with Al Wasl management, then set confirmedBy/confirmedOn. The importer rejects nulls and missing sign-off. Validate with: pnpm facilities:import -- --file <file> --dry-run",
+  "_README": "TEMPLATE — NOT CONFIRMED (B-02). Prices below were given by Al Wasl over WhatsApp on 2026-11-29 and are ASSUMED to be per hour, VAT-inclusive, same every day; the app prices per 30-minute slot, so pricePerSlotMinor = hourly price / 2 in fils (550 AED/h -> 27500). Still to confirm: per hour?, VAT, weekend/late-night prices, opening and closing hours (null below), the party-area price basis, outdoor pitch count. Then set confirmedBy/confirmedOn. The importer rejects nulls and missing sign-off. Validate with: pnpm facilities:import -- --file <file> --dry-run",
   "organizationSlug": "al-wasl-dome",
   "isDemo": false,
   "confirmedBy": null,
   "confirmedOn": null,
-  "venue": { "nameEn": "Al Wasl Dome", "nameAr": "الوصل دوم" },
+  "venue": {
+    "nameEn": "Al Wasl Dome",
+    "nameAr": "الوصل دوم"
+  },
   "units": [
-    { "code": "IN-1", "nameEn": "Indoor area 1", "nameAr": "المنطقة الداخلية 1" },
-    { "code": "IN-2", "nameEn": "Indoor area 2", "nameAr": "المنطقة الداخلية 2" },
-    { "code": "IN-3", "nameEn": "Indoor area 3", "nameAr": "المنطقة الداخلية 3" },
-    { "code": "OUT-1", "nameEn": "Outdoor area 1 (count to confirm)", "nameAr": "المنطقة الخارجية 1" },
-    { "code": "PARTY-1", "nameEn": "Fun sports party area", "nameAr": "منطقة الحفلات" }
+    {
+      "code": "IN-1",
+      "nameEn": "Indoor area 1",
+      "nameAr": "المنطقة الداخلية 1"
+    },
+    {
+      "code": "IN-2",
+      "nameEn": "Indoor area 2",
+      "nameAr": "المنطقة الداخلية 2"
+    },
+    {
+      "code": "IN-3",
+      "nameEn": "Indoor area 3",
+      "nameAr": "المنطقة الداخلية 3"
+    },
+    {
+      "code": "OUT-1",
+      "nameEn": "Outdoor area 1 (count to confirm)",
+      "nameAr": "المنطقة الخارجية 1"
+    },
+    {
+      "code": "PARTY-1",
+      "nameEn": "Fun sports party area",
+      "nameAr": "منطقة الحفلات"
+    }
   ],
   "facilities": [
     {
-      "sport": "football", "category": "indoor_football", "nameEn": "Indoor football", "nameAr": "كرة قدم داخلية",
+      "sport": "football",
+      "category": "indoor_football",
+      "nameEn": "Indoor football",
+      "nameAr": "كرة قدم داخلية",
       "resources": [
-        { "code": "PITCH-1", "nameEn": "Pitch 1 (6-a-side)", "nameAr": "ملعب 1 (سداسي)", "units": ["IN-1"], "capacityPlayers": 12 },
-        { "code": "PITCH-2", "nameEn": "Pitch 2 (6-a-side)", "nameAr": "ملعب 2 (سداسي)", "units": ["IN-2"], "capacityPlayers": 12 },
-        { "code": "PITCH-3", "nameEn": "Pitch 3 (6-a-side)", "nameAr": "ملعب 3 (سداسي)", "units": ["IN-3"], "capacityPlayers": 12 },
-        { "code": "FULL-DOME", "nameEn": "Full Dome (9-a-side)", "nameAr": "القبة كاملة (تساعي)", "units": ["IN-1", "IN-2", "IN-3"], "capacityPlayers": 18, "status": "inactive" }
+        {
+          "code": "PITCH-1",
+          "nameEn": "Pitch 1 (6-a-side)",
+          "nameAr": "ملعب 1 (سداسي)",
+          "units": [
+            "IN-1"
+          ],
+          "capacityPlayers": 12
+        },
+        {
+          "code": "PITCH-2",
+          "nameEn": "Pitch 2 (6-a-side)",
+          "nameAr": "ملعب 2 (سداسي)",
+          "units": [
+            "IN-2"
+          ],
+          "capacityPlayers": 12
+        },
+        {
+          "code": "PITCH-3",
+          "nameEn": "Pitch 3 (6-a-side)",
+          "nameAr": "ملعب 3 (سداسي)",
+          "units": [
+            "IN-3"
+          ],
+          "capacityPlayers": 12
+        },
+        {
+          "code": "FULL-DOME",
+          "nameEn": "Full Dome (9-a-side)",
+          "nameAr": "القبة كاملة (تساعي)",
+          "units": [
+            "IN-1",
+            "IN-2",
+            "IN-3"
+          ],
+          "capacityPlayers": 18
+        }
       ]
     },
     {
-      "sport": "football", "category": "outdoor_football", "nameEn": "Outdoor football", "nameAr": "كرة قدم خارجية",
+      "sport": "football",
+      "category": "outdoor_football",
+      "nameEn": "Outdoor football",
+      "nameAr": "كرة قدم خارجية",
       "resources": [
-        { "code": "OUTDOOR-5", "nameEn": "Outdoor 5-a-side", "nameAr": "ملعب خارجي خماسي", "units": ["OUT-1"], "capacityPlayers": 10 }
+        {
+          "code": "OUTDOOR-5",
+          "nameEn": "Outdoor 5-a-side",
+          "nameAr": "ملعب خارجي خماسي",
+          "units": [
+            "OUT-1"
+          ],
+          "capacityPlayers": 10
+        }
       ]
     },
     {
-      "sport": "multi_sport", "category": "party_area", "nameEn": "Fun sports party area", "nameAr": "منطقة الحفلات",
+      "sport": "multi_sport",
+      "category": "party_area",
+      "nameEn": "Fun sports party area",
+      "nameAr": "منطقة الحفلات",
       "resources": [
-        { "code": "PARTY", "nameEn": "Party area", "nameAr": "منطقة الحفلات", "units": ["PARTY-1"], "slotMinutes": 60, "minDurationMinutes": 120, "maxDurationMinutes": 240 }
+        {
+          "code": "PARTY",
+          "nameEn": "Party area",
+          "nameAr": "منطقة الحفلات",
+          "units": [
+            "PARTY-1"
+          ],
+          "slotMinutes": 60,
+          "minDurationMinutes": 120,
+          "maxDurationMinutes": 240
+        }
       ]
     }
   ],
-  "operatingHours": [ { "weekdays": [1, 2, 3, 4, 5, 6, 7], "opens": null, "closes": null } ],
+  "operatingHours": [
+    {
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "opens": null,
+      "closes": null
+    }
+  ],
   "pricing": [
-    { "resource": "PITCH-1", "name": "Standard", "weekdays": [1, 2, 3, 4, 5, 6, 7], "start": null, "end": null, "pricePerSlotMinor": null }
-  ]
+    {
+      "resource": "PITCH-1",
+      "name": "Before 17:00",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "start": null,
+      "end": "17:00",
+      "pricePerSlotMinor": 21000,
+      "isPeak": false
+    },
+    {
+      "resource": "PITCH-1",
+      "name": "From 17:00",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "start": "17:00",
+      "end": null,
+      "pricePerSlotMinor": 27500,
+      "isPeak": true
+    },
+    {
+      "resource": "PITCH-2",
+      "name": "Before 17:00",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "start": null,
+      "end": "17:00",
+      "pricePerSlotMinor": 21000,
+      "isPeak": false
+    },
+    {
+      "resource": "PITCH-2",
+      "name": "From 17:00",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "start": "17:00",
+      "end": null,
+      "pricePerSlotMinor": 27500,
+      "isPeak": true
+    },
+    {
+      "resource": "PITCH-3",
+      "name": "Before 17:00",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "start": null,
+      "end": "17:00",
+      "pricePerSlotMinor": 21000,
+      "isPeak": false
+    },
+    {
+      "resource": "PITCH-3",
+      "name": "From 17:00",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "start": "17:00",
+      "end": null,
+      "pricePerSlotMinor": 27500,
+      "isPeak": true
+    },
+    {
+      "resource": "FULL-DOME",
+      "name": "Before 17:00",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "start": null,
+      "end": "17:00",
+      "pricePerSlotMinor": 47250,
+      "isPeak": false
+    },
+    {
+      "resource": "FULL-DOME",
+      "name": "From 17:00",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "start": "17:00",
+      "end": null,
+      "pricePerSlotMinor": 57500,
+      "isPeak": true
+    },
+    {
+      "resource": "OUTDOOR-5",
+      "name": "Before 17:00",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "start": null,
+      "end": "17:00",
+      "pricePerSlotMinor": 16000,
+      "isPeak": false
+    },
+    {
+      "resource": "OUTDOOR-5",
+      "name": "From 17:00",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "start": "17:00",
+      "end": null,
+      "pricePerSlotMinor": 21000,
+      "isPeak": true
+    },
+    {
+      "resource": "PARTY",
+      "name": "Party booking (basis to confirm)",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "start": null,
+      "end": null,
+      "pricePerSlotMinor": null,
+      "isPeak": false
+    }
+  ],
+  "_sourcePrices": {
+    "6-a-side indoor pitch": "420 AED before 17:00, 550 AED after 17:00",
+    "Full Dome 9-a-side": "945 AED before 17:00, 1150 AED after 17:00",
+    "Outdoor 5-a-side": "420 and 320 AED (assumed 320 before 17:00, 420 after — to confirm)",
+    "Party area": "500 AED per booking (basis to confirm: per booking or per hour, and for how long)",
+    "Payment (as stated)": "monthly bank transfer — context to confirm (regular/academy bookings vs walk-ins); payments are Phase 04"
+  }
 }
