@@ -57,7 +57,8 @@ describe("OpenAPI document", () => {
     expect(doc.openapi).toBe("3.1.0");
     expect(Object.keys(doc.paths).sort()).toEqual([
       "/availability", "/blocks", "/bookings", "/bookings/{id}", "/bookings/{id}/late-payment", "/bookings/{id}/move",
-      "/bookings/{id}/transition", "/recurring-bookings", "/recurring-bookings/preview", "/resources",
+      "/bookings/{id}/transition", "/notifications", "/notifications/preferences", "/notifications/read",
+      "/recurring-bookings", "/recurring-bookings/preview", "/resources",
     ]);
     const post = doc.paths["/bookings"].post;
     expect(post.parameters[0]).toMatchObject({ name: "Idempotency-Key", required: true });

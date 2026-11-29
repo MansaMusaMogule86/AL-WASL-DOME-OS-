@@ -118,7 +118,6 @@
     },
     "plannedTitle": "مخطط — المرحلة {phase}. غير متاح بعد.",
     "notAvailable": "غير متاح بعد",
-    "notificationsUnavailable": "الإشعارات غير متاحة بعد. ستتوفر مع مركز المراسلات.",
     "profile": "ملفي الشخصي",
     "accountSettings": "إعدادات الحساب",
     "appearance": "المظهر",
@@ -132,7 +131,8 @@
     "audit": "الانتقال إلى سجل التدقيق",
     "help": "عرض هذه المساعدة",
     "sidebar": "إظهار الشريط الجانبي أو إخفاؤه",
-    "facilities": "الانتقال إلى المرافق"
+    "facilities": "الانتقال إلى المرافق",
+    "notifications": "الانتقال إلى الإشعارات"
   },
   "home": {
     "subtitle": "منصة العمليات لمنشأة الوصل دوم في دبي."
@@ -1984,6 +1984,141 @@
       "cancelled": "ملغاة",
       "booked": "القيمة المحجوزة",
       "total": "الإجمالي"
+    }
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "subtitle": "تحديثات الحجوزات والموافقات والأكاديميات والموظفين التي تحتاج إلى انتباهك.",
+    "bell": "الإشعارات",
+    "bellUnread": "{count, plural, =0 {الإشعارات} one {الإشعارات، # غير مقروء} two {الإشعارات، # غير مقروءين} few {الإشعارات، # غير مقروءة} many {الإشعارات، # غير مقروء} other {الإشعارات، # غير مقروء}}",
+    "unreadCount": "{count, plural, =0 {لا توجد إشعارات غير مقروءة} one {# غير مقروء} two {# غير مقروءين} few {# غير مقروءة} many {# غير مقروء} other {# غير مقروء}}",
+    "markAllRead": "تعليم الكل كمقروء",
+    "markRead": "تعليم كمقروء",
+    "markUnread": "تعليم كغير مقروء",
+    "markReadFor": "تعليم «{title}» كمقروء",
+    "markUnreadFor": "تعليم «{title}» كغير مقروء",
+    "open": "فتح",
+    "viewAll": "عرض كل الإشعارات",
+    "empty": "لا جديد. أنت على اطلاع بكل شيء.",
+    "emptyHint": "ستظهر هنا الحجوزات الجديدة والإلغاءات والموافقات وتغييرات الموظفين.",
+    "emptyUnread": "لا توجد إشعارات غير مقروءة.",
+    "loadError": "تعذّر تحميل الإشعارات.",
+    "older": "إشعارات أقدم",
+    "newest": "العودة إلى الأحدث",
+    "unread": "غير مقروء",
+    "someone": "أحد الموظفين",
+    "filters": {
+      "label": "عرض",
+      "all": "الكل",
+      "unread": "غير المقروءة",
+      "category": "الفئة",
+      "allCategories": "كل الفئات",
+      "apply": "تطبيق"
+    },
+    "categories": {
+      "bookings": "الحجوزات",
+      "approvals": "الموافقات",
+      "academies": "الأكاديميات",
+      "staff": "الموظفون",
+      "system": "النظام"
+    },
+    "categoryHints": {
+      "bookings": "الحجوزات الجديدة والملغاة وحالات عدم الحضور وفترات الصيانة والسلاسل المتكررة.",
+      "approvals": "عقود الأكاديميات بانتظار الموافقة، والقرارات بشأن العقود التي قدّمتها.",
+      "academies": "عقود الأكاديميات الموقوفة أو المنتهية أو الملغاة.",
+      "staff": "انضمام موظفين جدد وإيقافهم والتغييرات على دورك.",
+      "system": "إعلانات الخدمة."
+    },
+    "preferences": {
+      "title": "تفضيلات الإشعارات",
+      "intro": "اختر ما يظهر في مركز الإشعارات. تنطبق الإعدادات عليك وحدك في هذه المؤسسة.",
+      "category": "الفئة",
+      "inApp": "داخل التطبيق",
+      "email": "البريد الإلكتروني",
+      "whatsapp": "واتساب",
+      "notConnected": "غير متصل",
+      "channelsNote": "يتطلب الإرسال عبر البريد الإلكتروني وواتساب ربط مزوّد خدمة واعتماده (مركز المراسلات، المرحلة 07). حتى ذلك الحين، تظهر الإشعارات داخل التطبيق فقط.",
+      "save": "حفظ التفضيلات",
+      "receiveFor": "إظهار إشعارات {category} داخل التطبيق"
+    },
+    "status": {
+      "allRead": "تم تعليم كل الإشعارات كمقروءة.",
+      "prefsSaved": "تم حفظ التفضيلات."
+    },
+    "errors": {
+      "validation": "يرجى مراجعة النموذج والمحاولة مرة أخرى.",
+      "rateLimited": "تغييرات كثيرة خلال وقت قصير. يرجى الانتظار دقيقة.",
+      "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+    },
+    "kinds": {
+      "booking_confirmed": {
+        "title": "حجز جديد {reference}",
+        "body": "{resource} · {start}"
+      },
+      "booking_block_scheduled": {
+        "title": "فترة صيانة {reference}",
+        "body": "{resource} · {start}"
+      },
+      "booking_cancelled": {
+        "title": "تم إلغاء الحجز {reference}",
+        "body": "{resource} · {start} · السبب: {reason}"
+      },
+      "booking_no_show": {
+        "title": "عدم حضور: {reference}",
+        "body": "{resource} · {start}"
+      },
+      "series_created": {
+        "title": "سلسلة حجوزات متكررة جديدة",
+        "body": "{resource} · كل {weekday} الساعة {time} · {from} – {to}"
+      },
+      "series_cancelled": {
+        "title": "تم إلغاء سلسلة حجوزات متكررة",
+        "body": "{resource} · كل {weekday} الساعة {time} · {from} – {to}"
+      },
+      "contract_approval_requested": {
+        "title": "عقد بانتظار موافقتك",
+        "body": "{academy} · {title} ({reference})"
+      },
+      "contract_approved": {
+        "title": "تمت الموافقة على العقد",
+        "body": "{academy} · {title} ({reference})"
+      },
+      "contract_returned": {
+        "title": "أُعيد العقد إلى المسودة",
+        "body": "{academy} · {title} · السبب: {reason}"
+      },
+      "contract_rejected": {
+        "title": "تم رفض العقد",
+        "body": "{academy} · {title} · السبب: {reason}"
+      },
+      "contract_suspended": {
+        "title": "تم إيقاف العقد",
+        "body": "{academy} · {title} · السبب: {reason}"
+      },
+      "contract_ended": {
+        "title": "انتهى العقد",
+        "body": "{academy} · {title} · السبب: {reason}"
+      },
+      "contract_terminated": {
+        "title": "تم إنهاء العقد",
+        "body": "{academy} · {title} · السبب: {reason}"
+      },
+      "staff_member_joined": {
+        "title": "انضم {name} إلى الفريق",
+        "body": "الدور: {role}"
+      },
+      "staff_role_changed": {
+        "title": "تم تغيير دورك",
+        "body": "الدور الجديد: {role}"
+      },
+      "staff_member_suspended": {
+        "title": "تم إيقاف {name}",
+        "body": "الدور: {role}"
+      },
+      "unknown": {
+        "title": "تحديث",
+        "body": "افتح مركز الإشعارات لمزيد من التفاصيل."
+      }
     }
   }
 }

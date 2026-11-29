@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-11-29 (implementation module 01 — booking calendar — delivered on the DEMO layout; Phase 02 awaiting B-02)_
+_Last updated: 2026-11-29 (in-app notification centre, D-049; Phase 02 awaiting B-02)_
 
 | Phase | Status |
 |---|---|
@@ -11,7 +11,23 @@ _Last updated: 2026-11-29 (implementation module 01 — booking calendar — del
 | Academy batch A — directory, contacts, verification, profiles | **IMPLEMENTED (uncommitted, 2026-11-29)** — D-045, migration 0900. Batches B–D gated (see roadmap) |
 | Module 01 — booking calendar | **IMPLEMENTED on the DEMO layout (uncommitted, 2026-11-29)** — D-046, no migration. `/app/calendar` live in the sidebar. Production use blocked by B-02 |
 | Academy operational set | **IMPLEMENTED on the DEMO layout (uncommitted, 2026-11-29)** — D-048, migration 1200 (applied to the local stack only). Contracts, recurring reservations, training schedules, coaches & representatives, camps, performance, settings live. Invoices/balances (Phase 04) and communications (provider) remain planned |
+| In-app notification centre | **IMPLEMENTED (2026-11-29)** — D-049, migration 1400. Bell + `/app/notifications` + preferences + REST. Email/WhatsApp delivery not built (provider authorization, Phase 07) |
 | 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
+
+## In-app notification centre (2026-11-29) — evidence
+Owner-authorized exception (D-049). Migration `20261129001400_notifications.sql`; notifications are derived from
+`audit_logs` by one trigger, so no existing module changed. Recorded here before the full gate re-run below it.
+- DB (plain PostgreSQL 17): `notifications` **11/11** — fan-out by permission, actor excluded, held → confirmed, cancel
+  reason, one notification per recurring series (0 per occurrence), mute/unmute, rolled-back change leaves nothing,
+  contract approval request → owner and decision → submitter, role change + member joined, own-rows-only read/update,
+  no INSERT/DELETE/other-column UPDATE (42501), nothing at aal1 or cross-organization, retention purge.
+  Mutation check: removing the "never notify the actor" condition fails 6 of 11.
+  `schema-drift` and `catalog` (RLS forced, policies, no DELETE grants, pinned search_path) green with the new tables.
+- Unit **251/251** (incl. 7 new: SQL kinds ⇔ app catalogue, en/ar text for every kind, Dubai-time values, fallbacks,
+  link safety; navigation and OpenAPI expectations updated). Typecheck, lint (0 errors), i18n 1 690 keys parity.
+- E2E (real local Supabase, production build): auth-flow **6/6** — owner gets "receptionist joined the team" after the
+  invitation is accepted, bell badge + dropdown, page, mark all read clears the badge, preference mute/unmute persists
+  across reload; axe (WCAG 2.2 AA, serious/critical) clean on `/en|ar/app/notifications`.
 
 ## Full gate on all 2026-11-29 work — `pnpm verify` PASS (commit `727823e`, Node 22)
 Covers batch A, academy batches, module 01 calendar, academy operational set and booking operations (migrations 0900–1300),

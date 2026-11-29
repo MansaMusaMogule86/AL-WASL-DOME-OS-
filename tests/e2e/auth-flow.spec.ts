@@ -101,6 +101,45 @@ test("owner sees the audit trail of these changes", async ({ page }) => {
   await expect(page.getByText("auth.signed_in_mfa").first()).toBeVisible();
 });
 
+test("owner is notified that the receptionist joined, and can mark it read (D-049)", async ({ page }) => {
+  await signIn(page, owner);
+  await verify(page, totps, "owner");
+  const bell = page.getByTestId("notification-bell");
+  await expect(bell).toHaveAccessibleName(/\d+ unread/);
+
+  await bell.click();
+  const item = page.getByRole("menuitem", { name: /joined the team/ });
+  await expect(item).toBeVisible();
+  await page.screenshot({ path: "test-results/notifications-bell.png" });
+  await page.keyboard.press("Escape");
+
+  await page.goto("/en/app/notifications");
+  await expect(page.getByRole("heading", { name: "Notifications", level: 1 })).toBeVisible();
+  await expect(page.getByText(/joined the team/).first()).toBeVisible();
+  await page.screenshot({ path: "test-results/notifications-page.png", fullPage: true });
+  await page.getByRole("button", { name: "Mark all as read" }).click();
+  await expect(page.getByText("All notifications marked as read.")).toBeVisible();
+  await expect(bell).toHaveAccessibleName("Notifications");
+
+  // Preferences round-trip: mute Staff, save, and the box stays unchecked.
+  const staffBox = page.getByRole("checkbox", { name: "Show Staff notifications in-app" });
+  await staffBox.uncheck();
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await expect(page.getByText("Preferences saved.")).toBeVisible();
+  await expect(staffBox).not.toBeChecked();
+  await staffBox.check();
+  await Promise.all([
+    page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/app/notifications")),
+    page.getByRole("button", { name: "Save preferences" }).click(),
+  ]);
+  await page.reload();
+  await expect(staffBox).toBeChecked(); // persisted, not just the browser's checkbox state
+
+  await page.goto("/ar/app/notifications");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await page.screenshot({ path: "test-results/notifications-page-ar.png", fullPage: true });
+});
+
 test("shell renders RTL in Arabic and passes axe (AC7)", async ({ page }) => {
   await signIn(page, owner, "ar");
   await verify(page, totps, "owner", "ar");
@@ -110,7 +149,7 @@ test("shell renders RTL in Arabic and passes axe (AC7)", async ({ page }) => {
   expect(sidebar!.x).toBeGreaterThan(viewport.width / 2); // sidebar sits on the right in RTL
   await page.screenshot({ path: "test-results/shell-ar.png", fullPage: true });
 
-  for (const path of ["/ar/app", "/ar/app/staff", "/en/app", "/en/app/audit"]) {
+  for (const path of ["/ar/app", "/ar/app/staff", "/ar/app/notifications", "/en/app", "/en/app/audit", "/en/app/notifications"]) {
     await page.goto(path);
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     const blocking = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");

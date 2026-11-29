@@ -13,6 +13,7 @@ import {
   recurringBody,
   transitionBody,
 } from "./schemas";
+import { listQuerySchema as notificationsQuery, markSchema, preferenceSchema } from "@/modules/notifications/schemas";
 
 const schema = (s: z.ZodType) => z.toJSONSchema(s, { target: "openapi-3.0", io: "input" });
 
@@ -143,6 +144,28 @@ export function buildOpenApi() {
           summary: "Create a weekly series (all-or-nothing unless skipConflicts)",
           requestBody: body(recurringBody),
           responses: { "201": ok("Series"), ...errors(401, 403, 409, 422) },
+        },
+      },
+      "/notifications": {
+        get: {
+          summary: "The signed-in staff member's own notifications (newest first) and unread count",
+          parameters: queryParams(notificationsQuery),
+          responses: { "200": ok("Notifications"), ...errors(401, 403, 422) },
+        },
+      },
+      "/notifications/read": {
+        post: {
+          summary: "Mark own notifications read or unread (ids, or all)",
+          requestBody: body(markSchema),
+          responses: { "200": ok("Changed count and unread count"), ...errors(400, 401, 403, 422, 429) },
+        },
+      },
+      "/notifications/preferences": {
+        get: { summary: "Own in-app notification preferences per category", responses: { "200": ok("Preferences"), ...errors(401, 403) } },
+        put: {
+          summary: "Mute or unmute one category (in-app channel)",
+          requestBody: body(preferenceSchema),
+          responses: { "200": ok("Preferences"), ...errors(400, 401, 403, 422, 429) },
         },
       },
     },

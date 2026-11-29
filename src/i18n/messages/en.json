@@ -118,7 +118,6 @@
     },
     "plannedTitle": "Planned — Phase {phase}. Not available yet.",
     "notAvailable": "Not available yet",
-    "notificationsUnavailable": "Notifications are not available yet. They arrive with the communications center.",
     "profile": "My profile",
     "accountSettings": "Account settings",
     "appearance": "Appearance",
@@ -132,7 +131,8 @@
     "audit": "Go to audit log",
     "help": "Show this help",
     "sidebar": "Toggle sidebar",
-    "facilities": "Go to facilities"
+    "facilities": "Go to facilities",
+    "notifications": "Go to notifications"
   },
   "home": {
     "subtitle": "Operations platform for Al Wasl Dome, Dubai."
@@ -1984,6 +1984,141 @@
       "cancelled": "Cancelled",
       "booked": "Booked value",
       "total": "Total"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Updates about bookings, approvals, academies and staff that need your attention.",
+    "bell": "Notifications",
+    "bellUnread": "{count, plural, =0 {Notifications} one {Notifications, # unread} other {Notifications, # unread}}",
+    "unreadCount": "{count, plural, =0 {No unread notifications} one {# unread} other {# unread}}",
+    "markAllRead": "Mark all as read",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "markReadFor": "Mark “{title}” as read",
+    "markUnreadFor": "Mark “{title}” as unread",
+    "open": "Open",
+    "viewAll": "View all notifications",
+    "empty": "You're all caught up.",
+    "emptyHint": "New bookings, cancellations, approvals and staff changes will appear here.",
+    "emptyUnread": "No unread notifications.",
+    "loadError": "Notifications could not be loaded.",
+    "older": "Older notifications",
+    "newest": "Back to newest",
+    "unread": "Unread",
+    "someone": "A staff member",
+    "filters": {
+      "label": "Show",
+      "all": "All",
+      "unread": "Unread",
+      "category": "Category",
+      "allCategories": "All categories",
+      "apply": "Apply"
+    },
+    "categories": {
+      "bookings": "Bookings",
+      "approvals": "Approvals",
+      "academies": "Academies",
+      "staff": "Staff",
+      "system": "System"
+    },
+    "categoryHints": {
+      "bookings": "New, cancelled and no-show bookings, maintenance blocks and recurring series.",
+      "approvals": "Academy contracts waiting for approval, and decisions on contracts you submitted.",
+      "academies": "Academy contracts suspended, ended or terminated.",
+      "staff": "New staff members, suspensions and changes to your own role.",
+      "system": "Service announcements."
+    },
+    "preferences": {
+      "title": "Notification preferences",
+      "intro": "Choose what appears in your notification centre. Settings apply to you only, in this organization.",
+      "category": "Category",
+      "inApp": "In-app",
+      "email": "Email",
+      "whatsapp": "WhatsApp",
+      "notConnected": "Not connected",
+      "channelsNote": "Email and WhatsApp delivery need a provider to be connected and authorized (communications centre, Phase 07). Until then, notifications are in-app only.",
+      "save": "Save preferences",
+      "receiveFor": "Show {category} notifications in-app"
+    },
+    "status": {
+      "allRead": "All notifications marked as read.",
+      "prefsSaved": "Preferences saved."
+    },
+    "errors": {
+      "validation": "Please check the form and try again.",
+      "rateLimited": "Too many changes in a short time. Please wait a minute.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "kinds": {
+      "booking_confirmed": {
+        "title": "New booking {reference}",
+        "body": "{resource} · {start}"
+      },
+      "booking_block_scheduled": {
+        "title": "Maintenance block {reference}",
+        "body": "{resource} · {start}"
+      },
+      "booking_cancelled": {
+        "title": "Booking {reference} cancelled",
+        "body": "{resource} · {start} · Reason: {reason}"
+      },
+      "booking_no_show": {
+        "title": "No-show: {reference}",
+        "body": "{resource} · {start}"
+      },
+      "series_created": {
+        "title": "New recurring series",
+        "body": "{resource} · every {weekday} at {time} · {from} – {to}"
+      },
+      "series_cancelled": {
+        "title": "Recurring series cancelled",
+        "body": "{resource} · every {weekday} at {time} · {from} – {to}"
+      },
+      "contract_approval_requested": {
+        "title": "Contract waiting for your approval",
+        "body": "{academy} · {title} ({reference})"
+      },
+      "contract_approved": {
+        "title": "Contract approved",
+        "body": "{academy} · {title} ({reference})"
+      },
+      "contract_returned": {
+        "title": "Contract returned to draft",
+        "body": "{academy} · {title} · Reason: {reason}"
+      },
+      "contract_rejected": {
+        "title": "Contract rejected",
+        "body": "{academy} · {title} · Reason: {reason}"
+      },
+      "contract_suspended": {
+        "title": "Contract suspended",
+        "body": "{academy} · {title} · Reason: {reason}"
+      },
+      "contract_ended": {
+        "title": "Contract ended",
+        "body": "{academy} · {title} · Reason: {reason}"
+      },
+      "contract_terminated": {
+        "title": "Contract terminated",
+        "body": "{academy} · {title} · Reason: {reason}"
+      },
+      "staff_member_joined": {
+        "title": "{name} joined the team",
+        "body": "Role: {role}"
+      },
+      "staff_role_changed": {
+        "title": "Your role was changed",
+        "body": "New role: {role}"
+      },
+      "staff_member_suspended": {
+        "title": "{name} was suspended",
+        "body": "Role: {role}"
+      },
+      "unknown": {
+        "title": "Update",
+        "body": "Open the notification centre for details."
+      }
     }
   }
 }

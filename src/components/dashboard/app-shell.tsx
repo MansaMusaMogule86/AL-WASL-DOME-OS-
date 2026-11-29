@@ -19,6 +19,7 @@ import { DropdownMenu as DM } from "radix-ui";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AcademyLogo } from "@/components/academies/academy-logo";
 import { GuideHeaderMenu } from "@/components/guide/guide-header-menu";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { TourProvider } from "@/components/guide/tour-provider";
 import { TourWelcomeDialog } from "@/components/guide/tour-welcome-dialog";
 import { Brand } from "@/components/shared/brand";
@@ -409,18 +410,7 @@ function AppShellInner({ locale, nav, academies = [], organizationName, roleName
               </DM.Portal>
             </DM.Root>
 
-            {/* Notifications: no notification backend yet (Phase 07) — the menu says so instead of faking items. */}
-            <DM.Root>
-              <DM.Trigger className="rounded-control p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={t("items.notifications")}>
-                <BellIcon className="size-4" aria-hidden />
-              </DM.Trigger>
-              <DM.Portal>
-                <DM.Content align="end" sideOffset={8} className="z-[var(--z-popover)] w-72 rounded-panel border bg-popover p-3 text-sm shadow-lg">
-                  <p className="font-medium">{t("items.notifications")}</p>
-                  <p className="mt-1 text-muted-foreground">{t("notificationsUnavailable")}</p>
-                </DM.Content>
-              </DM.Portal>
-            </DM.Root>
+            <NotificationBell locale={locale} />
 
             <LanguageSwitch className="hidden rounded-control px-2 py-1.5 text-sm font-medium hover:bg-muted sm:block" />
             <ThemeSwitcher className="hidden md:inline-flex" />
@@ -577,6 +567,7 @@ function AppShellInner({ locale, nav, academies = [], organizationName, roleName
               ["g f", ts("facilities")],
               ["g s", ts("staff")],
               ["g a", ts("audit")],
+              ["g n", ts("notifications")],
               ["[", ts("sidebar")],
               ["?", ts("help")],
             ].map(([keys, label]) => (

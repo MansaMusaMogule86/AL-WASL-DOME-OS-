@@ -362,3 +362,26 @@ performance (sessions, hours, cancellations/no-shows; financial metrics shown as
 (`academy_settings`). Migration 1200. Approval needs `organization.ownership` unless settings allow managers; all other
 writes need `academies.manage`, allocation also `bookings.recurring`. B-02 still blocks production use; invoices,
 payments, balances (Phase 04, B-04/B-07) and communications (provider authorization) remain gated.
+
+### D-049 In-app notification centre ahead of Phase 07 (2026-11-29)
+**Context:** owner instruction "build the notifications option fully" (2026-11-29). Notifications were a planned Phase 07
+item; Phase 02 is not signed off (B-02). As with D-046/D-048 the owner authorized this as an exception. External
+channels (email, WhatsApp, push) need a provider decision and written authorization (rule 13, INTEGRATIONS.md) and are
+**not** built: the preferences screen shows them as "Not connected" rather than as working switches.
+**Decision:** an in-app notification centre (migration 1400):
+- `notifications` (recipient, category, kind, severity, `params` jsonb, link, `read_at`, `is_demo`) and
+  `notification_preferences` (per user, organization, category; channel `in_app` only — absent row = enabled).
+- **Source = `audit_logs`.** One AFTER INSERT trigger (`app_private.notify_from_audit`) derives notifications from the
+  audit row written in the same transaction as every privileged change (rule 10). No booking/academy/staff code was
+  changed, a rolled-back change can never leave a notification, and fan-out is idempotent per (recipient, audit row, kind).
+- Messages are stored as kind + params, never rendered text, so each reader sees them in their own language and in
+  Asia/Dubai time. Kinds: booking confirmed / maintenance block / cancelled / no-show; recurring series created /
+  cancelled (one per series, not per occurrence); contract approval requested / approved / returned / rejected /
+  suspended / ended / terminated; staff member joined / suspended; own role changed.
+- Recipients by permission (`bookings.modify`, `bookings.override`, `organization.ownership` (+ `academies.manage` when
+  managers may approve), `staff.manage`, or the affected user), active members only, never the actor, minus opt-outs.
+- RLS forced: recipients read their own rows (aal2 member) and may update only `read_at`; no INSERT/DELETE for any app
+  role. Retention: read rows 90 days, all rows 365 days (`app_private.purge_notifications`, pg_cron daily).
+- UI: header bell with unread badge (REST polling every 60 s, on focus and after page actions — Supabase Realtime is not
+  in the stack), `/app/notifications` (filters, keyset paging, read/unread, mark all, preferences), nav item "g n".
+  REST: `GET /api/v1/notifications`, `POST /api/v1/notifications/read`, `GET|PUT /api/v1/notifications/preferences`.

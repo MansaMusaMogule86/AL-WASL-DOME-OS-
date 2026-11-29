@@ -65,7 +65,7 @@ the gate must be re-run on Node 22 before sign-off.
 | Upcoming games / events | — | — | `games`, `events` | — | — | Planned | 06 |
 | Academy revenue | — | — | `academies`, `invoices` | — | — | Planned | 03/04 |
 | Affiliate / commission / payout / partner metrics | — | — | see §8 | — | — | Planned | 08 (E) |
-| Notifications | — | — | `notifications` | — | — | Planned | 07 |
+| Notifications (in-app) | ✔ bell + `/app/notifications` | ✔ `/api/v1/notifications*` | ✔ `notifications`, `notification_preferences` (1400) | ✔ | ✔ DB 11, unit 7, E2E | Implemented (R1, D-049); email/WhatsApp channels Planned 07 | 07 |
 | Al Wasl Intelligence | — | whitelisted read-only report functions (rule 15) | `ai_*` | `intelligence.*` | — | Planned | 09 |
 | Official logo | — | — | — | — | — | **Blocked — B-03** (no authorized asset; provisional wordmark bar used) | — |
 

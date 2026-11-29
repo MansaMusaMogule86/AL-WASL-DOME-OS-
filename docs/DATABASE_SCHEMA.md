@@ -250,6 +250,8 @@ offered_hold_booking_id. Offer = creates a short hold for the waitlisted custome
 `email_accounts`, `conversations`, `messages`, `message_attachments` (Storage paths), `message_templates`
 (per channel/locale; WhatsApp template approval status), `campaigns`, `campaign_recipients`, `coupons`,
 `coupon_redemptions`, `automation_rules`, `automation_runs`, `notifications`, `notification_preferences`.
+_Implemented early (D-049, migration 1400): `notifications` (derived from `audit_logs` by trigger; kind + params, read
+state only) and `notification_preferences` (per user/org/category; channel `in_app` only until a provider is authorized)._
 
 ### Integrations & intelligence
 `integration_connections`, `integration_credentials` (Vault refs), `integration_sync_runs`, `webhook_events`
