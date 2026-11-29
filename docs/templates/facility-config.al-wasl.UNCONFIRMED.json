@@ -1,9 +1,9 @@
 {
-  "_README": "TEMPLATE — NOT CONFIRMED (B-02). Prices below were given by Al Wasl over WhatsApp on 2026-11-29 and are per hour (confirmed by Al Wasl 2026-11-29); ASSUMED VAT-inclusive, same every day; the app prices per 30-minute slot, so pricePerSlotMinor = hourly price / 2 in fils (550 AED/h -> 27500). Still to confirm: VAT, weekend/late-night prices, opening and closing hours (null below), the party-area price basis, outdoor pitch count. Then set confirmedBy/confirmedOn. The importer rejects nulls and missing sign-off. Validate with: pnpm facilities:import -- --file <file> --dry-run",
+  "_README": "TEMPLATE — NOT CONFIRMED (B-02). Prices below were given by Al Wasl over WhatsApp on 2026-11-29 and are per hour (confirmed by Al Wasl 2026-11-29); ASSUMED VAT-inclusive, same every day; the app prices per 30-minute slot, so pricePerSlotMinor = hourly price / 2 in fils (550 AED/h -> 27500). Still to confirm: VAT, weekend/late-night prices, opening and closing hours (TBC below), the party-area price basis, outdoor pitch count. Then set confirmedBy/confirmedOn. Every \"TBC\" is a placeholder to confirm with Al Wasl; the importer rejects TBC/nulls and missing sign-off. Validate with: pnpm facilities:import -- --file <file> --dry-run",
   "organizationSlug": "al-wasl-dome",
   "isDemo": false,
-  "confirmedBy": null,
-  "confirmedOn": null,
+  "confirmedBy": "TBC",
+  "confirmedOn": "TBC",
   "venue": {
     "nameEn": "Al Wasl Dome",
     "nameAr": "الوصل دوم"
@@ -130,8 +130,8 @@
         6,
         7
       ],
-      "opens": null,
-      "closes": null
+      "opens": "TBC",
+      "closes": "TBC"
     }
   ],
   "pricing": [
@@ -147,7 +147,7 @@
         6,
         7
       ],
-      "start": null,
+      "start": "TBC",
       "end": "17:00",
       "pricePerSlotMinor": 21000,
       "isPeak": false
@@ -165,7 +165,7 @@
         7
       ],
       "start": "17:00",
-      "end": null,
+      "end": "TBC",
       "pricePerSlotMinor": 27500,
       "isPeak": true
     },
@@ -181,7 +181,7 @@
         6,
         7
       ],
-      "start": null,
+      "start": "TBC",
       "end": "17:00",
       "pricePerSlotMinor": 21000,
       "isPeak": false
@@ -199,7 +199,7 @@
         7
       ],
       "start": "17:00",
-      "end": null,
+      "end": "TBC",
       "pricePerSlotMinor": 27500,
       "isPeak": true
     },
@@ -215,7 +215,7 @@
         6,
         7
       ],
-      "start": null,
+      "start": "TBC",
       "end": "17:00",
       "pricePerSlotMinor": 21000,
       "isPeak": false
@@ -233,7 +233,7 @@
         7
       ],
       "start": "17:00",
-      "end": null,
+      "end": "TBC",
       "pricePerSlotMinor": 27500,
       "isPeak": true
     },
@@ -249,7 +249,7 @@
         6,
         7
       ],
-      "start": null,
+      "start": "TBC",
       "end": "17:00",
       "pricePerSlotMinor": 47250,
       "isPeak": false
@@ -267,7 +267,7 @@
         7
       ],
       "start": "17:00",
-      "end": null,
+      "end": "TBC",
       "pricePerSlotMinor": 57500,
       "isPeak": true
     },
@@ -283,7 +283,7 @@
         6,
         7
       ],
-      "start": null,
+      "start": "TBC",
       "end": "17:00",
       "pricePerSlotMinor": 16000,
       "isPeak": false
@@ -301,7 +301,7 @@
         7
       ],
       "start": "17:00",
-      "end": null,
+      "end": "TBC",
       "pricePerSlotMinor": 21000,
       "isPeak": true
     },
@@ -317,9 +317,9 @@
         6,
         7
       ],
-      "start": null,
-      "end": null,
-      "pricePerSlotMinor": null,
+      "start": "TBC",
+      "end": "TBC",
+      "pricePerSlotMinor": "TBC",
       "isPeak": false
     }
   ],

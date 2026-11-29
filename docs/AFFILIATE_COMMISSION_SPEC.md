@@ -119,6 +119,11 @@ All transitions are SQL functions (pattern of migration 0800): permission check,
 9. Demo separation: `is_demo` rows never included in real statements.
 10. Money: all arithmetic in bigint; percentage rounding half-up per commission (lib/money `applyRateBps`).
 
+## 9a. Client-stated rate (2026-11-29)
+Al Wasl: **affiliates earn 5 %** → default global rule `kind = percentage`, `rate_bps = 500`, AED. Recorded only; no
+migration or payout until batch E (needs Phase 04 collected payments, D-043). Still to confirm: whether 5 % applies to
+the first booking or every booking, and the base (before/after VAT and discounts — see §5).
+
 ## 10. Open decisions ⚖
 Attribution model and window (default proposal: last click, 30 days) · refund-hold period before `eligible` (proposal:
 7 days after completion) · base definition (VAT/discounts/fees) · clawback vs write-off after paid · whether organizers
