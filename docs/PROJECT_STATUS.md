@@ -13,6 +13,16 @@ _Last updated: 2026-11-29 (implementation module 01 — booking calendar — del
 | Academy operational set | **IMPLEMENTED on the DEMO layout (uncommitted, 2026-11-29)** — D-048, migration 1200 (applied to the local stack only). Contracts, recurring reservations, training schedules, coaches & representatives, camps, performance, settings live. Invoices/balances (Phase 04) and communications (provider) remain planned |
 | 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
 
+## Full gate on all 2026-11-29 work — `pnpm verify` PASS (commit `727823e`, Node 22)
+Covers batch A, academy batches, module 01 calendar, academy operational set and booking operations (migrations 0900–1300),
+all committed. Unit 244/244 · DB 177/177 on plain PostgreSQL, on real Supabase (direct) and via the Supavisor pooler ·
+E2E 27/27 incl. full MFA journey · build, bundle secret scan, dependency audit, gitleaks — all PASS
+(`docs/verification/LAST_RUN.md`). Fixed to get there: invalid `<dl>` in the executive KPI grid and `role="img"` around
+focusable chart points (axe serious violations on `/ar/app`); the gate now retries `supabase start` and applies pending
+migrations to an already-running stack. The "uncommitted / not run" notes below are superseded by this run.
+Still open: migration 1300 has no decision record; `driver.js` is pinned with `^` (exact versions required);
+`.env.local` on the developer machine points at a hosted project in `ap-northeast-1` while D-016 (region / PDPL) is open.
+
 ## Academy operational set (2026-11-29) — evidence
 Owner-authorized exception (D-048). Migration `20261129001200_academy_operations.sql`: `academy_settings`, `academy_contracts`
 (terms only, versioned, approval), `academy_contract_slots`, `academy_camps`, series links on `recurring_bookings`; workflow
