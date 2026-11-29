@@ -26,7 +26,10 @@ export async function proxy(request: NextRequest) {
 
   // Not configured (e.g. `pnpm dev` without .env.local): explain instead of crashing.
   // Only the setup page stays reachable (there is no public home page — `/{locale}` routes to sign-in).
-  if (rest !== "/setup" && missingRequiredEnv().length > 0) {
+  const badEnv = rest === "/setup" ? [] : missingRequiredEnv();
+  if (badEnv.length > 0) {
+    // Names only (never values), so the hosting logs say exactly which setting to fix.
+    console.error("[config] missing or invalid server environment:", badEnv.join(", "));
     const url = request.nextUrl.clone();
     url.pathname = `/${locale}/setup`;
     url.search = "";
