@@ -635,7 +635,8 @@ function BookingDrawer({
                       {t("confirm")}
                     </Button>
                   ) : null}
-                  {permissions.modify && booking.status === "confirmed" && !isBlock ? (
+                  {/* Engine rule (migration 0800): check-in opens 30 minutes before the start. */}
+                  {permissions.modify && booking.status === "confirmed" && !isBlock && now >= Date.parse(booking.start) - 30 * 60_000 ? (
                     <Button type="button" variant="brand" size="sm" disabled={busy} onClick={() => transition("checked_in")}>
                       {t("checkIn")}
                     </Button>

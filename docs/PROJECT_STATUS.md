@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-11-29 (batch A delivered; Phase 02 awaiting B-02 for sign-off)_
+_Last updated: 2026-11-29 (implementation module 01 — booking calendar — delivered on the DEMO layout; Phase 02 awaiting B-02)_
 
 | Phase | Status |
 |---|---|
@@ -9,7 +9,37 @@ _Last updated: 2026-11-29 (batch A delivered; Phase 02 awaiting B-02 for sign-of
 | 02 Facilities, availability, booking engine | **IMPLEMENTED — gate PASS (`pnpm verify`, commit `db723c7`). Sign-off requires the client-confirmed facility layout (B-02, D-034).** |
 | Batch A — shell, navigation registry, owner overview | **IMPLEMENTED (uncommitted working tree, 2026-11-29)** — D-041, D-042. Not yet through a full `pnpm verify` gate |
 | Academy batch A — directory, contacts, verification, profiles | **IMPLEMENTED (uncommitted, 2026-11-29)** — D-045, migration 0900. Batches B–D gated (see roadmap) |
+| Module 01 — booking calendar | **IMPLEMENTED on the DEMO layout (uncommitted, 2026-11-29)** — D-046, no migration. `/app/calendar` live in the sidebar. Production use blocked by B-02 |
 | 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
+
+## Module 01 — booking calendar (2026-11-29) — evidence
+Authorized by the owner on 2026-11-29 as an exception to the Phase 03 gate (D-046). Reuses the engine; no schema change.
+Files: `src/app/[locale]/(dashboard)/app/calendar/page.tsx`, `src/components/calendar/booking-calendar.tsx`,
+`src/modules/bookings/calendar.ts` (pure logic), `src/modules/bookings/server/calendar.ts` (read model), nav entry live,
+`calendar` i18n namespace (en/ar), overview preview links to the full calendar (and its invalid default kind `private` → `customer`).
+Checks run on Windows / Node 26 (project requires Node 22):
+- typecheck, lint (0 errors; 1 pre-existing warning in `tour-provider.tsx`), i18n (1 100 keys parity) — PASS.
+- Unit **211/211** (incl. 16 new `booking-calendar`: expired holds, full dome ↔ pitch both ways, min duration, 30/60-minute
+  boundaries, mixed-slot rows, current-time position, error mapping; nav expectations updated).
+- DB on a disposable PostgreSQL 17 container: **152/153**. New `booking-calendar` 10/10 (pitch side of a full-dome booking,
+  simultaneous pitch + full-dome requests → exactly one winner and 0 overlaps, expired hold shown available before cleanup,
+  60-minute party slots and 30/60/min-duration rejections, read-only role cannot book). The 1 failure is **pre-existing and
+  unrelated**: `schema-drift` — migration 1100 (guide) added `tutorial_preferences` and `user_tutorial_progress` without Drizzle
+  mirrors (commit `8eb58b4`).
+- Production build PASS; bundle secret scan PASS.
+- Rendered QA on a production build against the local Supabase stack, in separate DEMO-flagged QA organizations
+  (`demo-cal-qa-*`; the authorized DEMO org was not touched): **38/38 checks**, 0 page errors — six columns fit at 1920
+  (255 px) and 1440 (175 px) with no horizontal scroll or clipped headers; 390 px scrolls inside the grid only; hover and
+  status filter cause no layout shift; filters/date persist in the URL; HTTP race on one slot → one 201 + one 409; blocked
+  cells shown both directions; hold confirmed, booking created (60–180 in 30-minute steps) and cancelled with a reason from
+  the UI; NO_PRICE shown as a translated message; week view 7 columns; yesterday has no bookable slots; dark, Arabic RTL;
+  current-time marker in every column; overview still renders and links to the calendar.
+  Screenshots + report: `docs/verification/module-01-calendar/`.
+- **Not run:** full `pnpm verify` (its `.sh` steps do not run under Windows cmd, and it would reset the local Supabase stack),
+  real-Supabase/pooler DB runs, E2E specs, gitleaks. Receptionist/accountant role journeys checked at DB + navigation-test
+  level, not in the browser.
+- Environment note: `.env.local` points `NEXT_PUBLIC_SUPABASE_URL` at a hosted Supabase project while `DATABASE_URL` is local.
+  The QA run used process-env overrides to the local stack; `.next` was rebuilt afterwards with the unchanged `.env.local`.
 
 ## Academy batch A (2026-11-29) — evidence
 Unit 164/164, DB 143/143 (throwaway PostgreSQL 17; incl. 10 academy tests, schema drift, catalogue invariants, permission

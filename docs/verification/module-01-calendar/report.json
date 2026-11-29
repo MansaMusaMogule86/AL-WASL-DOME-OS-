@@ -1,0 +1,195 @@
+{
+  "checks": [
+    {
+      "name": "seed PITCH-1 18:00",
+      "ok": true,
+      "detail": "HTTP 201 "
+    },
+    {
+      "name": "seed PITCH-2 17:00",
+      "ok": true,
+      "detail": "HTTP 201 "
+    },
+    {
+      "name": "seed FULL-DOME 20:00",
+      "ok": true,
+      "detail": "HTTP 201 "
+    },
+    {
+      "name": "seed PITCH-3 16:00",
+      "ok": true,
+      "detail": "HTTP 201 "
+    },
+    {
+      "name": "seed OUTDOOR-5 18:00",
+      "ok": true,
+      "detail": "HTTP 201 "
+    },
+    {
+      "name": "seed maintenance block",
+      "ok": true,
+      "detail": "HTTP 201"
+    },
+    {
+      "name": "HTTP race on one slot: one 201 + one 409 SLOT_UNAVAILABLE",
+      "ok": true,
+      "detail": "201: 409:SLOT_UNAVAILABLE"
+    },
+    {
+      "name": "1920: six facility columns",
+      "ok": true,
+      "detail": "255,255,255,255,255,255"
+    },
+    {
+      "name": "1920: columns ≥ 140px",
+      "ok": true,
+      "detail": "255,255,255,255,255,255"
+    },
+    {
+      "name": "1920: all six fit without horizontal scroll",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1920: no page overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1920: header labels not clipped",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440: six facility columns",
+      "ok": true,
+      "detail": "175,175,175,175,175,175"
+    },
+    {
+      "name": "1440: columns ≥ 140px",
+      "ok": true,
+      "detail": "175,175,175,175,175,175"
+    },
+    {
+      "name": "1440: all six fit without horizontal scroll",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440: no page overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440: header labels not clipped",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "hover causes no layout shift",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "status filter causes no grid layout shift",
+      "ok": true,
+      "detail": "265 vs 265"
+    },
+    {
+      "name": "filter preserved in URL with date",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "full dome ↔ pitch blocking cells rendered",
+      "ok": true,
+      "detail": "23 cells"
+    },
+    {
+      "name": "future booking: no premature Check in (engine opens it 30 min before start)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "hold confirmed from drawer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "duration options start at min 60 and step 30",
+      "ok": true,
+      "detail": "60 min,90 min,120 min,150 min,180 min"
+    },
+    {
+      "name": "booking created from calendar appears in grid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "NO_PRICE shows translated error",
+      "ok": true,
+      "detail": "No price is configured for this facility and time. Ask a manager to set pricing."
+    },
+    {
+      "name": "cancelled booking leaves the grid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "week view has 7 day columns",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "week view: no page overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yesterday: no bookable slots",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "dark: no page overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ar: dir=rtl",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ar: no page overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390: no page overflow (grid scrolls internally)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "current-time marker drawn in every column",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "name": "overview preview links to /app/calendar",
+      "ok": true,
+      "detail": "/en/app/calendar?date=2026-11-30"
+    },
+    {
+      "name": "sidebar shows Booking calendar link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no uncaught page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": []
+}

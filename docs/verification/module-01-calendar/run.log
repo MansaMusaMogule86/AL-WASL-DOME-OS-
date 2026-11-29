@@ -1,0 +1,38 @@
+PASS seed PITCH-1 18:00 HTTP 201 
+PASS seed PITCH-2 17:00 HTTP 201 
+PASS seed FULL-DOME 20:00 HTTP 201 
+PASS seed PITCH-3 16:00 HTTP 201 
+PASS seed OUTDOOR-5 18:00 HTTP 201 
+PASS seed maintenance block HTTP 201
+PASS HTTP race on one slot: one 201 + one 409 SLOT_UNAVAILABLE 201: 409:SLOT_UNAVAILABLE
+PASS 1920: six facility columns 255,255,255,255,255,255
+PASS 1920: columns ≥ 140px 255,255,255,255,255,255
+PASS 1920: all six fit without horizontal scroll 
+PASS 1920: no page overflow 
+PASS 1920: header labels not clipped 
+PASS 1440: six facility columns 175,175,175,175,175,175
+PASS 1440: columns ≥ 140px 175,175,175,175,175,175
+PASS 1440: all six fit without horizontal scroll 
+PASS 1440: no page overflow 
+PASS 1440: header labels not clipped 
+PASS hover causes no layout shift 
+PASS status filter causes no grid layout shift 265 vs 265
+PASS filter preserved in URL with date 
+PASS full dome ↔ pitch blocking cells rendered 23 cells
+PASS future booking: no premature Check in (engine opens it 30 min before start) 
+PASS hold confirmed from drawer 
+PASS duration options start at min 60 and step 30 60 min,90 min,120 min,150 min,180 min
+PASS booking created from calendar appears in grid 
+PASS NO_PRICE shows translated error No price is configured for this facility and time. Ask a manager to set pricing.
+PASS cancelled booking leaves the grid 
+PASS week view has 7 day columns 
+PASS week view: no page overflow 
+PASS yesterday: no bookable slots 0
+PASS dark: no page overflow 
+PASS ar: dir=rtl 
+PASS ar: no page overflow 
+PASS 390: no page overflow (grid scrolls internally) 
+PASS current-time marker drawn in every column 6
+PASS overview preview links to /app/calendar /en/app/calendar?date=2026-11-30
+PASS sidebar shows Booking calendar link 
+PASS no uncaught page errors 
