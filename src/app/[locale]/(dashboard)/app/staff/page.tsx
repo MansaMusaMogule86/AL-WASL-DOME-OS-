@@ -1,7 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { locale as rootLocale } from "next/root-params";
 import { EmptyState } from "@/components/shared/states";
-import { Alert, Badge, Panel, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
+import { DateCell } from "@/components/ui/data-table";
+import { Alert, Badge, PageHeader, Panel, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
 import { isLocale } from "@/i18n/config";
 import { authorize, can } from "@/lib/auth/actor";
 import { formatDateTime } from "@/lib/dates";
@@ -27,14 +28,12 @@ export default async function StaffPage() {
   const orgName = locale === "ar" ? actor.organization.displayNameAr : actor.organization.displayNameEn;
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="grid gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-          <p className="text-muted-foreground">{t("subtitle", { organization: orgName })}</p>
-        </div>
-        {canManage ? <InviteDialog locale={locale} roles={roleOptions} /> : null}
-      </div>
+    <div className="grid w-full gap-5">
+      <PageHeader
+        title={t("title")}
+        subtitle={t("subtitle", { organization: orgName })}
+        actions={canManage ? <InviteDialog locale={locale} roles={roleOptions} /> : undefined}
+      />
       {!canManage ? <Alert>{t("noPermission")}</Alert> : null}
 
       <Panel aria-labelledby="members-heading">
@@ -63,18 +62,21 @@ export default async function StaffPage() {
                 const name = m.fullName || m.email;
                 return (
                   <TR key={m.memberId}>
-                    <TD className="font-medium">
-                      {name} {self ? <Badge>{t("you")}</Badge> : null}
+                    <TD className="whitespace-nowrap font-medium">
+                      <span className="inline-flex items-center gap-2">
+                        <span>{name}</span>
+                        {self ? <Badge>{t("you")}</Badge> : null}
+                      </span>
                     </TD>
-                    <TD dir="ltr" className="text-start text-muted-foreground">
+                    <TD dir="ltr" className="whitespace-nowrap text-start text-muted-foreground">
                       {m.email}
                     </TD>
-                    <TD>{locale === "ar" ? m.roleNameAr : m.roleNameEn}</TD>
-                    <TD>
-                      <Badge tone={m.status === "active" ? "success" : "warning"}>{t(`statusLabel.${m.status}`)}</Badge>
+                    <TD className="whitespace-nowrap">{locale === "ar" ? m.roleNameAr : m.roleNameEn}</TD>
+                    <TD className="whitespace-nowrap">
+                      <Badge dot tone={m.status === "active" ? "success" : "warning"}>{t(`statusLabel.${m.status}`)}</Badge>
                     </TD>
-                    <TD className="tabular text-muted-foreground">
-                      {formatDateTime(m.joinedAt, locale, undefined, { dateStyle: "medium" })}
+                    <TD className="whitespace-nowrap">
+                      <DateCell value={m.joinedAt} locale={locale} />
                     </TD>
                     {canManage ? (
                       <TD className="text-end">

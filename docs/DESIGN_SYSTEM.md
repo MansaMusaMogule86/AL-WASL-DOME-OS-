@@ -54,3 +54,16 @@ Phase 09: chart kit on Recharts with accessible tables behind every chart.
 ## 7. Accessibility
 WCAG 2.2 AA target: focus visible, keyboard paths, labels, `aria-live` for booking results, reduced-motion respected,
 contrast-checked tokens. Axe checks in Playwright.
+
+
+## Enterprise Typography, Status Badges & Data Table Standards
+
+All CRM tables, badges, dates, and financial figures follow these mandatory rules (implemented in `src/components/ui/primitives.tsx` and `src/components/ui/data-table.tsx`):
+
+- **Typography scale**: Page titles `28px` (`PageHeader`), section titles `18px`, card titles `15px–16px`, table headers `12px` uppercase (`whitespace-nowrap`), table cells `13.5px`, secondary captions `12px`, status badges `11px`, KPI values `28px–32px` with `tabular-nums`.
+- **Single-line cells**: Table headers, status badges, dates, and currency amounts must never wrap across multiple lines (`whitespace-nowrap shrink-0`). Truncation (`TruncatedText`) is used only when the full value is recoverable via tooltip or detail view.
+- **Compact status badges (`StatusBadge`)**: `22px` height, `8px` horizontal padding, `11px` medium font, optional `6px` status dot, restrained semantic tints. Al Wasl yellow (`#FFDD00`) is reserved for primary actions and active navigation — never neutral status badges.
+- **Dates (`DateCell`)**: Render user-friendly single-line dates (e.g. `29 Nov 2026`) in `Asia/Dubai` timezone — never raw `YYYY-MM-DD` strings in operational tables.
+- **Financial values (`CurrencyCell`)**: Format AED consistently (`AED 2,850.00`), right-aligned (`text-end`), `tabular-nums`, distinguishing confirmed zero balances from unavailable (`—` with tooltip).
+- **Table density & scrolling**: Standard rows `60px` (`h-[60px]`), optional compact `48px` (`h-12`), sticky headers, optional sticky primary identifier column, internal horizontal scroll container (`overflow-x-auto`) with zero page-level overflow.
+- **Academy logos**: `38×38px` square container in table rows, `object-contain`, centered padding, neutral white background, automatic initials fallback.

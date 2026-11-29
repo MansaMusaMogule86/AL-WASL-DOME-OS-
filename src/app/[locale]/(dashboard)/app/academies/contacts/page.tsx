@@ -3,7 +3,7 @@ import { locale as rootLocale } from "next/root-params";
 import Link from "next/link";
 import { AcademyLogo } from "@/components/academies/academy-ui";
 import { EmptyState } from "@/components/shared/states";
-import { Badge, Input, Panel, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
+import { Badge, Input, PageHeader, Panel, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
 import { isLocale } from "@/i18n/config";
 import { authorize } from "@/lib/auth/actor";
 import { listAllContacts } from "@/modules/academies/server/queries";
@@ -22,8 +22,8 @@ export default async function AcademyContactsPage({ searchParams }: { searchPara
   const contacts = await listAllContacts(actor, q || undefined);
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-5">
-      <h1 className="text-2xl font-semibold tracking-tight">{tn("items.academyContacts")}</h1>
+    <div className="grid w-full gap-5">
+      <PageHeader title={tn("items.academyContacts")} />
       <form method="get" role="search" className="flex max-w-md gap-2">
         <label className="sr-only" htmlFor="contact-q">{t("directory.search")}</label>
         <Input id="contact-q" name="q" type="search" defaultValue={q} placeholder={t("directory.search")} />

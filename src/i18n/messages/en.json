@@ -423,6 +423,7 @@
     "researchNotice": "Directory data is preliminary research. No contract, reservation or invoice is ever created from it.",
     "advertisedNotice": "Advertised to consumers by the academy — not rental terms with Al Wasl Dome.",
     "noContract": "No contract",
+    "contractNotRecorded": "Not recorded",
     "notAssigned": "Not assigned",
     "unavailable": "—",
     "pendingBatchB": "Needs academy contracts (Phase 03, batch B)",
@@ -514,7 +515,11 @@
       "previous": "Previous",
       "next": "Next",
       "apply": "Apply",
-      "reset": "Reset"
+      "reset": "Reset",
+      "columnsButton": "Columns",
+      "density": "Row density",
+      "densityStandard": "Standard (60px)",
+      "densityCompact": "Compact (48px)"
     },
     "columns": {
       "academy": "Academy",
@@ -581,12 +586,27 @@
       "seasonal_operator": "Seasonal operator",
       "inactive": "Inactive"
     },
+    "relationshipShort": {
+      "prospective": "Prospect",
+      "unverified": "Unverified",
+      "venue_associated": "Venue listed",
+      "active_tenant": "Active tenant",
+      "seasonal_operator": "Seasonal",
+      "inactive": "Inactive"
+    },
     "verification": {
       "unverified": "Unverified",
       "partially_verified": "Partially verified",
       "verified": "Verified",
       "conflicting": "Conflicting",
       "unreachable": "Source unreachable"
+    },
+    "verificationShort": {
+      "unverified": "Unverified",
+      "partially_verified": "Partial",
+      "verified": "Verified",
+      "conflicting": "Conflicting",
+      "unreachable": "Source offline"
     },
     "pipeline": {
       "research_lead": "Research lead",
@@ -643,7 +663,7 @@
       "programs": "Programs",
       "communications": "Communications",
       "documents": "Documents",
-      "verification": "Verification",
+      "verification": "Verification & Sources",
       "activity": "Activity"
     },
     "profile": {

@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { locale as rootLocale } from "next/root-params";
 import Link from "next/link";
 import { EmptyState } from "@/components/shared/states";
-import { Alert, Badge, Panel, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
+import { Alert, Badge, PageHeader, Panel, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
 import { isLocale } from "@/i18n/config";
 import { authorize } from "@/lib/auth/actor";
 import { addDays, businessDateOf, DateError, formatDateTime, parseBusinessDate, type BusinessDate } from "@/lib/dates";
@@ -45,11 +45,8 @@ export default async function FacilitiesPage({ searchParams }: { searchParams: P
   const today = businessDateOf(new Date());
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-6">
-      <div className="grid gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("subtitle")}</p>
-      </div>
+    <div className="grid w-full gap-5">
+      <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
       {allDemo ? (
         <Alert tone="warning">

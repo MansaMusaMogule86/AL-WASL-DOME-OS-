@@ -1,9 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { locale as rootLocale } from "next/root-params";
 import Link from "next/link";
+import { AcademyDirectoryTable } from "@/components/academies/academy-directory-table";
 import { AcademyLogo, RelationshipBadge, Unavailable, VerificationBadge, Weekdays } from "@/components/academies/academy-ui";
 import { EmptyState } from "@/components/shared/states";
-import { Input, Panel, Select, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
+import { Input, PageHeader, Panel, Select } from "@/components/ui/primitives";
 import { ACADEMY_CATEGORIES, RELATIONSHIP_STATUSES, VERIFICATION_STATUSES } from "@/modules/academies/constants";
 import { isLocale } from "@/i18n/config";
 import { authorize, can } from "@/lib/auth/actor";
@@ -38,46 +39,53 @@ export default async function AcademyDirectoryPage({ searchParams }: { searchPar
       .filter(([, v]) => v) as [string, string][],
   ).toString();
   const name = (a: AcademyRow) => (locale === "ar" && a.nameAr ? a.nameAr : a.nameEn);
-  const link = "rounded-control border px-3 py-1.5 text-sm hover:bg-muted";
+  const linkBtn = "inline-flex h-9 items-center whitespace-nowrap rounded-control border px-3 text-xs font-medium hover:bg-muted";
 
   const contactCell = (a: AcademyRow) =>
     a.primaryContact ? (
-      <span className="grid">
-        <span>{a.primaryContact.name}</span>
-        {a.primaryContact.phone ? <span className="text-xs text-muted-foreground" dir="ltr">{a.primaryContact.phone}</span> : null}
+      <span className="grid min-w-0">
+        <span className="truncate">{a.primaryContact.name}</span>
+        {a.primaryContact.phone ? (
+          <span className="truncate font-mono text-xs tabular-nums text-muted-foreground" dir="ltr">
+            {a.primaryContact.phone}
+          </span>
+        ) : null}
       </span>
     ) : (
       <span className="text-muted-foreground">—</span>
     );
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="grid gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("directory.title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("directory.results", { count: total })}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link className={link} href={href({ view: view === "cards" ? "table" : "cards" })}>
-            {t("directory.view")}: {view === "cards" ? t("directory.viewTable") : t("directory.viewCards")}
-          </Link>
-          <Link className={link} href={href({ archived: q.archived === "1" ? "0" : "1", page: 1 })}>
-            {q.archived === "1" ? t("directory.showActive") : t("directory.showArchived")}
-          </Link>
-          {can(actor, "academies.export") ? (
-            <a className={link} href={`/api/v1/academies/export${exportQuery ? `?${exportQuery}` : ""}`} download>
-              {t("directory.export")}
-            </a>
-          ) : null}
-          {can(actor, "academies.manage") ? (
-            <Link href={`${base}/new`} className="rounded-control bg-brand px-3 py-1.5 text-sm font-medium text-brand-foreground hover:brightness-95">
-              {t("directory.create")}
+    <div className="grid w-full gap-5">
+      <PageHeader
+        title={t("directory.title")}
+        subtitle={t("directory.results", { count: total })}
+        actions={
+          <>
+            <Link className={linkBtn} href={href({ view: view === "cards" ? "table" : "cards" })}>
+              {t("directory.view")}: {view === "cards" ? t("directory.viewTable") : t("directory.viewCards")}
             </Link>
-          ) : null}
-        </div>
-      </div>
+            <Link className={linkBtn} href={href({ archived: q.archived === "1" ? "0" : "1", page: 1 })}>
+              {q.archived === "1" ? t("directory.showActive") : t("directory.showArchived")}
+            </Link>
+            {can(actor, "academies.export") ? (
+              <a className={linkBtn} href={`/api/v1/academies/export${exportQuery ? `?${exportQuery}` : ""}`} download>
+                {t("directory.export")}
+              </a>
+            ) : null}
+            {can(actor, "academies.manage") ? (
+              <Link
+                href={`${base}/new`}
+                className="inline-flex h-9 items-center whitespace-nowrap rounded-control bg-brand px-3.5 text-xs font-semibold text-brand-foreground hover:bg-brand-hover"
+              >
+                {t("directory.create")}
+              </Link>
+            ) : null}
+          </>
+        }
+      />
 
-      <form method="get" className="grid gap-3 rounded-panel border bg-surface p-3 sm:grid-cols-2 lg:grid-cols-6" role="search">
+      <form method="get" className="grid gap-3 rounded-panel border bg-surface p-3.5 sm:grid-cols-2 lg:grid-cols-6" role="search">
         <input type="hidden" name="view" value={view} />
         <input type="hidden" name="archived" value={q.archived} />
         <label className="grid gap-1 text-xs font-medium lg:col-span-2">
@@ -106,19 +114,23 @@ export default async function AcademyDirectoryPage({ searchParams }: { searchPar
           </Select>
         </label>
         <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-6">
-          <button type="submit" className="h-9 rounded-control bg-primary px-4 text-sm text-primary-foreground">{t("directory.apply")}</button>
-          <Link href={`${base}/directory?view=${view}`} className="h-9 content-center rounded-control px-3 text-sm hover:bg-muted">{t("directory.reset")}</Link>
+          <button type="submit" className="h-9 rounded-control bg-brand px-4 text-xs font-semibold text-brand-foreground hover:bg-brand-hover">
+            {t("directory.apply")}
+          </button>
+          <Link href={`${base}/directory?view=${view}`} className="inline-flex h-9 items-center rounded-control px-3 text-xs font-medium hover:bg-muted">
+            {t("directory.reset")}
+          </Link>
         </div>
       </form>
 
       {rows.length === 0 ? (
         <EmptyState title={t("directory.empty")} description={t("directory.emptyHint")} />
       ) : view === "cards" ? (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {rows.map((a) => (
             <li key={a.id}>
               <Panel className="grid h-full content-start gap-3 p-4">
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3.5">
                   <AcademyLogo
                     academyId={a.id}
                     slug={a.slug}
@@ -130,36 +142,35 @@ export default async function AcademyDirectoryPage({ searchParams }: { searchPar
                     alt={t("branding.logoAlt", { name: name(a) })}
                   />
                   <div className="grid min-w-0 gap-1">
-                    <Link href={`${base}/${a.id}`} className="font-semibold leading-snug hover:underline">{name(a)}</Link>
-                    <span className="text-xs text-muted-foreground">{t(`category.${a.category}`)}</span>
+                    <Link href={`${base}/${a.id}`} className="truncate text-[15px] font-semibold leading-snug hover:underline">
+                      {name(a)}
+                    </Link>
+                    <span className="truncate text-xs text-muted-foreground">{t(`category.${a.category}`)}</span>
+                    <div className="mt-0.5 flex flex-wrap gap-1.5">
+                      <RelationshipBadge value={a.relationshipStatus} />
+                      <VerificationBadge value={a.verificationStatus} />
+                    </div>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <VerificationBadge value={a.verificationStatus} />
-                  <RelationshipBadge value={a.relationshipStatus} />
-                  {a.isDemo ? <span className="rounded-control bg-warning/15 px-2 py-0.5 text-xs text-warning">DEMO</span> : null}
-                </div>
-                <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
-                  <dt className="text-muted-foreground">{t("columns.contract")}</dt><dd>{t("noContract")}</dd>
-                  <dt className="text-muted-foreground">{t("columns.primaryContact")}</dt><dd>{contactCell(a)}</dd>
-                  <dt className="text-muted-foreground">{t("columns.phone")}</dt>
-                  <dd>{a.phone ? <bdi dir="ltr">{a.phone}</bdi> : "—"}</dd>
-                  <dt className="text-muted-foreground">{t("columns.email")}</dt>
-                  <dd className="truncate">{a.email ? <bdi dir="ltr">{a.email}</bdi> : "—"}</dd>
-                  <dt className="text-muted-foreground">{t("columns.trainingDays")}</dt><dd><Weekdays days={a.advertisedWeekdays} /></dd>
-                  <dt className="text-muted-foreground">{t("columns.facilities")}</dt><dd><Unavailable reason={t("pendingBatchB")} /></dd>
-                  <dt className="text-muted-foreground">{t("columns.upcoming")}</dt><dd><Unavailable reason={t("pendingBatchB")} /></dd>
-                  <dt className="text-muted-foreground">{t("columns.invoiced")}</dt><dd><Unavailable reason={t("pendingFinance")} /></dd>
-                  <dt className="text-muted-foreground">{t("columns.collected")}</dt><dd><Unavailable reason={t("pendingFinance")} /></dd>
-                  <dt className="text-muted-foreground">{t("columns.outstanding")}</dt><dd><Unavailable reason={t("pendingFinance")} /></dd>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-xs">
+                  <dt className="whitespace-nowrap text-muted-foreground">{t("columns.contract")}</dt>
+                  <dd className="whitespace-nowrap">{t("contractNotRecorded")}</dd>
+                  <dt className="whitespace-nowrap text-muted-foreground">{t("columns.primaryContact")}</dt>
+                  <dd className="min-w-0">{contactCell(a)}</dd>
+                  <dt className="whitespace-nowrap text-muted-foreground">{t("columns.phone")}</dt>
+                  <dd className="truncate font-mono tabular-nums">{a.phone ? <bdi dir="ltr">{a.phone}</bdi> : "—"}</dd>
+                  <dt className="whitespace-nowrap text-muted-foreground">{t("columns.trainingDays")}</dt>
+                  <dd><Weekdays days={a.advertisedWeekdays} /></dd>
+                  <dt className="whitespace-nowrap text-muted-foreground">{t("columns.outstanding")}</dt>
+                  <dd><Unavailable reason={t("pendingFinance")} /></dd>
                 </dl>
-                <div className="mt-auto flex flex-wrap gap-2 border-t pt-3 text-sm">
+                <div className="mt-auto flex flex-wrap gap-3 border-t pt-3 text-xs">
                   <Link href={`${base}/${a.id}`} className="font-medium hover:underline">{t("actions.view")}</Link>
-                  {a.phone ? <a href={`tel:${a.phone}`} className="hover:underline">{t("actions.call")}</a> : null}
-                  {a.email ? <a href={`mailto:${a.email}`} className="hover:underline">{t("actions.sendEmail")}</a> : null}
-                  {a.website ? <a href={a.website} target="_blank" rel="noopener noreferrer" className="hover:underline">{t("actions.visitWebsite")}</a> : null}
+                  {a.phone ? <a href={`tel:${a.phone}`} className="text-muted-foreground hover:text-foreground hover:underline">{t("actions.call")}</a> : null}
+                  {a.email ? <a href={`mailto:${a.email}`} className="text-muted-foreground hover:text-foreground hover:underline">{t("actions.sendEmail")}</a> : null}
+                  {a.website ? <a href={a.website} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground hover:underline">{t("actions.visitWebsite")}</a> : null}
                   {can(actor, "academies.manage") && !a.archivedAt ? (
-                    <Link href={`${base}/${a.id}/edit`} className="hover:underline">{t("actions.edit")}</Link>
+                    <Link href={`${base}/${a.id}/edit`} className="ms-auto font-medium hover:underline">{t("actions.edit")}</Link>
                   ) : null}
                 </div>
               </Panel>
@@ -167,63 +178,19 @@ export default async function AcademyDirectoryPage({ searchParams }: { searchPar
           ))}
         </ul>
       ) : (
-        <Panel className="overflow-x-auto">
-          <Table>
-            <THead>
-              <TR>
-                <TH>{t("columns.academy")}</TH>
-                <TH>{t("columns.verification")}</TH>
-                <TH>{t("columns.relationship")}</TH>
-                <TH>{t("columns.contract")}</TH>
-                <TH>{t("columns.primaryContact")}</TH>
-                <TH>{t("columns.trainingDays")}</TH>
-                <TH>{t("columns.outstanding")}</TH>
-                <TH>{t("columns.sources")}</TH>
-              </TR>
-            </THead>
-            <TBody>
-              {rows.map((a) => (
-                <TR key={a.id}>
-                  <TD>
-                    <span className="flex items-center gap-3">
-                      <AcademyLogo
-                        academyId={a.id}
-                        slug={a.slug}
-                        name={name(a)}
-                        color={a.color}
-                        logoMode={a.logoMode}
-                        logoStoragePath={a.logoStoragePath}
-                        size="table"
-                        alt={t("branding.logoAlt", { name: name(a) })}
-                      />
-                      <span className="grid min-w-0">
-                        <Link href={`${base}/${a.id}`} className="font-medium hover:underline">{name(a)}</Link>
-                        <span className="text-xs text-muted-foreground">{t(`category.${a.category}`)}</span>
-                      </span>
-                    </span>
-                  </TD>
-                  <TD><VerificationBadge value={a.verificationStatus} /></TD>
-                  <TD><RelationshipBadge value={a.relationshipStatus} /></TD>
-                  <TD className="text-muted-foreground">{t("noContract")}</TD>
-                  <TD>{contactCell(a)}</TD>
-                  <TD><Weekdays days={a.advertisedWeekdays} /></TD>
-                  <TD><Unavailable reason={t("pendingFinance")} /></TD>
-                  <TD className="tabular text-xs text-muted-foreground">
-                    {a.sourceCount}
-                    {a.lastCheckedOn ? <span className="block" dir="ltr">{a.lastCheckedOn}</span> : null}
-                  </TD>
-                </TR>
-              ))}
-            </TBody>
-          </Table>
-        </Panel>
+        <AcademyDirectoryTable
+          rows={rows}
+          locale={locale}
+          canManage={can(actor, "academies.manage")}
+          total={total}
+        />
       )}
 
       {pages > 1 ? (
-        <nav aria-label={t("directory.page", { page: q.page, pages })} className="flex items-center justify-between text-sm">
-          {q.page > 1 ? <Link className={link} href={href({ page: q.page - 1 })}>{t("directory.previous")}</Link> : <span />}
-          <span className="text-muted-foreground">{t("directory.page", { page: q.page, pages })}</span>
-          {q.page < pages ? <Link className={link} href={href({ page: q.page + 1 })}>{t("directory.next")}</Link> : <span />}
+        <nav aria-label={t("directory.page", { page: q.page, pages })} className="flex items-center justify-between text-xs">
+          {q.page > 1 ? <Link className={linkBtn} href={href({ page: q.page - 1 })}>{t("directory.previous")}</Link> : <span />}
+          <span className="tabular-nums text-muted-foreground">{t("directory.page", { page: q.page, pages })}</span>
+          {q.page < pages ? <Link className={linkBtn} href={href({ page: q.page + 1 })}>{t("directory.next")}</Link> : <span />}
         </nav>
       ) : null}
     </div>

@@ -2,10 +2,10 @@ import { getTranslations } from "next-intl/server";
 import { locale as rootLocale } from "next/root-params";
 import Link from "next/link";
 import { EmptyState } from "@/components/shared/states";
-import { Panel, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
+import { DateCell } from "@/components/ui/data-table";
+import { PageHeader, Panel, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
 import { isLocale } from "@/i18n/config";
 import { authorize } from "@/lib/auth/actor";
-import { formatDateTime } from "@/lib/dates";
 import { AUDIT_PAGE_SIZE, listAuditLog } from "@/modules/staff/server/queries";
 
 export async function generateMetadata() {
@@ -26,11 +26,8 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const last = page.at(-1);
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-6">
-      <div className="grid gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("subtitle")}</p>
-      </div>
+    <div className="grid w-full gap-5">
+      <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <Panel>
         {page.length === 0 ? (
           <div className="p-4">
@@ -51,24 +48,24 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
             <TBody>
               {page.map((r) => (
                 <TR key={r.id.toString()}>
-                  <TD className="tabular whitespace-nowrap text-muted-foreground">
-                    {formatDateTime(r.occurredAt, locale, undefined, { dateStyle: "medium", timeStyle: "medium" })}
+                  <TD className="whitespace-nowrap">
+                    <DateCell value={r.occurredAt} locale={locale} includeTime />
                   </TD>
-                  <TD>
+                  <TD className="whitespace-nowrap">
                     {r.actorType === "system"
                       ? t("system")
                       : (r.actorName ?? (r.actorUserId ? `${r.actorUserId.slice(0, 8)}…` : "—"))}
                   </TD>
-                  <TD>
+                  <TD className="whitespace-nowrap">
                     <code dir="ltr" className="font-mono text-xs">
                       {r.action}
                     </code>
                   </TD>
-                  <TD dir="ltr" className="text-start font-mono text-xs text-muted-foreground">
+                  <TD dir="ltr" className="whitespace-nowrap text-start font-mono text-xs text-muted-foreground">
                     {r.entityType}
                     {r.entityId ? `:${r.entityId.slice(0, 8)}` : ""}
                   </TD>
-                  <TD className="max-w-xs truncate">{r.reason ?? ""}</TD>
+                  <TD className="max-w-xs truncate" title={r.reason ?? undefined}>{r.reason ?? "—"}</TD>
                 </TR>
               ))}
             </TBody>

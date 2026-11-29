@@ -24,7 +24,7 @@ export const ACADEMY_LOGO_SIZES = {
   calendar: 24,
   dropdown: 32,
   widget: 40,
-  table: 44,
+  table: 38,
   card: 96,
   profile: 112,
 } as const;

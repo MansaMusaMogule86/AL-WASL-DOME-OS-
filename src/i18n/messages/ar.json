@@ -423,6 +423,7 @@
     "researchNotice": "بيانات الدليل بحث أولي. لا يُنشأ منها أي عقد أو حجز أو فاتورة.",
     "advertisedNotice": "معلن للمستهلكين من قبل الأكاديمية — وليس شروط إيجار مع الوصل دوم.",
     "noContract": "لا يوجد عقد",
+    "contractNotRecorded": "غير مسجّل",
     "notAssigned": "غير مخصص",
     "unavailable": "—",
     "pendingBatchB": "يتطلب عقود الأكاديميات (المرحلة 03، الدفعة ب)",
@@ -514,7 +515,11 @@
       "previous": "السابق",
       "next": "التالي",
       "apply": "تطبيق",
-      "reset": "إعادة ضبط"
+      "reset": "إعادة ضبط",
+      "columnsButton": "الأعمدة",
+      "density": "كثافة الصفوف",
+      "densityStandard": "قياسي (60px)",
+      "densityCompact": "مضغوط (48px)"
     },
     "columns": {
       "academy": "الأكاديمية",
@@ -581,12 +586,27 @@
       "seasonal_operator": "مشغل موسمي",
       "inactive": "غير نشطة"
     },
+    "relationshipShort": {
+      "prospective": "محتملة",
+      "unverified": "غير موثقة",
+      "venue_associated": "مدرجة بالموقع",
+      "active_tenant": "مستأجر نشط",
+      "seasonal_operator": "موسمي",
+      "inactive": "غير نشطة"
+    },
     "verification": {
       "unverified": "غير موثق",
       "partially_verified": "موثق جزئياً",
       "verified": "موثق",
       "conflicting": "متعارض",
       "unreachable": "المصدر غير متاح"
+    },
+    "verificationShort": {
+      "unverified": "غير موثق",
+      "partially_verified": "جزئي",
+      "verified": "موثق",
+      "conflicting": "متعارض",
+      "unreachable": "المصدر متوقف"
     },
     "pipeline": {
       "research_lead": "جهة من البحث",
@@ -643,7 +663,7 @@
       "programs": "البرامج",
       "communications": "المراسلات",
       "documents": "المستندات",
-      "verification": "التحقق",
+      "verification": "التحقق والمصادر",
       "activity": "النشاط"
     },
     "profile": {

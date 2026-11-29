@@ -7,6 +7,7 @@ import { z } from "zod";
 import { AddContactDialog, AddSourceDialog, ConfirmSubmit } from "@/components/academies/academy-forms";
 import { AcademyLogoManager } from "@/components/academies/academy-logo-manager";
 import { AcademyLogo, OutcomeBadge, RelationshipBadge, Unavailable, VerificationBadge, Weekdays } from "@/components/academies/academy-ui";
+import { DateCell } from "@/components/ui/data-table";
 import { Alert, Badge, Panel } from "@/components/ui/primitives";
 import { isLocale } from "@/i18n/config";
 import { authorize, can } from "@/lib/auth/actor";
@@ -15,7 +16,7 @@ import { archiveContactAction, setAcademyArchivedAction } from "@/modules/academ
 import { academyActivity, getAcademy } from "@/modules/academies/server/queries";
 import { cn } from "@/lib/utils";
 
-const TABS = ["overview", "contacts", "contracts", "reservations", "financials", "programs", "communications", "documents", "verification", "activity"] as const;
+const TABS = ["overview", "contacts", "contracts", "reservations", "programs", "financials", "communications", "documents", "verification", "activity"] as const;
 type Tab = (typeof TABS)[number];
 /** Tabs whose data does not exist yet, and what they wait for. */
 const PLANNED: Partial<Record<Tab, string>> = {
@@ -220,22 +221,22 @@ export default async function AcademyProfilePage({
         </Panel>
       ) : null}
 
-      {tab === "verification" || tab === "overview" ? (
+      {tab === "verification" ? (
         <Panel className="grid gap-3 p-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-medium">{t("tabs.verification")}</h2>
-            {canManage && !a.archivedAt && tab === "verification" ? <AddSourceDialog locale={locale} academyId={a.id} /> : null}
+            <h2 className="text-[18px] font-semibold tracking-tight">{t("tabs.verification")}</h2>
+            {canManage && !a.archivedAt ? <AddSourceDialog locale={locale} academyId={a.id} /> : null}
           </div>
           {sources.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("profile.noSources")}</p>
           ) : (
             <ul className="grid gap-3">
               {sources.map((s) => (
-                <li key={s.id} className="grid gap-1 rounded-control border p-3 text-sm">
+                <li key={s.id} className="grid gap-1.5 rounded-control border bg-surface p-3 text-sm">
                   <span className="flex flex-wrap items-center gap-2">
                     <OutcomeBadge value={s.outcome} />
                     <span className="font-medium">{t(`sourceType.${s.sourceType}`)}</span>
-                    {s.checkedOn ? <span className="tabular text-xs text-muted-foreground" dir="ltr">{s.checkedOn}</span> : null}
+                    {s.checkedOn ? <DateCell value={s.checkedOn} locale={locale} /> : null}
                   </span>
                   {s.url ? (
                     <a href={s.url} target="_blank" rel="noopener noreferrer" className="truncate text-xs underline" dir="ltr">{s.url}</a>
