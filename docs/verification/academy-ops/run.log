@@ -1,0 +1,49 @@
+PASS sidebar links /app/academies/contracts 
+PASS sidebar links /app/academies/recurring 
+PASS sidebar links /app/academies/schedules 
+PASS sidebar links /app/academies/coaches 
+PASS sidebar links /app/academies/camps 
+PASS sidebar links /app/academies/performance 
+PASS sidebar links /app/academies/settings 
+PASS sidebar: invoices/balances/communications not linked 
+PASS settings saved Settings saved. | Changes apply to new work only. Approved contracts and booked sessions are never rewritten.
+PASS contract draft created 
+PASS draft rate shows not recorded (no assumed price) 
+PASS submit without slots refused with message Add at least one weekly slot first.
+PASS slot added 
+PASS submitted for approval 
+PASS owner approved → active 
+PASS terms no longer editable once active 
+PASS preview shows availability + holiday skipped 3 sessions available · 0 conflicts · 1 holiday dates skipped
+PASS allocated: series listed on contract 1
+PASS second allocation over same dates refused Sessions are already allocated for these dates.
+PASS recurring page lists the contract series 
+PASS recurring: no page overflow 
+PASS schedules: sessions this week 1
+PASS session moved through booking service Session moved.
+PASS moved original kept as cancelled history 
+PASS session cancelled Session cancelled.
+PASS coach added and listed 
+PASS coach marked external, no access 
+PASS coach deactivated → inactive list 
+PASS draft camp saved 
+PASS camp sessions booked through engine Camp sessions booked. | Scheduling only. Participant registration, payments and public listing are not enabled yet.
+PASS camp shows 8 booked sessions (Mon–Fri in range) 8 booked · 8 upcoming · 0 cancelled
+PASS performance row for PSG with sessions 
+PASS finance columns pending (— with reason), never 0 —
+Available with the finance module (Phase 04)
+PASS performance 1440: table scrolls inside its panel, no page overflow 
+PASS renewal created v2 draft 
+PASS contract ended; future sessions released 
+PASS no upcoming sessions after end 0
+PASS contracts list shows both versions 
+PASS ar contracts: rtl, no overflow 
+PASS mobile 390 /contracts: no page overflow 
+PASS mobile 390 /schedules: no page overflow 
+PASS mobile 390 /camps: no page overflow 
+PASS mobile 390 /coaches: no page overflow 
+PASS mobile 390 /settings: no page overflow 
+PASS mobile 390 /performance: no page overflow 
+PASS mobile 390 /recurring: no page overflow 
+PASS no uncaught page errors 
+DONE failed=0

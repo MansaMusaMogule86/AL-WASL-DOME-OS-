@@ -87,22 +87,23 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     ],
   },
   {
-    // Academy module (D-045): batch A live; the rest waits on Phase 03 batch B, finance (04) and later phases.
+    // Academy module: batch A (D-045) + operational set (D-048) live; billing waits on finance (04),
+    // communications on an authorized provider (07).
     key: "academies",
     items: [
       live("academyOverview", "academies", "/app/academies", "academies.read"),
       live("academyDirectory", "directory", "/app/academies/directory", "academies.read"),
       live("academyContacts", "customers", "/app/academies/contacts", "academies.read"),
-      planned("academyContracts", "invoices", "03"),
-      planned("academyRecurring", "recurring", "03"),
-      planned("academySchedules", "calendar", "03"),
-      planned("academyCoaches", "teams", "03"),
-      planned("academyCamps", "events", "06"),
+      live("academyContracts", "invoices", "/app/academies/contracts", "academies.read"),
+      live("academyRecurring", "recurring", "/app/academies/recurring", "academies.read"),
+      live("academySchedules", "calendar", "/app/academies/schedules", "academies.read"),
+      live("academyCoaches", "teams", "/app/academies/coaches", "academies.read"),
+      live("academyCamps", "events", "/app/academies/camps", "academies.read"),
       planned("academyInvoices", "payments", "04"),
       planned("academyBalances", "reconciliation", "04"),
-      planned("academyPerformance", "reports", "09"),
+      live("academyPerformance", "reports", "/app/academies/performance", "academies.read"),
       planned("academyComms", "inbox", "07"),
-      planned("academySettings", "settings", "03"),
+      live("academySettings", "settings", "/app/academies/settings", "academies.read"),
     ],
   },
   {

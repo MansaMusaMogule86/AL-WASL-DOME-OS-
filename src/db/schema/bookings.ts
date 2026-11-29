@@ -139,6 +139,10 @@ export const recurringBookings = app.table("recurring_bookings", {
   status: text("status", { enum: ["active", "ended", "cancelled"] }).notNull(),
   createdBy: uuid("created_by"),
   createdAt: ts("created_at").notNull(),
+  // Migration 1200 (D-048): which academy contract slot or camp a series was allocated for.
+  academyContractId: uuid("academy_contract_id"),
+  academyContractSlotId: uuid("academy_contract_slot_id"),
+  academyCampId: uuid("academy_camp_id"),
 });
 
 export const BOOKING_STATUSES = [

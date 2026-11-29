@@ -91,7 +91,7 @@ the gate must be re-run on Node 22 before sign-off.
 |---|---|---|
 | **Academy directory, contacts, verification sources, profiles** (`/app/academies`, `/directory`, `/contacts`, `/[id]`, `/new`, `/[id]/edit`; `GET/POST /api/v1/academies`, `GET/PATCH /api/v1/academies/:id`, `GET /api/v1/academies/export`) | **Implemented** (D-045, migration 0900) | DB tests 10 (`academies.test.ts`), unit 12; research import idempotent; R1 (demo org only) |
 | Academy contracts, versions, pricing snapshots, approval lifecycle | Planned (Academy batch B) | Gated on Phase 02 sign-off (B-02) |
-| Recurring academy bookings, academy calendar, conflict preview | Partial — engine exists (`preview_recurring`/`create_recurring`, kind `academy`) | Academy batch B; no second availability system |
+| Recurring academy bookings, academy calendar, conflict preview | **Implemented (D-048)** — contract slots → `allocate_academy_contract` / `preview_academy_allocation` over `create_booking_core`; camps via `schedule_academy_camp`; pages contracts, recurring, schedules, coaches, camps, performance, settings | Billing (Phase 04) and communications (provider) still gated |
 | Academy billing, statements, balances | Planned (Phase 04, Academy batch C) | B-04, B-07 |
 | Academy portal, academy ↔ affiliate link, camps, AI academy reports | Planned (Academy batch D) | Phases 06–10 |
 | Football games (per-player places), organizer management, capacity, waiting list, QR check-in, profitability | Planned (06, batch F) | Requires customers (03), payments (04). Capacity anti-oversell: row lock / counter check in a DB function, same pattern as D-038. Game reserves its pitch through `create_booking(kind='game')` |

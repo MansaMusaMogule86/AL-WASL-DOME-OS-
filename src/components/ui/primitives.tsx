@@ -147,7 +147,9 @@ export function Alert({
 
 export function Table({ className, ...props }: ComponentProps<"table">) {
   return (
-    <div className="w-full overflow-x-auto">
+    // `relative`: sr-only (absolutely positioned) text in off-screen columns must stay inside the scroll box,
+    // otherwise it widens the whole page.
+    <div className="relative w-full overflow-x-auto">
       <table className={cn("w-full caption-bottom text-[13.5px] leading-snug", className)} {...props} />
     </div>
   );

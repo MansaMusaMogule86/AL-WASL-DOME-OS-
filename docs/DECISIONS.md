@@ -349,3 +349,16 @@ marketing site. **Decision:** `/{locale}` renders nothing; it calls `requireStaf
 The proxy's "home stays reachable without env" exception was removed (only `/setup` is). All auth pages share one centred
 single-column layout with `/branding/og-image.png` above the card (supersedes the split screen); the dashboard hero keeps
 `/branding/facilities/al-wasl-dome-interior.webp`. Guarded by `tests/unit/branding.test.ts` and `tests/e2e/public.spec.ts`.
+
+### D-048 Academy operational set ahead of Phase 02 sign-off (2026-11-29)
+**Context:** owner instruction "finish the academy sub-categories"; asked explicitly, the owner authorized the operational
+set (not finance, not communications) on 2026-11-29. **Decision:** build, on the DEMO layout, academy contracts (terms,
+versions, approval workflow — **no invoices, no money posting**; rates are optional recorded terms, never assumed),
+contract allocation (weekly slots → recurring series through `create_booking_core`, linked by
+`recurring_bookings.academy_contract_id`; holiday dates skipped; no second availability engine), training schedules
+(read model over those bookings; advertised schedules stay separate evidence), coaches & representatives (the existing
+`academy_contacts` — external people, never CRM users), camps (scheduling and capacity only; no registration or charging),
+performance (sessions, hours, cancellations/no-shows; financial metrics shown as pending Phase 04) and settings
+(`academy_settings`). Migration 1200. Approval needs `organization.ownership` unless settings allow managers; all other
+writes need `academies.manage`, allocation also `bookings.recurring`. B-02 still blocks production use; invoices,
+payments, balances (Phase 04, B-04/B-07) and communications (provider authorization) remain gated.

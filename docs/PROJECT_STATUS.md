@@ -10,7 +10,29 @@ _Last updated: 2026-11-29 (implementation module 01 — booking calendar — del
 | Batch A — shell, navigation registry, owner overview | **IMPLEMENTED (uncommitted working tree, 2026-11-29)** — D-041, D-042. Not yet through a full `pnpm verify` gate |
 | Academy batch A — directory, contacts, verification, profiles | **IMPLEMENTED (uncommitted, 2026-11-29)** — D-045, migration 0900. Batches B–D gated (see roadmap) |
 | Module 01 — booking calendar | **IMPLEMENTED on the DEMO layout (uncommitted, 2026-11-29)** — D-046, no migration. `/app/calendar` live in the sidebar. Production use blocked by B-02 |
+| Academy operational set | **IMPLEMENTED on the DEMO layout (uncommitted, 2026-11-29)** — D-048, migration 1200 (applied to the local stack only). Contracts, recurring reservations, training schedules, coaches & representatives, camps, performance, settings live. Invoices/balances (Phase 04) and communications (provider) remain planned |
 | 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
+
+## Academy operational set (2026-11-29) — evidence
+Owner-authorized exception (D-048). Migration `20261129001200_academy_operations.sql`: `academy_settings`, `academy_contracts`
+(terms only, versioned, approval), `academy_contract_slots`, `academy_camps`, series links on `recurring_bookings`; workflow
+functions over `create_booking_core` (no second availability engine). Owner-only delegation of approval enforced by trigger.
+- DB (disposable PostgreSQL 17): **173/173**, incl. 13 new `academy-operations` tests (workflow/approval, immutable approved
+  terms, single next version, allocation dates/duplicates/concurrency, conflicts incl. full dome and private bookings, holidays,
+  contract end releasing future sessions, camps, permissions, tenant isolation). `schema-drift` is green again (Drizzle mirrors
+  for migration 1100's guide tables added).
+- Unit **230/230** (incl. 13 new `academy-operations`), typecheck, lint (0 errors), i18n (1 335 keys parity), public E2E 15/15.
+- Browser walk-through on a production build against the **local** stack (DEMO QA org + 8 research academies): **47/47** —
+  sidebar, settings, contract draft → slot → submit → owner approval, engine preview (holiday skipped) → allocate, duplicate
+  allocation refused, recurring list, schedules (move + cancel through the booking service), coaches (add, external/no access,
+  deactivate), camp draft → schedule (8 sessions) → shown with capacity, performance (finance columns "—", never 0), renewal v2,
+  end contract releasing future sessions, Arabic RTL, dark, 390 px without page overflow, 0 page errors.
+  Evidence: `docs/verification/academy-ops/`.
+- Found and fixed while testing: shared `Table` wrapper now `relative` (sr-only text in off-screen columns widened the page).
+- Migration history on the local stack: 1000 and 1100 had been applied out of band; verified every object, recorded them with
+  `migration repair --local`, then applied 1200. **Not applied to any hosted project.**
+- `.env.local` now points `DATABASE_URL` at a hosted Supabase pooler (`ap-northeast-1`): the hosted project needs migration
+  1200 (requires written authorization) before these pages work there. Hosting region / PDPL is open decision D-016 (B-06).
 
 ## Module 01 — booking calendar (2026-11-29) — evidence
 Authorized by the owner on 2026-11-29 as an exception to the Phase 03 gate (D-046). Reuses the engine; no schema change.

@@ -10,8 +10,10 @@ Developed by Mansas Moguls for Al Wasl Dome (Dubai, UAE).
 - **Phase 02** (facilities, availability, booking engine) — implemented (D-034); sign-off requires the client-confirmed
   facility layout (B-02) loaded with `pnpm facilities:import`. **Do not begin Phase 03** before Phase 02 sign-off —
   exceptions: the academy *directory* (academy batch A, D-045), which does not touch bookings or the layout, and the
-  **booking calendar** (implementation module 01, D-046) on the DEMO layout over the existing engine (no schema change).
-  Academy contracts and recurring academy bookings (batch B) remain gated.
+  **booking calendar** (implementation module 01, D-046) on the DEMO layout over the existing engine (no schema change),
+  and the **academy operational set** (D-048: contracts as terms only, contract/camp allocation through the booking engine,
+  training schedules, coaches & representatives, camps without paid registration, non-financial performance, settings).
+  Academy invoices/payments/balances (Phase 04) and communications (provider authorization) remain gated.
 - Open client decisions: D-010 payment provider, D-015 brand assets, D-016 hosting region / PDPL.
 
 ## Source of truth

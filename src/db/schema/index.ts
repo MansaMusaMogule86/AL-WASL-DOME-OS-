@@ -1,3 +1,4 @@
 export * from "./organizations";
 export * from "./bookings";
 export * from "./academies";
+export * from "./guide";

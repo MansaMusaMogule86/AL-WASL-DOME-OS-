@@ -45,7 +45,10 @@ describe("navigation registry (D-041)", () => {
     expect(liveKeys(nav).sort()).toEqual(LIVE_NAV_ITEMS.map((i) => i.key).sort());
   });
 
-  const ACADEMY_LIVE = ["academyContacts", "academyDirectory", "academyOverview"];
+  const ACADEMY_LIVE = [
+    "academyCamps", "academyCoaches", "academyContacts", "academyContracts", "academyDirectory", "academyOverview",
+    "academyPerformance", "academyRecurring", "academySchedules", "academySettings",
+  ];
 
   it("receptionist sees only permitted live modules and no planned items", () => {
     const nav = visibleNav(grants("receptionist"));
