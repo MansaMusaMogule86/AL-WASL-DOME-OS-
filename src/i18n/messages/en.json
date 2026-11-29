@@ -461,7 +461,32 @@
       },
       "activity": "Recent academy activity",
       "noActivity": "No activity yet.",
-      "activityNeedsAudit": "Activity history needs the audit log permission."
+      "activityNeedsAudit": "Activity history needs the audit log permission.",
+      "directoryWidget": "Academy directory overview"
+    },
+    "branding": {
+      "title": "Academy logo",
+      "hint": "Displayed across the directory, profile, search, and scheduling views. Updating a logo never changes verification or contract status.",
+      "logoAlt": "{name} logo",
+      "upload": "Upload logo",
+      "replace": "Replace logo",
+      "saveLogo": "Save logo",
+      "remove": "Remove logo",
+      "restoreDefault": "Restore default logo",
+      "restorePlaceholder": "Reset to initials",
+      "previewing": "Previewing {file} — click Save logo to apply.",
+      "requirements": "Accepted formats: PNG, WebP, or sanitized SVG (max 2 MB).",
+      "uploaded": "Academy logo updated.",
+      "removed": "Logo removed. Showing initials placeholder.",
+      "restored": "Default academy logo restored.",
+      "errors": {
+        "unsupportedType": "Only PNG, WebP, and SVG image files are supported.",
+        "fileTooLarge": "Logo file must be 2 MB or smaller.",
+        "invalidContent": "The file content does not match a valid PNG, WebP, or SVG image.",
+        "unsafeSvg": "This SVG contains disallowed scripts, event handlers, or external references.",
+        "uploadFailed": "Could not upload the logo. Please try again.",
+        "updateFailed": "Could not update the logo setting. Please try again."
+      }
     },
     "directory": {
       "title": "All academies",
@@ -701,5 +726,233 @@
     "b04": "B-04 Payment provider",
     "b06": "B-06 Hosting region / PDPL",
     "b07": "B-07 Accountant review"
+  },
+  "executive": {
+    "demoTitle": "Demonstration organization",
+    "demoBody": "Figures reflect synthetic demonstration records and unconfirmed layout configuration.",
+    "hero": {
+      "title": "Overview",
+      "subtitle": "Real-time operations, revenue and performance for Al Wasl Dome.",
+      "dubaiTime": "Asia/Dubai",
+      "syncedAt": "Updated {time}",
+      "rangeLabel": "Date range",
+      "ranges": {
+        "7d": "7D",
+        "30d": "30D",
+        "90d": "90D"
+      },
+      "refresh": "Refresh live data",
+      "academies": "Academies",
+      "newBooking": "New Booking"
+    },
+    "readiness": {
+      "pending": "Pending",
+      "financePhase": "Awaits finance module",
+      "nativeTicketing": "Native ticketing"
+    },
+    "kpis": {
+      "ariaLabel": "Executive KPIs",
+      "bookedValue": "Booked Value",
+      "bookedValueHint": "Agreed booking value (not collected cash).",
+      "bookedValueTooltip": "Sum of confirmed, checked-in, and completed bookings in the selected period. Collected cash will appear once the finance module is enabled.",
+      "totalBookings": "Total Bookings",
+      "totalBookingsHint": "Active non-maintenance bookings.",
+      "bookingsWithHolds": "Includes {holds} active holds.",
+      "totalBookingsTooltip": "Count of active bookings (confirmed, checked-in, completed, and unexpired holds) in the selected period.",
+      "activeCustomers": "Active Customers",
+      "activeCustomersHint": "Unique contacts in period.",
+      "activeCustomersTooltip": "Distinct customer phone or contact names across active bookings in the selected period.",
+      "pitchOccupancy": "Pitch Occupancy",
+      "occupancyHours": "{booked}h / {total}h physical units today",
+      "occupancyNone": "No open schedule today.",
+      "pitchOccupancyTooltip": "Deduplicated physical-unit utilization today (Full Dome and individual pitches are never double-counted).",
+      "affiliateRevenue": "Affiliate Revenue",
+      "affiliatePending": "Awaits affiliate ledger module.",
+      "affiliateTooltip": "Attributed eligible sales from referral partners (separate from commission expenses).",
+      "gamesEvents": "Games & Events",
+      "gamesEventsHint": "Scheduled games, tournaments & events.",
+      "gamesEventsTooltip": "Active game, tournament, and event bookings in the selected period."
+    },
+    "pitches": {
+      "title": "Live Pitch Status",
+      "states": {
+        "available": "AVAILABLE",
+        "booked": "BOOKED",
+        "training": "TRAINING",
+        "game": "GAME IN PROGRESS",
+        "event": "EVENT",
+        "maintenance": "MAINTENANCE",
+        "hold": "HELD",
+        "closed": "CLOSED",
+        "inactive": "INACTIVE"
+      },
+      "remaining": "{mins}m left",
+      "viaResource": "via {code}",
+      "nextBooking": "Next scheduled",
+      "noActiveBooking": "No active booking right now",
+      "nextSlot": "Next open slot",
+      "bookNow": "Book Now",
+      "bookNext": "Book Next Slot",
+      "inspect": "Inspect Schedule"
+    },
+    "map": {
+      "showMap": "Expand Dome Map",
+      "hideMap": "Hide Dome Map",
+      "title": "Interactive Dome Interior Map",
+      "subtitle": "Physical pitch zones separated by partition nets. Shared Full Dome lockouts are enforced by the booking engine.",
+      "partitionNet": "Partition net",
+      "fullDomeActive": "Full Dome booking active — individual indoor pitches are locked.",
+      "viewInCalendar": "Open in Calendar"
+    },
+    "calendar": {
+      "title": "Live Booking Calendar",
+      "syncing": "Syncing…",
+      "today": "Today",
+      "prevDay": "Previous",
+      "nextDay": "Next",
+      "selectDate": "Select date",
+      "viewMode": "Calendar view",
+      "day": "Day",
+      "week": "Week",
+      "tabsLabel": "Calendar categories",
+      "tabs": {
+        "pitches": "Pitches",
+        "games": "Games",
+        "events": "Events",
+        "academies": "Academies"
+      },
+      "filterFacility": "Filter by facility",
+      "allFacilities": "All facilities",
+      "filterStatus": "Filter by status",
+      "allStatuses": "All statuses",
+      "statuses": {
+        "confirmed": "Confirmed",
+        "held": "Held",
+        "checked_in": "Checked in",
+        "completed": "Completed"
+      },
+      "legend": {
+        "available": "Available",
+        "academy": "Academy training",
+        "private": "Private booking",
+        "game": "Organized game",
+        "event": "Event / party",
+        "hold": "Hold",
+        "maintenance": "Maintenance"
+      },
+      "slotStates": {
+        "available": "Open",
+        "booked": "Booked",
+        "closed": "Closed",
+        "past": "Past",
+        "unavailable": "N/A"
+      },
+      "facilityCol": "Facility",
+      "noSlots": "No schedule slots configured for this date.",
+      "noMatchingBookings": "No bookings match the selected view and filters.",
+      "drawerTitle": "Booking details",
+      "walkInBooking": "Walk-in / Unassigned",
+      "dateAndTime": "Date & Time",
+      "duration": "Duration",
+      "bookingValue": "Agreed Value",
+      "bookingStatus": "Status",
+      "bookingSource": "Channel",
+      "phone": "Phone",
+      "paymentStatus": "Payment",
+      "confirmBooking": "Confirm Booking",
+      "checkIn": "Check In",
+      "cancelBooking": "Cancel Booking",
+      "createTitle": "Create Booking",
+      "bookingKind": "Booking type",
+      "customerOrAcademy": "Customer or academy name",
+      "notes": "Notes",
+      "createConfirm": "Create Booking",
+      "createFailed": "Could not create booking. The slot may no longer be available.",
+      "actionFailed": "Could not update booking status."
+    },
+    "trend": {
+      "title": "Booked Value Trend",
+      "subtitle": "Daily agreed booking value (AED). Collected cash reporting activates with the finance module.",
+      "vsPrev": "vs previous period",
+      "report": "Facility Grid",
+      "bookingsCount": "{count} bookings",
+      "ariaLabel": "Booked value trend chart"
+    },
+    "widgets": {
+      "upcomingGames": "Upcoming Games & Events",
+      "viewAll": "View All",
+      "gamesEmptyTitle": "No upcoming games or events scheduled",
+      "gamesEmptyBody": "Native Al Wasl Dome game registration and ticketing activates in the Sports & Events release.",
+      "activeAcademies": "Registered Academies",
+      "affiliateProgram": "Affiliate Program",
+      "affiliateMetrics": {
+        "activeAffiliates": "Active affiliates",
+        "referredBookings": "Referred bookings",
+        "attributedRevenue": "Attributed sales",
+        "pendingCommissions": "Pending comm.",
+        "approvedCommissions": "Approved comm.",
+        "paidCommissions": "Paid comm."
+      },
+      "affiliateReadinessNote": "Commission rules, referral attribution, and payout ledgers activate with the Affiliate Growth release.",
+      "addAffiliate": "Add Affiliate",
+      "shareProgramLink": "Share Link",
+      "commissionRules": "Readiness",
+      "topAffiliates": "Top Affiliates",
+      "periods": {
+        "today": "Today",
+        "week": "Week",
+        "month": "Month"
+      },
+      "sortBy": {
+        "revenue": "Sales",
+        "bookings": "Bookings",
+        "commission": "Commission"
+      },
+      "topAffiliatesEmptyTitle": "Affiliate rankings awaiting ledger",
+      "topAffiliatesEmptyBody": "Verified partner rankings will populate automatically once affiliate attribution is enabled.",
+      "viewReadiness": "View system readiness"
+    },
+    "ai": {
+      "title": "Al Wasl Intelligence",
+      "shortTitle": "Intelligence",
+      "subtitle": "AI Business Assistant",
+      "newChat": "New conversation",
+      "collapse": "Collapse panel",
+      "expand": "Expand Al Wasl Intelligence",
+      "scopeNotice": "Connected to live authorized booking, pitch, and academy metrics. Finance and affiliate queries require their respective modules.",
+      "suggestedTitle": "Suggested questions",
+      "suggestions": {
+        "bookingsToday": "How many bookings do we have today?",
+        "pitchAvailable": "Which pitch is available now?",
+        "revenueMonth": "How much revenue did we generate this month?",
+        "academiesStatus": "How many academies are registered?",
+        "affiliateCommission": "How much commission do we owe our affiliates?"
+      },
+      "placeholder": "Ask about bookings, pitches, academies…",
+      "send": "Send question",
+      "openFacilities": "Open Facilities & Availability",
+      "collectedCashLabel": "Collected cash",
+      "answers": {
+        "availableCount": "{count} facility resource(s) are currently available to book.",
+        "noneAvailable": "No facility resources are open right now based on the live schedule.",
+        "bookingsSummary": "There are {count} active non-maintenance bookings in the selected period.",
+        "bookedValueOnly": "Collected cash awaits the finance module. Current agreed booked value for the selected period is shown below:",
+        "affiliatePending": "Affiliate commission liabilities are not active yet. They will populate once the Affiliate Growth module is enabled.",
+        "academiesCount": "There are {count} active academy records in the directory.",
+        "fallbackReadiness": "I can currently answer live questions about pitch availability, booking counts, booked value, occupancy, and registered academies. Full conversational analytics awaits the AI & Reporting release."
+      }
+    },
+    "quickActions": {
+      "title": "Quick Actions",
+      "createBooking": "Create booking",
+      "checkUtilization": "Check pitch utilization",
+      "addAcademy": "Add academy",
+      "auditLog": "View audit log",
+      "readiness": "System readiness",
+      "monthlyReport": "Generate monthly report",
+      "addAffiliate": "Add affiliate",
+      "outstandingInvoices": "Review outstanding invoices",
+      "unavailableHint": "Awaiting backend module readiness"
+    }
   }
 }

@@ -1,12 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import { locale as rootLocale } from "next/root-params";
 import Link from "next/link";
+import { AcademyLogo, RelationshipBadge, VerificationBadge } from "@/components/academies/academy-ui";
 import { Alert, Badge, Panel } from "@/components/ui/primitives";
 import { isLocale } from "@/i18n/config";
 import { authorize, can } from "@/lib/auth/actor";
 import { formatDateTime } from "@/lib/dates";
 import { PIPELINE_STAGES, VERIFICATION_STATUSES } from "@/modules/academies/constants";
-import { academyActivity, academyOverview } from "@/modules/academies/server/queries";
+import { academyActivity, academyOverview, listAcademySummaries } from "@/modules/academies/server/queries";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("academies"))("title") };
@@ -25,7 +26,11 @@ export default async function AcademyOverviewPage() {
   const locale = isLocale(raw) ? raw : "en";
   const actor = await authorize(locale, "academies.read");
   const t = await getTranslations("academies");
-  const [o, activity] = await Promise.all([academyOverview(actor), academyActivity(actor, undefined, 10)]);
+  const [o, activity, summaries] = await Promise.all([
+    academyOverview(actor),
+    academyActivity(actor, undefined, 10),
+    listAcademySummaries(actor, 12),
+  ]);
   const num = (n: number) => new Intl.NumberFormat(locale === "ar" ? "ar-AE" : "en-AE").format(n);
   const r = o.byRelationship;
   const tiles = [
@@ -133,6 +138,48 @@ export default async function AcademyOverviewPage() {
           )}
         </Panel>
       </div>
+
+      {summaries.length > 0 ? (
+        <Panel aria-labelledby="dir-widget-heading" className="grid gap-3 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 id="dir-widget-heading" className="font-medium">{t("overview.directoryWidget")}</h2>
+            <Link href={`/${locale}/app/academies/directory`} className="text-sm font-medium hover:underline">
+              {t("directory.title")}
+            </Link>
+          </div>
+          <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {summaries.map((a) => {
+              const displayName = locale === "ar" && a.nameAr ? a.nameAr : a.nameEn;
+              return (
+                <li key={a.id}>
+                  <Link
+                    href={`/${locale}/app/academies/${a.id}`}
+                    className="flex items-center gap-3 rounded-control border bg-surface p-2.5 transition-colors hover:bg-muted/60"
+                  >
+                    <AcademyLogo
+                      academyId={a.id}
+                      slug={a.slug}
+                      name={displayName}
+                      color={a.color}
+                      logoMode={a.logoMode}
+                      logoStoragePath={a.logoStoragePath}
+                      size="widget"
+                      alt={t("branding.logoAlt", { name: displayName })}
+                    />
+                    <span className="grid min-w-0 gap-1">
+                      <span className="truncate text-sm font-medium">{displayName}</span>
+                      <span className="flex flex-wrap gap-1">
+                        <VerificationBadge value={a.verificationStatus} />
+                        <RelationshipBadge value={a.relationshipStatus} />
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      ) : null}
 
       <Panel aria-labelledby="na-heading" className="grid gap-3 p-4">
         <div className="grid gap-0.5">

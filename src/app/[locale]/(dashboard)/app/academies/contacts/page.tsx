@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { locale as rootLocale } from "next/root-params";
 import Link from "next/link";
+import { AcademyLogo } from "@/components/academies/academy-ui";
 import { EmptyState } from "@/components/shared/states";
 import { Badge, Input, Panel, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
 import { isLocale } from "@/i18n/config";
@@ -49,7 +50,19 @@ export default async function AcademyContactsPage({ searchParams }: { searchPara
                     {c.fullName} {c.isPrimary ? <Badge tone="brand" className="ms-1">{t("fields.isPrimary")}</Badge> : null}
                   </TD>
                   <TD>
-                    <Link href={`/${locale}/app/academies/${c.academyId}?tab=contacts`} className="hover:underline">{c.academyName}</Link>
+                    <Link href={`/${locale}/app/academies/${c.academyId}?tab=contacts`} className="inline-flex items-center gap-2 hover:underline">
+                      <AcademyLogo
+                        academyId={c.academyId}
+                        slug={c.academySlug}
+                        name={c.academyName}
+                        color={c.academyColor}
+                        logoMode={c.academyLogoMode}
+                        logoStoragePath={c.academyLogoStoragePath}
+                        size="dropdown"
+                        alt={t("branding.logoAlt", { name: c.academyName })}
+                      />
+                      <span>{c.academyName}</span>
+                    </Link>
                   </TD>
                   <TD>{t(`contactRole.${c.role}`)}</TD>
                   <TD dir="ltr" className="text-start">{c.phone ? <a href={`tel:${c.phone}`}>{c.phone}</a> : "—"}</TD>

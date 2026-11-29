@@ -1,6 +1,9 @@
 import { useTranslations } from "next-intl";
+import { AcademyLogo } from "@/components/academies/academy-logo";
 import { Badge } from "@/components/ui/primitives";
-import { cn } from "@/lib/utils";
+import type { AcademyLogoMode } from "@/modules/academies/logos";
+
+export { AcademyLogo };
 
 type Tone = "neutral" | "success" | "warning" | "danger" | "brand";
 
@@ -31,28 +34,34 @@ export function OutcomeBadge({ value }: { value: string }) {
   return <Badge tone={OUTCOME_TONE[value] ?? "neutral"}>{t(value)}</Badge>;
 }
 
-/** No academy logos are stored yet: initials on the academy's calendar color (or brand black). */
-export function AcademyAvatar({ name, color, size = "md" }: { name: string; color: string | null; size?: "md" | "lg" }) {
-  const initials = name
-    .replace(/\(.*?\)/g, "")
-    .split(/[\s/]+/)
-    .filter((w) => /^[A-Za-z0-9]/.test(w))
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join("");
+/** Compatibility wrapper delegating to AcademyLogo. */
+export function AcademyAvatar({
+  name,
+  academyId,
+  slug,
+  logoMode,
+  logoStoragePath,
+  color,
+  size = "md",
+}: {
+  name: string;
+  academyId?: string;
+  slug?: string | null;
+  logoMode?: AcademyLogoMode | string | null;
+  logoStoragePath?: string | null;
+  color: string | null;
+  size?: "md" | "lg";
+}) {
   return (
-    <span
-      aria-hidden
-      dir="ltr"
-      style={color ? { backgroundColor: color } : undefined}
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-control font-semibold",
-        color ? "text-white" : "bg-foreground text-background",
-        size === "lg" ? "size-14 text-lg" : "size-10 text-sm",
-      )}
-    >
-      {initials || "?"}
-    </span>
+    <AcademyLogo
+      name={name}
+      academyId={academyId}
+      slug={slug}
+      logoMode={logoMode}
+      logoStoragePath={logoStoragePath}
+      color={color}
+      size={size === "lg" ? "profile" : "table"}
+    />
   );
 }
 

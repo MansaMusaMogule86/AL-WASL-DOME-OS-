@@ -3,6 +3,7 @@ import { locale as rootLocale } from "next/root-params";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { AcademyForm } from "@/components/academies/academy-forms";
+import { AcademyLogoManager } from "@/components/academies/academy-logo-manager";
 import { isLocale } from "@/i18n/config";
 import { authorize } from "@/lib/auth/actor";
 import { getAcademy } from "@/modules/academies/server/queries";
@@ -26,6 +27,14 @@ export default async function EditAcademyPage({ params }: { params: Promise<{ id
       <h1 className="text-2xl font-semibold tracking-tight">
         {t("form.editTitle")} · {data.academy.nameEn}
       </h1>
+      <AcademyLogoManager
+        academyId={data.academy.id}
+        slug={data.academy.slug}
+        name={locale === "ar" && data.academy.nameAr ? data.academy.nameAr : data.academy.nameEn}
+        color={data.academy.color}
+        logoMode={data.academy.logoMode}
+        logoStoragePath={data.academy.logoStoragePath}
+      />
       <AcademyForm locale={locale} academy={data.academy} cancelHref={`/${locale}/app/academies/${id}`} />
     </div>
   );

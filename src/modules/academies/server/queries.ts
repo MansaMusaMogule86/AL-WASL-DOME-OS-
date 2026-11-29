@@ -1,6 +1,7 @@
 import "server-only";
 import { sql, type SQL } from "drizzle-orm";
 import { asCurrentUser, can, type StaffActor } from "@/lib/auth/actor";
+import type { AcademyLogoMode } from "../logos";
 import type { ListQuery } from "../schemas";
 
 type Row = Record<string, unknown>;
@@ -8,9 +9,12 @@ const run = (actor: StaffActor, q: SQL) =>
   asCurrentUser(actor.claims, async (tx) => (await tx.execute(q)) as unknown as Row[]);
 const iso = (v: unknown) => (v == null ? null : new Date(String(v)).toISOString());
 const str = (v: unknown) => (v == null ? null : String(v));
+const logoMode = (v: unknown): AcademyLogoMode =>
+  v === "custom" || v === "none" ? v : "default";
 
 export interface AcademyRow {
   id: string;
+  slug: string;
   nameEn: string;
   nameAr: string | null;
   legalName: string | null;
@@ -28,6 +32,8 @@ export interface AcademyRow {
   advertisedWeekdays: number[];
   advertisedHours: string | null;
   color: string | null;
+  logoMode: AcademyLogoMode;
+  logoStoragePath: string | null;
   notes: string | null;
   isDemo: boolean;
   archivedAt: string | null;
@@ -35,6 +41,19 @@ export interface AcademyRow {
   primaryContact: { name: string; phone: string | null; email: string | null } | null;
   sourceCount: number;
   lastCheckedOn: string | null;
+}
+
+export interface AcademySummary {
+  id: string;
+  slug: string;
+  nameEn: string;
+  nameAr: string | null;
+  category: string;
+  relationshipStatus: string;
+  verificationStatus: string;
+  color: string | null;
+  logoMode: AcademyLogoMode;
+  logoStoragePath: string | null;
 }
 
 const ACADEMY_SELECT = sql`
@@ -52,6 +71,7 @@ const ACADEMY_SELECT = sql`
 function toAcademy(r: Row): AcademyRow {
   return {
     id: String(r.id),
+    slug: String(r.slug),
     nameEn: String(r.name_en),
     nameAr: str(r.name_ar),
     legalName: str(r.legal_name),
@@ -69,6 +89,8 @@ function toAcademy(r: Row): AcademyRow {
     advertisedWeekdays: ((r.advertised_weekdays as number[] | null) ?? []).map(Number),
     advertisedHours: str(r.advertised_hours),
     color: str(r.color),
+    logoMode: logoMode(r.logo_mode),
+    logoStoragePath: str(r.logo_storage_path),
     notes: str(r.notes),
     isDemo: Boolean(r.is_demo),
     archivedAt: iso(r.archived_at),
@@ -116,11 +138,16 @@ export async function listAcademies(actor: StaffActor, q: ListQuery): Promise<{ 
 }
 
 export interface ContactRow {
-  id: string; academyId: string; academyName: string; fullName: string; role: string;
+  id: string; academyId: string; academySlug: string; academyName: string; academyColor: string | null;
+  academyLogoMode: AcademyLogoMode; academyLogoStoragePath: string | null;
+  fullName: string; role: string;
   email: string | null; phone: string | null; isPrimary: boolean; notes: string | null; archivedAt: string | null;
 }
 const toContact = (r: Row): ContactRow => ({
-  id: String(r.id), academyId: String(r.academy_id), academyName: String(r.academy_name), fullName: String(r.full_name),
+  id: String(r.id), academyId: String(r.academy_id), academySlug: String(r.academy_slug ?? ""),
+  academyName: String(r.academy_name), academyColor: str(r.academy_color),
+  academyLogoMode: logoMode(r.academy_logo_mode), academyLogoStoragePath: str(r.academy_logo_storage_path),
+  fullName: String(r.full_name),
   role: String(r.role), email: str(r.email), phone: str(r.phone), isPrimary: Boolean(r.is_primary), notes: str(r.notes),
   archivedAt: iso(r.archived_at),
 });
@@ -136,8 +163,11 @@ export async function getAcademy(actor: StaffActor, id: string) {
   const [a] = await run(actor, sql`${ACADEMY_SELECT} where a.organization_id = ${org}::uuid and a.id = ${id}::uuid`);
   if (!a) return null;
   const [contacts, sources] = await Promise.all([
-    run(actor, sql`select c.*, ${String(a.name_en)} as academy_name from app.academy_contacts c
-                   where c.academy_id = ${id}::uuid order by c.archived_at nulls first, c.is_primary desc, c.full_name`),
+    run(actor, sql`select c.*, ${String(a.name_en)} as academy_name, ${String(a.slug)} as academy_slug,
+                          ${str(a.color)} as academy_color, ${logoMode(a.logo_mode)} as academy_logo_mode,
+                          ${str(a.logo_storage_path)} as academy_logo_storage_path
+                     from app.academy_contacts c
+                    where c.academy_id = ${id}::uuid order by c.archived_at nulls first, c.is_primary desc, c.full_name`),
     run(actor, sql`select * from app.academy_verification_sources where academy_id = ${id}::uuid
                    order by checked_on desc nulls last, created_at desc`),
   ]);
@@ -155,13 +185,40 @@ export async function getAcademy(actor: StaffActor, id: string) {
 export async function listAllContacts(actor: StaffActor, q?: string): Promise<ContactRow[]> {
   const org = actor.organization.organizationId;
   const rows = await run(actor, sql`
-    select c.*, a.name_en as academy_name from app.academy_contacts c join app.academies a on a.id = c.academy_id
+    select c.*, a.name_en as academy_name, a.slug as academy_slug, a.color as academy_color,
+           a.logo_mode as academy_logo_mode, a.logo_storage_path as academy_logo_storage_path
+      from app.academy_contacts c join app.academies a on a.id = c.academy_id
      where c.organization_id = ${org}::uuid and c.archived_at is null and a.archived_at is null
        ${q ? sql`and (c.full_name ilike ${likeTerm(q)} or c.email ilike ${likeTerm(q)} or c.phone ilike ${likeTerm(q)}
                       or a.name_en ilike ${likeTerm(q)})` : sql``}
      order by lower(a.name_en), c.is_primary desc, c.full_name
      limit 500`);
   return rows.map(toContact);
+}
+
+/** Lightweight academy list for global search, overview widgets, and selectors. */
+export async function listAcademySummaries(actor: StaffActor, limit = 100): Promise<AcademySummary[]> {
+  if (!can(actor, "academies.read")) return [];
+  const org = actor.organization.organizationId;
+  const rows = await run(actor, sql`
+    select id, slug, name_en, name_ar, category, relationship_status, verification_status,
+           color, logo_mode, logo_storage_path
+      from app.academies
+     where organization_id = ${org}::uuid and archived_at is null
+     order by lower(name_en)
+     limit ${limit}`);
+  return rows.map((r) => ({
+    id: String(r.id),
+    slug: String(r.slug),
+    nameEn: String(r.name_en),
+    nameAr: str(r.name_ar),
+    category: String(r.category),
+    relationshipStatus: String(r.relationship_status),
+    verificationStatus: String(r.verification_status),
+    color: str(r.color),
+    logoMode: logoMode(r.logo_mode),
+    logoStoragePath: str(r.logo_storage_path),
+  }));
 }
 
 /** Academy-specific audit history (needs audit.read; RLS on audit_logs enforces it too). */

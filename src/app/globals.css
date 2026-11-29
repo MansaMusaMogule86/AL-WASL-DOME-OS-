@@ -45,6 +45,14 @@
   --danger: #b42318;
   --danger-foreground: #ffffff;
   --info: #175cd3;
+  --status-available: #16a34a;
+  --status-booked: #dc2626;
+  --status-training: #ca8a04;
+  --status-game: #2563eb;
+  --status-event: #db2777;
+  --status-private: #9333ea;
+  --status-hold: #d97706;
+  --status-maintenance: #52525b;
 
   --radius-control: 6px;
   --radius-panel: 10px;
@@ -53,13 +61,13 @@
 
 .dark {
   --background: #090909;
-  --foreground: #fafafa;
-  --surface: #121212;
-  --surface-raised: #171717;
-  --popover: #191919;
-  --muted: #202020;
+  --foreground: #ffffff;
+  --surface: #141414;
+  --surface-raised: #1b1b1b;
+  --popover: #1b1b1b;
+  --muted: #222222;
   --muted-foreground: #a3a3a3;
-  --border: #2a2a2a;
+  --border: #2b2b2b;
   --input: #6b6f76; /* 3.9:1 on #090909 */
   --ring: #ffdd00;
   --primary: #ffdd00;
@@ -74,6 +82,14 @@
   --danger: #f97066;
   --danger-foreground: #090909;
   --info: #84adff;
+  --status-available: #22c55e;
+  --status-booked: #ef4444;
+  --status-training: #eab308;
+  --status-game: #3b82f6;
+  --status-event: #db2777;
+  --status-private: #a855f7;
+  --status-hold: #f59e0b;
+  --status-maintenance: #71717a;
   --shadow-card: none;
 }
 
@@ -104,6 +120,14 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
+  --color-status-available: var(--status-available);
+  --color-status-booked: var(--status-booked);
+  --color-status-training: var(--status-training);
+  --color-status-game: var(--status-game);
+  --color-status-event: var(--status-event);
+  --color-status-private: var(--status-private);
+  --color-status-hold: var(--status-hold);
+  --color-status-maintenance: var(--status-maintenance);
   --radius-control: var(--radius-control);
   --radius-panel: var(--radius-panel);
   --shadow-card: var(--shadow-card);

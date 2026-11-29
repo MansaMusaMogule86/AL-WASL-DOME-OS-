@@ -17,12 +17,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { DropdownMenu as DM } from "radix-ui";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { AcademyLogo } from "@/components/academies/academy-logo";
 import { Brand } from "@/components/shared/brand";
 import { LanguageSwitch } from "@/components/shared/language-switch";
 import { ThemeSwitcher } from "@/components/shared/theme-switcher";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
+import type { AcademySummary } from "@/modules/academies/server/queries";
 import { signOutAction } from "@/modules/authentication/actions";
 import type { LiveNavItem, NavIcon, NavSection } from "./nav";
 
@@ -75,6 +77,7 @@ const menuItem =
 export interface AppShellProps {
   locale: "en" | "ar";
   nav: NavSection[];
+  academies?: AcademySummary[];
   organizationName: string;
   roleName: string;
   userLabel: string;
@@ -82,7 +85,7 @@ export interface AppShellProps {
   children: ReactNode;
 }
 
-export function AppShell({ locale, nav, organizationName, roleName, userLabel, isDemo, children }: AppShellProps) {
+export function AppShell({ locale, nav, academies = [], organizationName, roleName, userLabel, isDemo, children }: AppShellProps) {
   const t = useTranslations("nav");
   const tc = useTranslations("common");
   const ts = useTranslations("shortcuts");
@@ -296,6 +299,19 @@ export function AppShell({ locale, nav, organizationName, roleName, userLabel, i
               <KeyboardIcon className="size-4" aria-hidden />
             </button>
 
+            {/* Communications inbox: no messaging backend yet (Phase 07) */}
+            <DM.Root>
+              <DM.Trigger className="hidden rounded-control p-2 text-muted-foreground hover:bg-muted hover:text-foreground sm:block" aria-label={t("items.inbox")}>
+                <InboxIcon className="size-4" aria-hidden />
+              </DM.Trigger>
+              <DM.Portal>
+                <DM.Content align="end" sideOffset={8} className="z-50 w-72 rounded-panel border bg-popover p-3 text-sm shadow-lg">
+                  <p className="font-medium">{t("items.inbox")}</p>
+                  <p className="mt-1 text-muted-foreground">{t("notAvailable")}</p>
+                </DM.Content>
+              </DM.Portal>
+            </DM.Root>
+
             {/* Notifications: no notification backend yet (Phase 07) — the menu says so instead of faking items. */}
             <DM.Root>
               <DM.Trigger className="rounded-control p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={t("items.notifications")}>
@@ -368,7 +384,7 @@ export function AppShell({ locale, nav, organizationName, roleName, userLabel, i
           </div>
         </header>
 
-        <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main id="main" tabIndex={-1} className="flex-1 px-4 py-4 sm:px-5 lg:px-6">
           {children}
         </main>
       </div>
@@ -399,6 +415,35 @@ export function AppShell({ locale, nav, organizationName, roleName, userLabel, i
                   );
                 })}
               </Command.Group>
+              {academies.length > 0 ? (
+                <Command.Group heading={t("sections.academies")} className="text-xs text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1">
+                  {academies.map((a) => {
+                    const displayName = locale === "ar" && a.nameAr ? a.nameAr : a.nameEn;
+                    return (
+                      <Command.Item
+                        key={a.id}
+                        value={`${a.nameEn} ${a.nameAr ?? ""} ${a.slug}`}
+                        onSelect={() => {
+                          setPaletteOpen(false);
+                          go(`/app/academies/${a.id}`);
+                        }}
+                        className="flex h-11 cursor-default items-center gap-2.5 rounded-control px-2 text-sm text-foreground data-[selected=true]:bg-muted"
+                      >
+                        <AcademyLogo
+                          academyId={a.id}
+                          slug={a.slug}
+                          name={displayName}
+                          color={a.color}
+                          logoMode={a.logoMode}
+                          logoStoragePath={a.logoStoragePath}
+                          size="dropdown"
+                        />
+                        <span className="truncate">{displayName}</span>
+                      </Command.Item>
+                    );
+                  })}
+                </Command.Group>
+              ) : null}
               <Command.Group heading={t("preferences")} className="text-xs text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1">
                 {(
                   [

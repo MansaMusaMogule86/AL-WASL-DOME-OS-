@@ -14,6 +14,7 @@ const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" 
 export const academies = app.table("academies", {
   id: uuid("id").primaryKey().defaultRandom(),
   organizationId: uuid("organization_id").notNull(),
+  slug: text("slug").notNull(),
   nameEn: text("name_en").notNull(),
   nameAr: text("name_ar"),
   legalName: text("legal_name"),
@@ -32,6 +33,8 @@ export const academies = app.table("academies", {
   advertisedHours: text("advertised_hours"),
   accountManagerId: uuid("account_manager_id"),
   color: text("color"),
+  logoMode: text("logo_mode").notNull(),
+  logoStoragePath: text("logo_storage_path"),
   notes: text("notes"),
   isDemo: boolean("is_demo").notNull(),
   createdBy: uuid("created_by"),

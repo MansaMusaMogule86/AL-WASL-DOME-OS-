@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { z } from "zod";
 import { AddContactDialog, AddSourceDialog, ConfirmSubmit } from "@/components/academies/academy-forms";
-import { AcademyAvatar, OutcomeBadge, RelationshipBadge, Unavailable, VerificationBadge, Weekdays } from "@/components/academies/academy-ui";
+import { AcademyLogoManager } from "@/components/academies/academy-logo-manager";
+import { AcademyLogo, OutcomeBadge, RelationshipBadge, Unavailable, VerificationBadge, Weekdays } from "@/components/academies/academy-ui";
 import { Alert, Badge, Panel } from "@/components/ui/primitives";
 import { isLocale } from "@/i18n/config";
 import { authorize, can } from "@/lib/auth/actor";
@@ -58,8 +59,18 @@ export default async function AcademyProfilePage({
   return (
     <div className="mx-auto grid max-w-6xl gap-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-4">
-          <AcademyAvatar name={a.nameEn} color={a.color} size="lg" />
+        <div className="flex items-center gap-4">
+          <AcademyLogo
+            academyId={a.id}
+            slug={a.slug}
+            name={locale === "ar" && a.nameAr ? a.nameAr : a.nameEn}
+            color={a.color}
+            logoMode={a.logoMode}
+            logoStoragePath={a.logoStoragePath}
+            size="profile"
+            priority
+            alt={t("branding.logoAlt", { name: locale === "ar" && a.nameAr ? a.nameAr : a.nameEn })}
+          />
           <div className="grid gap-1">
             <h1 className="text-2xl font-semibold tracking-tight">{locale === "ar" && a.nameAr ? a.nameAr : a.nameEn}</h1>
             <p className="text-sm text-muted-foreground">
@@ -143,6 +154,18 @@ export default async function AcademyProfilePage({
             </dl>
             <p className="text-xs text-muted-foreground">{t("researchNotice")}</p>
           </Panel>
+          {canManage && !a.archivedAt ? (
+            <div className="lg:col-span-2">
+              <AcademyLogoManager
+                academyId={a.id}
+                slug={a.slug}
+                name={locale === "ar" && a.nameAr ? a.nameAr : a.nameEn}
+                color={a.color}
+                logoMode={a.logoMode}
+                logoStoragePath={a.logoStoragePath}
+              />
+            </div>
+          ) : null}
         </div>
       ) : null}
 

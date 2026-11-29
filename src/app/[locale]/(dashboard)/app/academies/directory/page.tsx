@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { locale as rootLocale } from "next/root-params";
 import Link from "next/link";
-import { AcademyAvatar, RelationshipBadge, Unavailable, VerificationBadge, Weekdays } from "@/components/academies/academy-ui";
+import { AcademyLogo, RelationshipBadge, Unavailable, VerificationBadge, Weekdays } from "@/components/academies/academy-ui";
 import { EmptyState } from "@/components/shared/states";
 import { Input, Panel, Select, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
 import { ACADEMY_CATEGORIES, RELATIONSHIP_STATUSES, VERIFICATION_STATUSES } from "@/modules/academies/constants";
@@ -118,10 +118,19 @@ export default async function AcademyDirectoryPage({ searchParams }: { searchPar
           {rows.map((a) => (
             <li key={a.id}>
               <Panel className="grid h-full content-start gap-3 p-4">
-                <div className="flex items-start gap-3">
-                  <AcademyAvatar name={a.nameEn} color={a.color} />
-                  <div className="grid min-w-0 gap-0.5">
-                    <Link href={`${base}/${a.id}`} className="truncate font-medium hover:underline">{name(a)}</Link>
+                <div className="flex items-center gap-4">
+                  <AcademyLogo
+                    academyId={a.id}
+                    slug={a.slug}
+                    name={name(a)}
+                    color={a.color}
+                    logoMode={a.logoMode}
+                    logoStoragePath={a.logoStoragePath}
+                    size="card"
+                    alt={t("branding.logoAlt", { name: name(a) })}
+                  />
+                  <div className="grid min-w-0 gap-1">
+                    <Link href={`${base}/${a.id}`} className="font-semibold leading-snug hover:underline">{name(a)}</Link>
                     <span className="text-xs text-muted-foreground">{t(`category.${a.category}`)}</span>
                   </div>
                 </div>
@@ -176,8 +185,17 @@ export default async function AcademyDirectoryPage({ searchParams }: { searchPar
               {rows.map((a) => (
                 <TR key={a.id}>
                   <TD>
-                    <span className="flex items-center gap-2.5">
-                      <AcademyAvatar name={a.nameEn} color={a.color} />
+                    <span className="flex items-center gap-3">
+                      <AcademyLogo
+                        academyId={a.id}
+                        slug={a.slug}
+                        name={name(a)}
+                        color={a.color}
+                        logoMode={a.logoMode}
+                        logoStoragePath={a.logoStoragePath}
+                        size="table"
+                        alt={t("branding.logoAlt", { name: name(a) })}
+                      />
                       <span className="grid min-w-0">
                         <Link href={`${base}/${a.id}`} className="font-medium hover:underline">{name(a)}</Link>
                         <span className="text-xs text-muted-foreground">{t(`category.${a.category}`)}</span>
