@@ -11,7 +11,6 @@ import { IntelligencePanel } from "@/components/dashboard/executive/Intelligence
 import { LiveBookingCalendar, type CreateBookingDraft } from "@/components/dashboard/executive/LiveBookingCalendar";
 import { LivePitchStatus } from "@/components/dashboard/executive/LivePitchStatus";
 import { RevenueTrendChart } from "@/components/dashboard/executive/RevenueTrendChart";
-import { Alert } from "@/components/ui/primitives";
 import { formatDateTime } from "@/lib/dates";
 import type { CalendarSnapshot, DashboardRange, ExecutiveDashboardData } from "@/modules/dashboard/server/executive";
 
@@ -30,9 +29,12 @@ export interface ExecutiveDashboardProps {
 }
 
 /**
- * Master Executive Dashboard — full-width responsive command center with live calendar sync,
- * panoramic Dome hero, 6 KPI cards, 3 indoor pitch visualizations + expandable Dome map,
- * secondary facilities, Booked Value Trend chart, commercial widgets, and collapsible AI assistant.
+ * Master Executive Dashboard — 12-column desktop operational grid:
+ * - Row 1: Panoramic Dome Hero (12 cols)
+ * - Row 2: Six Executive KPI Cards (12 cols)
+ * - Row 3: Live Booking Calendar (7 cols) BESIDE Live Pitch Status + Booked Value Trend (5 cols)
+ * - Row 4: Upcoming Games & Events, Affiliate Program, Top Affiliates (3 x 4 cols)
+ * - Independent collapsible right-side Al Wasl Intelligence panel (auto-collapses below 2xl).
  */
 export function ExecutiveDashboard({ locale, initialData, permissions }: ExecutiveDashboardProps) {
   const t = useTranslations("executive");
@@ -51,25 +53,27 @@ export function ExecutiveDashboard({ locale, initialData, permissions }: Executi
   const calendar = liveCalendar && liveCalendar.baseGen === initialData.generatedAt ? liveCalendar.snapshot : initialData.calendar;
   const lastUpdatedIso = calendar.generatedAt;
 
-  const fetchCalendar = useCallback(async (date: string, view: "day" | "week") => {
-    setCalendarLoading(true);
-    try {
-      const res = await fetch(
-        `/api/v1/dashboard/calendar?date=${encodeURIComponent(date)}&view=${encodeURIComponent(view)}`,
-        { cache: "no-store" },
-      );
-      if (res.ok) {
-        const body = (await res.json()) as { data?: CalendarSnapshot };
-        if (body.data) {
-          setLiveCalendar({ baseGen: initialData.generatedAt, snapshot: body.data });
+  const fetchCalendar = useCallback(
+    async (date: string, view: "day" | "week") => {
+      setCalendarLoading(true);
+      try {
+        const res = await fetch(
+          `/api/v1/dashboard/calendar?date=${encodeURIComponent(date)}&view=${encodeURIComponent(view)}`,
+          { cache: "no-store" },
+        );
+        if (res.ok) {
+          const body = (await res.json()) as { data?: CalendarSnapshot };
+          if (body.data) {
+            setLiveCalendar({ baseGen: initialData.generatedAt, snapshot: body.data });
+          }
         }
+      } finally {
+        setCalendarLoading(false);
       }
-    } finally {
-      setCalendarLoading(false);
-    }
-  }, [initialData.generatedAt]);
+    },
+    [initialData.generatedAt],
+  );
 
-  // Periodic live synchronization fallback (every 60s when tab is visible)
   useEffect(() => {
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") {
@@ -123,35 +127,30 @@ export function ExecutiveDashboard({ locale, initialData, permissions }: Executi
   const lastUpdatedLabel = formatDateTime(new Date(lastUpdatedIso), locale, undefined, { timeStyle: "short" });
 
   return (
-    <div className="flex w-full items-start gap-4">
-      {/* Main full-width executive workspace */}
-      <div className="grid min-w-0 flex-1 gap-4">
-        {/* Panoramic Dome Hero */}
-        <DashboardHero
-          locale={locale}
-          today={initialData.today}
-          range={initialData.range}
-          onRangeChange={handleRangeChange}
-          lastUpdatedLabel={lastUpdatedLabel}
-          refreshing={refreshing || calendarLoading}
-          onRefresh={handleRefresh}
-          canCreateBooking={permissions.canCreateBooking}
-          canViewAcademies={permissions.canViewAcademies}
-          onQuickCreateBooking={handleQuickCreateBooking}
-        />
+    <div className="flex w-full min-w-0 items-start gap-3.5">
+      {/* Central 12-column Executive Workspace */}
+      <div className="grid min-w-0 flex-1 grid-cols-12 gap-3.5">
+        {/* ROW 1: Panoramic Hero */}
+        <div className="col-span-12 min-w-0">
+          <DashboardHero
+            locale={locale}
+            range={initialData.range}
+            onRangeChange={handleRangeChange}
+            refreshing={refreshing || calendarLoading}
+            onRefresh={handleRefresh}
+            canCreateBooking={permissions.canCreateBooking}
+            canViewAcademies={permissions.canViewAcademies}
+            onQuickCreateBooking={handleQuickCreateBooking}
+          />
+        </div>
 
-        {initialData.isDemo ? (
-          <Alert tone="warning" className="py-2 text-xs">
-            <strong className="me-1.5 font-semibold">{t("demoTitle")}:</strong>
-            {t("demoBody")}
-          </Alert>
-        ) : null}
+        {/* ROW 2: Six Executive KPI Cards */}
+        <div className="col-span-12 min-w-0">
+          <ExecutiveKpiGrid locale={locale} data={initialData} />
+        </div>
 
-        {/* Six Executive KPI Cards */}
-        <ExecutiveKpiGrid locale={locale} data={initialData} />
-
-        {/* Live Booking Calendar */}
-        <div ref={calendarSectionRef}>
+        {/* ROW 3: Live Booking Calendar (left 7 cols) BESIDE Pitch Status + Revenue Chart (right 5 cols) */}
+        <div ref={calendarSectionRef} className="col-span-12 min-w-0 xl:col-span-7">
           <LiveBookingCalendar
             locale={locale}
             snapshot={calendar}
@@ -170,8 +169,7 @@ export function ExecutiveDashboard({ locale, initialData, permissions }: Executi
           />
         </div>
 
-        {/* Three Indoor Pitch Status Cards + Expandable Dome Map + Secondary Facilities */}
-        <div ref={pitchSectionRef}>
+        <div ref={pitchSectionRef} className="col-span-12 grid min-w-0 content-start gap-3.5 xl:col-span-5">
           <LivePitchStatus
             resources={initialData.liveResources}
             academies={initialData.academies}
@@ -180,32 +178,40 @@ export function ExecutiveDashboard({ locale, initialData, permissions }: Executi
             onBookResource={handleBookResource}
             onSelectCalendarResource={handleInspectResource}
           />
+          <RevenueTrendChart
+            locale={locale}
+            range={initialData.range}
+            onRangeChange={handleRangeChange}
+            currency={initialData.trend.currency}
+            points={initialData.trend.points}
+            totalMinor={initialData.trend.totalMinor}
+            growthPct={initialData.trend.growthPct}
+          />
         </div>
 
-        {/* Booked Value Trend Chart */}
-        <RevenueTrendChart
-          locale={locale}
-          range={initialData.range}
-          onRangeChange={handleRangeChange}
-          currency={initialData.trend.currency}
-          points={initialData.trend.points}
-          totalMinor={initialData.trend.totalMinor}
-          growthPct={initialData.trend.growthPct}
-        />
-
-        {/* Bottom 3-Column Row: Upcoming Games, Affiliate Program, Top Affiliates */}
-        <div className="grid gap-4 lg:grid-cols-3">
+        {/* ROW 4: Bottom Commercial Widgets (equal 3 x 4 cols) */}
+        <div className="col-span-12 min-w-0 lg:col-span-4">
           <UpcomingGamesWidget
             locale={locale}
             games={initialData.upcomingGamesAndEvents}
             academies={initialData.academies}
           />
+        </div>
+        <div className="col-span-12 min-w-0 lg:col-span-4">
           <AffiliateOverviewWidget locale={locale} />
+        </div>
+        <div className="col-span-12 min-w-0 lg:col-span-4">
           <TopAffiliatesWidget locale={locale} />
+        </div>
+
+        {/* Compact sync footer */}
+        <div className="col-span-12 flex items-center justify-between text-[11px] text-muted-foreground">
+          <span dir="ltr">{initialData.today} · {t("hero.dubaiTime")}</span>
+          <span>{t("hero.syncedAt", { time: lastUpdatedLabel })}</span>
         </div>
       </div>
 
-      {/* Persistent Collapsible Right-Side Al Wasl Intelligence Panel */}
+      {/* Collapsible Right-Side Al Wasl Intelligence Panel */}
       <IntelligencePanel
         locale={locale}
         data={initialData}
@@ -221,12 +227,12 @@ export function ExecutiveDashboard({ locale, initialData, permissions }: Executi
         onFocusOccupancy={() => pitchSectionRef.current?.scrollIntoView({ behavior: "smooth" })}
       />
 
-      {/* Mobile / Tablet floating trigger for Al Wasl Intelligence drawer */}
+      {/* Floating AI trigger below 2xl */}
       <button
         type="button"
         onClick={() => setAiMobileOpen(true)}
         aria-label={t("ai.title")}
-        className="fixed bottom-5 end-5 z-30 inline-flex h-11 items-center gap-2 rounded-full bg-brand px-4 text-xs font-bold text-brand-foreground shadow-lg hover:bg-brand-hover xl:hidden"
+        className="fixed bottom-5 end-5 z-30 inline-flex h-10 items-center gap-2 rounded-full bg-brand px-4 text-xs font-bold text-brand-foreground shadow-lg hover:bg-brand-hover 2xl:hidden"
       >
         <SparklesIcon className="size-4" aria-hidden />
         <span>{t("ai.shortTitle")}</span>

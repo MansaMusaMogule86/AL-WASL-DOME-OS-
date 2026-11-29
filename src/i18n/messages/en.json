@@ -137,8 +137,24 @@
   "home": {
     "title": "Al Wasl Dome",
     "subtitle": "Operations platform for Al Wasl Dome, Dubai.",
+    "locationBadge": "Al Jaddaf, Dubai · Indoor Football & Sports Operations",
     "staffSignIn": "Staff sign in",
-    "notice": "Online booking for customers will open in a later release."
+    "mfaNotice": "MFA-protected staff portal",
+    "notice": "Online booking for customers will open in a later release.",
+    "pillars": {
+      "operations": {
+        "title": "Live Pitch Operations",
+        "body": "Authoritative scheduling, availability, and shared Full Dome conflict control."
+      },
+      "academies": {
+        "title": "Academy Management",
+        "body": "Centralized directory, branding, contacts, and verified partner records."
+      },
+      "facilities": {
+        "title": "Executive Oversight",
+        "body": "Real-time occupancy, utilization, and bilingual English & Arabic RTL operations."
+      }
+    }
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -868,6 +884,7 @@
         "unavailable": "N/A"
       },
       "facilityCol": "Facility",
+      "timeCol": "Time",
       "noSlots": "No schedule slots configured for this date.",
       "noMatchingBookings": "No bookings match the selected view and filters.",
       "drawerTitle": "Booking details",

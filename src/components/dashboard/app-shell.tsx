@@ -222,12 +222,12 @@ export function AppShell({ locale, nav, academies = [], organizationName, roleNa
       {/* Sidebar — black in every theme */}
       <aside
         className={cn(
-          "fixed inset-y-0 start-0 z-40 flex w-[264px] flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200 lg:sticky lg:top-0 lg:h-dvh",
-          collapsed && "lg:w-[72px]",
+          "fixed inset-y-0 start-0 z-40 flex w-[240px] flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200 lg:sticky lg:top-0 lg:h-dvh",
+          collapsed && "lg:w-[68px]",
           mobileOpen ? "flex" : "hidden lg:flex",
         )}
       >
-        <div className={cn("flex h-16 shrink-0 items-center border-b border-sidebar-border px-4", collapsed && "lg:justify-center lg:px-2")}>
+        <div className={cn("flex h-14 shrink-0 items-center border-b border-sidebar-border px-3.5", collapsed && "lg:justify-center lg:px-2")}>
           <Brand collapsed={collapsed} onDark />
         </div>
         <nav aria-label={t("main")} className="flex-1 overflow-y-auto px-2 py-3 [scrollbar-color:var(--sidebar-accent)_transparent]">
@@ -263,7 +263,7 @@ export function AppShell({ locale, nav, academies = [], organizationName, roleNa
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur sm:px-5">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur sm:px-4">
           <button
             type="button"
             className="rounded-control p-2 hover:bg-muted lg:hidden"
@@ -384,7 +384,7 @@ export function AppShell({ locale, nav, academies = [], organizationName, roleNa
           </div>
         </header>
 
-        <main id="main" tabIndex={-1} className="flex-1 px-4 py-4 sm:px-5 lg:px-6">
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 p-3 sm:p-4">
           {children}
         </main>
       </div>

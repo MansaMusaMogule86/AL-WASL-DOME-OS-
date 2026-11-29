@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { AcademyLogo } from "@/components/academies/academy-logo";
+import { shortFacilityLabel } from "@/components/dashboard/executive/labels";
 import { Button } from "@/components/ui/button";
 import { Badge, Panel } from "@/components/ui/primitives";
 import { formatDateTime } from "@/lib/dates";
@@ -37,17 +38,17 @@ export function UpcomingGamesWidget({
     isCurrencyCode(cur) ? formatMoney(money(BigInt(minor), cur), locale) : `${minor} ${cur}`;
 
   return (
-    <Panel aria-labelledby="games-widget-heading" className="flex flex-col justify-between gap-3 p-4">
+    <Panel aria-labelledby="games-widget-heading" className="flex h-full flex-col justify-between gap-3 p-3.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <TrophyIcon className="size-4 text-brand" aria-hidden />
-          <h2 id="games-widget-heading" className="text-sm font-semibold">
+          <h2 id="games-widget-heading" className="text-[15px] font-semibold">
             {t("widgets.upcomingGames")}
           </h2>
         </div>
         <Link
           href={`/${locale}/app/facilities`}
-          className="inline-flex items-center gap-0.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+          className="inline-flex items-center gap-0.5 whitespace-nowrap text-xs font-medium text-muted-foreground hover:text-foreground"
         >
           {t("widgets.viewAll")}
           <ArrowUpRightIcon className="size-3.5" aria-hidden />
@@ -55,50 +56,37 @@ export function UpcomingGamesWidget({
       </div>
 
       {games.length === 0 ? (
-        <div className="grid gap-2.5 rounded-control border border-dashed bg-surface p-3.5 text-xs">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-medium text-foreground">{t("widgets.gamesEmptyTitle")}</span>
-            <Badge tone="neutral">{t("readiness.nativeTicketing")}</Badge>
-          </div>
+        <div className="grid flex-1 place-content-center gap-1.5 rounded-control border border-dashed bg-surface p-3.5 text-center text-xs">
+          <span className="font-medium text-foreground">{t("widgets.gamesEmptyTitle")}</span>
           <p className="text-muted-foreground">{t("widgets.gamesEmptyBody")}</p>
         </div>
       ) : (
         <ul className="grid gap-2">
           {games.map((g) => (
-            <li key={g.id} className="flex items-center justify-between gap-3 rounded-control border bg-surface p-2.5 text-xs">
+            <li key={g.id} className="flex items-center justify-between gap-2 rounded-control border bg-surface p-2 text-xs">
               <div className="grid min-w-0 gap-0.5">
                 <span className="truncate font-semibold">{g.contactName ?? g.reference}</span>
                 <span className="truncate text-muted-foreground">
-                  {locale === "ar" ? g.resource.nameAr : g.resource.nameEn} · <span dir="ltr">{dtFmt(g.start)}</span>
+                  {shortFacilityLabel(g.resource.nameEn, g.resource.nameAr, locale)} · <span dir="ltr">{dtFmt(g.start)}</span>
                 </span>
               </div>
-              <div className="grid shrink-0 justify-items-end gap-0.5">
-                <span className="font-mono font-semibold tabular" dir="ltr">
-                  {moneyFmt(g.price.amountMinor, g.price.currency)}
-                </span>
-                <Badge tone="brand">{g.kind}</Badge>
-              </div>
+              <span className="shrink-0 font-mono font-semibold tabular-nums" dir="ltr">
+                {moneyFmt(g.price.amountMinor, g.price.currency)}
+              </span>
             </li>
           ))}
         </ul>
       )}
 
-      {/* Compact academy strip with real AcademyLogos */}
       {academies.length > 0 ? (
-        <div className="grid gap-2 border-t pt-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-muted-foreground">{t("widgets.activeAcademies")}</span>
-            <Link href={`/${locale}/app/academies/directory`} className="font-medium hover:underline">
-              {academies.length}
-            </Link>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {academies.slice(0, 7).map((a) => (
+        <div className="flex items-center justify-between gap-2 border-t pt-2.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto">
+            {academies.slice(0, 6).map((a) => (
               <Link
                 key={a.id}
                 href={`/${locale}/app/academies/${a.id}`}
                 title={locale === "ar" && a.nameAr ? a.nameAr : a.nameEn}
-                className="rounded-control transition-transform hover:scale-105"
+                className="shrink-0 rounded-control transition-transform hover:scale-105"
               >
                 <AcademyLogo
                   academyId={a.id}
@@ -112,46 +100,35 @@ export function UpcomingGamesWidget({
               </Link>
             ))}
           </div>
+          <Link href={`/${locale}/app/academies/directory`} className="shrink-0 whitespace-nowrap text-xs font-medium text-muted-foreground hover:text-foreground">
+            {academies.length} {t("hero.academies")}
+          </Link>
         </div>
       ) : null}
     </Panel>
   );
 }
 
+/** Compact Affiliate Program card: single honest readiness state + primary actions (no 6 empty boxes). */
 export function AffiliateOverviewWidget({ locale }: { locale: "en" | "ar" }) {
   const t = useTranslations("executive");
 
-  const metrics = [
-    "activeAffiliates",
-    "referredBookings",
-    "attributedRevenue",
-    "pendingCommissions",
-    "approvedCommissions",
-    "paidCommissions",
-  ] as const;
-
   return (
-    <Panel aria-labelledby="affiliate-widget-heading" className="flex flex-col justify-between gap-3 p-4">
+    <Panel aria-labelledby="affiliate-widget-heading" className="flex h-full flex-col justify-between gap-3 p-3.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <HandshakeIcon className="size-4 text-brand" aria-hidden />
-          <h2 id="affiliate-widget-heading" className="text-sm font-semibold">
+          <h2 id="affiliate-widget-heading" className="text-[15px] font-semibold">
             {t("widgets.affiliateProgram")}
           </h2>
         </div>
         <Badge tone="neutral">{t("readiness.pending")}</Badge>
       </div>
 
-      <dl className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-        {metrics.map((m) => (
-          <div key={m} className="grid gap-0.5 rounded-control border bg-surface p-2.5">
-            <dt className="truncate text-[11px] text-muted-foreground">{t(`widgets.affiliateMetrics.${m}`)}</dt>
-            <dd className="font-mono text-base font-bold text-muted-foreground tabular">—</dd>
-          </div>
-        ))}
-      </dl>
-
-      <p className="text-[11px] text-muted-foreground">{t("widgets.affiliateReadinessNote")}</p>
+      <div className="grid flex-1 place-content-center gap-1.5 rounded-control border border-dashed bg-surface p-3.5 text-center text-xs">
+        <span className="font-medium text-foreground">{t("widgets.affiliateProgram")}</span>
+        <p className="text-muted-foreground">{t("widgets.affiliateReadinessNote")}</p>
+      </div>
 
       <div className="flex flex-wrap gap-1.5">
         <Button type="button" variant="brand" size="sm" disabled title={t("widgets.affiliateReadinessNote")} className="h-7 gap-1 text-xs">
@@ -177,14 +154,13 @@ export function AffiliateOverviewWidget({ locale }: { locale: "en" | "ar" }) {
 export function TopAffiliatesWidget({ locale }: { locale: "en" | "ar" }) {
   const t = useTranslations("executive");
   const [period, setPeriod] = useState<"today" | "week" | "month">("month");
-  const [metric, setMetric] = useState<"revenue" | "bookings" | "commission">("revenue");
 
   return (
-    <Panel aria-labelledby="top-affiliates-heading" className="flex flex-col justify-between gap-3 p-4">
+    <Panel aria-labelledby="top-affiliates-heading" className="flex h-full flex-col justify-between gap-3 p-3.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <AwardIcon className="size-4 text-brand" aria-hidden />
-          <h2 id="top-affiliates-heading" className="text-sm font-semibold">
+          <h2 id="top-affiliates-heading" className="text-[15px] font-semibold">
             {t("widgets.topAffiliates")}
           </h2>
         </div>
@@ -206,27 +182,10 @@ export function TopAffiliatesWidget({ locale }: { locale: "en" | "ar" }) {
         </div>
       </div>
 
-      <div className="flex gap-1 text-[11px]">
-        {(["revenue", "bookings", "commission"] as const).map((m) => (
-          <button
-            key={m}
-            type="button"
-            onClick={() => setMetric(m)}
-            aria-pressed={metric === m}
-            className={cn(
-              "rounded-control border px-2 py-0.5 font-medium",
-              metric === m ? "border-brand bg-brand/15 text-foreground" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {t(`widgets.sortBy.${m}`)}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid flex-1 place-content-center gap-2 rounded-control border border-dashed bg-surface p-4 text-center text-xs">
+      <div className="grid flex-1 place-content-center gap-1.5 rounded-control border border-dashed bg-surface p-3.5 text-center text-xs">
         <p className="font-medium text-foreground">{t("widgets.topAffiliatesEmptyTitle")}</p>
         <p className="text-muted-foreground">{t("widgets.topAffiliatesEmptyBody")}</p>
-        <Link href={`/${locale}/app/readiness`} className="mx-auto mt-1 text-xs font-medium underline">
+        <Link href={`/${locale}/app/readiness`} className="mx-auto mt-0.5 text-xs font-medium underline">
           {t("widgets.viewReadiness")}
         </Link>
       </div>

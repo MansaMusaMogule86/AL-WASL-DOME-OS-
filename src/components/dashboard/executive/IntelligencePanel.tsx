@@ -377,16 +377,16 @@ export function IntelligencePanel({
 
   return (
     <>
-      {/* Desktop collapsible right rail */}
+      {/* Desktop collapsible right rail — auto-collapses to drawer below 2xl (1536px) so laptop workspaces stay spacious */}
       <aside
         aria-label={t("ai.title")}
         className={cn(
-          "hidden shrink-0 xl:block",
-          collapsed ? "w-11" : "w-[312px]",
+          "hidden shrink-0 2xl:block",
+          collapsed ? "w-11" : "w-[292px]",
         )}
       >
         {collapsed ? (
-          <div className="sticky top-20 flex flex-col items-center gap-2 rounded-panel border bg-surface-raised p-1.5">
+          <div className="sticky top-[72px] flex flex-col items-center gap-2 rounded-panel border bg-surface-raised p-1.5">
             <button
               type="button"
               onClick={onToggleCollapse}
@@ -399,19 +399,19 @@ export function IntelligencePanel({
             <SparklesIcon className="size-4 text-brand" aria-hidden />
           </div>
         ) : (
-          <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-panel border bg-surface-raised p-3.5">
+          <div className="sticky top-[72px] max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-panel border bg-surface-raised p-3.5">
             {panelBody}
           </div>
         )}
       </aside>
 
-      {/* Mobile / tablet slide-over drawer */}
+      {/* Mobile / laptop slide-over drawer */}
       {mobileOpen ? (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={t("ai.title")}
-          className="fixed inset-0 z-50 flex justify-end bg-black/60 xl:hidden"
+          className="fixed inset-0 z-50 flex justify-end bg-black/60 2xl:hidden"
         >
           <div className="h-full w-full max-w-sm overflow-y-auto border-s bg-popover p-4 shadow-2xl">
             {panelBody}

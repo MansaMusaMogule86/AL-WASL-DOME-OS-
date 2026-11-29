@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 import { Providers } from "@/components/providers";
 import { directionOf, isLocale, LOCALES } from "@/i18n/config";
 import { BUSINESS_TIME_ZONE } from "@/lib/dates";
-import { siteUrl } from "@/lib/site";
+import { OG_IMAGE, siteUrl } from "@/lib/site";
 
 const latin = Inter({ subsets: ["latin"], variable: "--font-latin", display: "swap" });
 const arabic = IBM_Plex_Sans_Arabic({
@@ -27,13 +27,36 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common");
+  const th = await getTranslations("home");
+  const title = t("appName");
+  const description = th("subtitle");
   return {
-    title: { default: t("appName"), template: `%s · ${t("appName")}` },
+    title: { default: title, template: `%s · ${title}` },
+    description,
     robots: { index: false, follow: false },
     metadataBase: siteUrl(),
-    applicationName: t("appName"),
-    // favicon.ico, apple-icon.png and manifest.ts in src/app are picked up by Next.js file conventions.
-    openGraph: { siteName: t("appName"), type: "website" },
+    applicationName: title,
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/branding/icon-192.png", type: "image/png", sizes: "192x192" },
+        { url: "/branding/icon-512.png", type: "image/png", sizes: "512x512" },
+      ],
+      apple: [{ url: "/branding/icon-192.png", type: "image/png", sizes: "192x192" }],
+    },
+    openGraph: {
+      siteName: title,
+      title,
+      description,
+      type: "website",
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [OG_IMAGE.url],
+    },
   };
 }
 
