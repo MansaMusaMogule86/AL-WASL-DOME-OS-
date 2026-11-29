@@ -15,6 +15,7 @@ _Last updated: 2026-11-29 (in-app notification centre, D-049; Phase 02 awaiting 
 | 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
 
 ## In-app notification centre (2026-11-29) — evidence
+**Full gate `pnpm verify` PASS on `2ab55a6`** (unit 251, DB 190 × plain PG / real Supabase / pooler, E2E 28, gitleaks clean).
 Owner-authorized exception (D-049). Migration `20261129001400_notifications.sql`; notifications are derived from
 `audit_logs` by one trigger, so no existing module changed. Recorded here before the full gate re-run below it.
 - DB (plain PostgreSQL 17): `notifications` **11/11** — fan-out by permission, actor excluded, held → confirmed, cancel
