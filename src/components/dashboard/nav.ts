@@ -64,7 +64,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   {
     key: "operations",
     items: [
-      planned("calendar", "calendar", "03"),
+      live("calendar", "calendar", "/app/calendar", "bookings.read", "c"),
       planned("reservations", "reservations", "03"),
       live("facilities", "facilities", "/app/facilities", "bookings.read", "f"),
       planned("blocks", "blocks", "03"),

@@ -79,7 +79,7 @@ the gate must be re-run on Node 22 before sign-off.
 | Full Dome ↔ pitch conflict at DB level | — | exclusion constraint on per-unit allocations + advisory locks (D-002, D-038) | `booking_resource_allocations` | — | race + overlap tests | Implemented (mechanism) · **Blocked B-02** (real mapping unconfirmed; demo layout only) | 02 |
 | Maintenance blocks | **API only** `POST /api/v1/blocks` | `create_booking(kind='maintenance')` | `bookings` | `operations.blocks` | `booking-engine` | Partial — no UI | 03 |
 | Recurring bookings (preview + create) | **API only** | `preview_recurring`, `create_recurring` | `recurring_bookings` | `bookings.recurring` | `booking-engine` | Partial — no UI | 03 |
-| **Booking calendar (day/week, resource columns, drawer, quick-book, search)** | — | engine exists | existing | existing | — | **Planned — Phase 03; gated** (CLAUDE.md: no Phase 03 before Phase 02 sign-off) | 03 (B) |
+| **Booking calendar (day/week, resource columns, drawer, quick-book)** | `/app/calendar` | engine (read via `get_availability`, write via `/api/v1/bookings*`) | existing | `bookings.read` / `.create` / `.modify` / `.cancel` | unit `booking-calendar` (16), db `booking-calendar` (10), rendered QA | **Implemented on DEMO layout** (module 01, D-046) · search → module 08 CRM · production blocked by B-02 | 03 (B) |
 | Bulk bookings | — | — | — | — | — | Planned | 03 |
 | Reception check-in (incl. QR) | — | `transition_booking → checked_in` exists | `bookings` | `bookings.modify` | engine only | Partial (state only) | 03 |
 | Booking ↔ customer link | — | — | needs `customers`, `bookings.customer_id` (D-040) | — | — | Planned | 03 |

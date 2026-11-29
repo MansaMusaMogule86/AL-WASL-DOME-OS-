@@ -284,6 +284,7 @@ finance, before games) and specified now in `AFFILIATE_COMMISSION_SPEC.md` (enti
 `commission_rule_versions` and `payout_items` added, `affiliate_audit_events` folded into `audit_logs`). No migration until
 Phase 04 provides payments/refunds — the eligible base must come from collected money, not booking prices.
 The booking calendar remains Phase 03 and is **not started**: CLAUDE.md forbids Phase 03 before Phase 02 sign-off (B-02).
+_Superseded 2026-11-29 by D-046 (owner-authorized exception: calendar on the DEMO layout)._
 Phase 05 (public website) is not in the brief's sequence; placement is an open owner decision.
 
 ### D-044 Brand assets (2026-11-29)
@@ -317,3 +318,25 @@ guarded against formula injection). Research data lives in `docs/research/academ
 reservations or invoices, and rows inherit the organization's `is_demo`.
 Implementation note: Drizzle `sql` expands JS arrays to "($1,$2)", not arrays — array columns go through
 `src/lib/pg-array.ts` literals (found by a live API check; covered by unit + DB tests).
+
+### D-046 Booking calendar (implementation module 01) ahead of Phase 02 sign-off (2026-11-29)
+**Context:** the implementation library (`docs/implementation/`, module 01) asks for the dedicated reception booking
+calendar on the authorized DEMO layout. CLAUDE.md allowed one Phase 03 exception (academy directory, D-045) and D-043 kept
+the calendar gated on B-02. The owner explicitly authorized this exception on 2026-11-29. **Decision:** the booking calendar
+(roadmap batch B, first half) is built now against the DEMO facility layout. It is a **read model + staff UI over the existing
+engine only**: no migration, no new table, no second availability engine. Reads go through `listResources`,
+`get_availability` and `listBookings` as the current user (RLS); writes go through the existing `/api/v1/bookings`,
+`/api/v1/bookings/{id}/transition` routes and therefore `app.create_booking` / `app.transition_booking`. B-02 still blocks
+Phase 02 sign-off and any production use; customer CRM (the other half of batch B) and academy batch B stay gated.
+**Shape:** `/[locale]/app/calendar` (`bookings.read`). Day view = time rows × one column per active resource (single-unit
+resources before combined ones, facility order from data); week view = 7 day columns for one resource. Rows are minutes from
+the business-day start (Asia/Dubai) at the smallest slot length shown, so 30- and 60-minute resources share one grid and a
+60-minute slot spans two rows; only engine slot starts are clickable, and the duration picker offers only slot multiples
+within min/max whose slots are all available (advisory; the engine re-checks). "Booked" slots without an own booking are
+explained via shared physical units ("Blocked · Pitch 1" on the Full Dome and vice versa). Expired holds and cancelled/expired
+bookings are not drawn (same predicate as the engine). Date, view, facility and status filter live in the URL. Status filter
+dims non-matching bookings instead of removing them, so the grid never reflows. Booking creation uses one idempotency key
+per draft (double submit cannot double-book); errors show translated messages keyed by the API problem `code`, never server
+text. Data refreshes every 60 s unless a dialog is open. Pure logic in `src/modules/bookings/calendar.ts` (unit-tested);
+loader `src/modules/bookings/server/calendar.ts`. The overview preview now links to the full calendar; its default booking
+kind was the invalid `private` (every default create returned 422) and is now `customer`.

@@ -120,7 +120,7 @@ export function LiveBookingCalendar({
   const [busyAction, setBusyAction] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const [draftKind, setDraftKind] = useState<string>("private");
+  const [draftKind, setDraftKind] = useState<string>("customer");
   const [draftContactName, setDraftContactName] = useState<string>("");
   const [draftContactPhone, setDraftContactPhone] = useState<string>("");
   const [draftNotes, setDraftNotes] = useState<string>("");
@@ -322,10 +322,10 @@ export function LiveBookingCalendar({
           />
 
           <Link
-            href={`/${locale}/app/facilities?date=${snapshot.date}`}
+            href={`/${locale}/app/calendar?date=${snapshot.date}`}
             className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-control border px-2 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            <span>{t("trend.report")}</span>
+            <span>{t("calendar.fullCalendar")}</span>
             <ArrowUpRightIcon className="size-3" aria-hidden />
           </Link>
         </div>
@@ -695,7 +695,7 @@ export function LiveBookingCalendar({
 
               <Field label={t("calendar.bookingKind")} htmlFor="cb-kind">
                 <Select id="cb-kind" value={draftKind} onChange={(e) => setDraftKind(e.target.value)}>
-                  <option value="private">{t("calendar.legend.private")}</option>
+                  <option value="customer">{t("calendar.legend.private")}</option>
                   <option value="academy">{t("calendar.legend.academy")}</option>
                   <option value="game">{t("calendar.legend.game")}</option>
                   <option value="event">{t("calendar.legend.event")}</option>

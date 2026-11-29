@@ -9,7 +9,7 @@ Gap analysis: `docs/IMPLEMENTATION_GAP_MATRIX.md`.
 | Batch | Scope | Phase(s) | State |
 |---|---|---|---|
 | A | Dashboard shell, navigation registry, owner overview | 01 upgrade | **Done** (D-041, D-042) |
-| B | Reception booking calendar, customer CRM | 03 | Gated: Phase 02 sign-off (B-02) |
+| B | Reception booking calendar, customer CRM | 03 | Calendar **done on the DEMO layout** (module 01, D-046); customer CRM gated: Phase 02 sign-off (B-02) |
 | Academy A | Academy directory, contacts, verification, profiles, navigation | 03 (directory only) | **Done** (D-045) |
 | Academy B | Academy contracts, recurring academy bookings, academy calendar, conflict validation | 03 | Gated: Phase 02 sign-off (B-02) |
 | Academy C | Academy billing, statements, performance reporting | 04 | after finance gate |

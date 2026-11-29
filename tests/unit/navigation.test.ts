@@ -49,12 +49,12 @@ describe("navigation registry (D-041)", () => {
 
   it("receptionist sees only permitted live modules and no planned items", () => {
     const nav = visibleNav(grants("receptionist"));
-    expect(keys(nav).sort()).toEqual([...ACADEMY_LIVE, "facilities", "overview"].sort());
+    expect(keys(nav).sort()).toEqual([...ACADEMY_LIVE, "calendar", "facilities", "overview"].sort());
   });
 
   it("accountant and auditor get audit but no staff management beyond their grants", () => {
-    expect(keys(visibleNav(grants("accountant"))).sort()).toEqual([...ACADEMY_LIVE, "audit", "facilities", "overview"].sort());
-    expect(keys(visibleNav(grants("auditor"))).sort()).toEqual([...ACADEMY_LIVE, "audit", "facilities", "overview", "staff"].sort());
+    expect(keys(visibleNav(grants("accountant"))).sort()).toEqual([...ACADEMY_LIVE, "audit", "calendar", "facilities", "overview"].sort());
+    expect(keys(visibleNav(grants("auditor"))).sort()).toEqual([...ACADEMY_LIVE, "audit", "calendar", "facilities", "overview", "staff"].sort());
   });
 
   it("academy pages require academies.read", () => {
