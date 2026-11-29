@@ -59,7 +59,7 @@ export function ExecutiveKpiCard({
           <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-control border bg-surface text-foreground">
             {icon}
           </span>
-          <dt className="truncate whitespace-nowrap text-[11px] font-medium text-muted-foreground 2xl:text-xs">{label}</dt>
+          <span className="truncate whitespace-nowrap text-[11px] font-medium text-muted-foreground 2xl:text-xs">{label}</span>
         </div>
         <span
           title={tooltip}
@@ -71,9 +71,9 @@ export function ExecutiveKpiCard({
       </div>
 
       <div className="flex min-w-0 items-baseline justify-between gap-1.5">
-        <dd className="min-w-0 whitespace-nowrap text-[20px] font-bold leading-none tracking-tight tabular-nums xl:text-[16px] 2xl:text-[19px]">
+        <p className="min-w-0 whitespace-nowrap text-[20px] font-bold leading-none tracking-tight tabular-nums xl:text-[16px] 2xl:text-[19px]">
           {value}
-        </dd>
+        </p>
         {growthPct != null ? (
           <span
             className={cn(
@@ -139,7 +139,8 @@ export function ExecutiveKpiGrid({ locale, data }: ExecutiveKpiGridProps) {
     : `${k.bookedValue.amountMinor} ${k.bookedValue.currency}`;
 
   return (
-    <dl
+    <div
+      role="group"
       aria-label={t("kpis.ariaLabel")}
       data-tour="kpi-grid"
       className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6"
@@ -211,6 +212,6 @@ export function ExecutiveKpiGrid({ locale, data }: ExecutiveKpiGridProps) {
         tooltip={t("kpis.gamesEventsTooltip")}
         href={`/${locale}/app/facilities`}
       />
-    </dl>
+    </div>
   );
 }

@@ -90,7 +90,8 @@ if [ "$QUICK" = 0 ]; then
     # Containers resuming after a Docker restart briefly report "not ready: starting"; retry before failing.
     local attempt
     for attempt in 1 2 3 4 5 6; do
-      $SB start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,postgres-meta && return 0
+      $SB start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,postgres-meta \
+        && $SB migration up --local && return 0 # a stack that was already running does not pick up new migrations
       echo "supabase start attempt $attempt failed; retrying in 10 s"
       sleep 10
     done

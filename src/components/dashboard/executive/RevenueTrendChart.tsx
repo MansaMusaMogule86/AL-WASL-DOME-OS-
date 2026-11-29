@@ -162,7 +162,7 @@ export function RevenueTrendChart({
 
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          role="img"
+          role="group" /* not "img": it contains focusable data points (axe nested-interactive) */
           aria-label={t("trend.ariaLabel")}
           className="h-full min-h-[168px] w-full overflow-visible"
           preserveAspectRatio="none"
