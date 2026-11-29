@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { BRANDING, DOME_HERO_IMAGE, OG_IMAGE } from "@/lib/site";
 
 const src = (p: string) => readFileSync(p, "utf8");
-const PUBLIC_AND_AUTH = ["src/app/[locale]/page.tsx", "src/app/[locale]/(auth)/layout.tsx"];
+const ENTRY = "src/app/[locale]/page.tsx";
+const PUBLIC_AND_AUTH = [ENTRY, "src/app/[locale]/(auth)/layout.tsx"];
 
 describe("branding assets", () => {
   it("uses the fixed assignments", () => {
@@ -24,11 +25,21 @@ describe("branding assets", () => {
   });
 
   it("public landing and auth layout render the OG artwork, never the Dome photo", () => {
-    expect(src(PUBLIC_AND_AUTH[0]!)).toContain("BRANDING.landingArtwork");
     expect(src(PUBLIC_AND_AUTH[1]!)).toContain("BRANDING.authenticationArtwork");
     for (const f of PUBLIC_AND_AUTH) {
       expect(src(f), f).not.toMatch(/DOME_HERO_IMAGE|dashboardHero|al-wasl-dome-interior/);
     }
+  });
+
+  it("there is no landing page: /{locale} only routes through the staff gate", () => {
+    const s = src(ENTRY);
+    expect(s).toContain("requireStaff(locale)");
+    expect(s).toMatch(/redirect\(`\/\$\{locale\}\/app`\)/);
+    expect(s).not.toMatch(/<Image|<main|<h1/);
+  });
+
+  it("auth layout is a single centred column, not the superseded split screen", () => {
+    expect(src(PUBLIC_AND_AUTH[1]!)).not.toMatch(/grid-cols|border-s/);
   });
 
   it("the dashboard hero keeps the Dome photo", () => {

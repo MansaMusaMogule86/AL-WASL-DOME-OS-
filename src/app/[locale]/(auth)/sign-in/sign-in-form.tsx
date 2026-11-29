@@ -36,7 +36,7 @@ export function SignInForm({ locale, next }: { locale: string; next?: string }) 
           <Label htmlFor="password">{t("password")}</Label>
           <Link
             href={`/${locale}/reset-password`}
-            className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            className="-my-3 inline-block py-3 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
           >
             {t("forgotPassword")}
           </Link>

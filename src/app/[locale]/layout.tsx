@@ -19,6 +19,8 @@ const arabic = IBM_Plex_Sans_Arabic({
   weight: ["400", "500", "600", "700"],
   variable: "--font-arabic",
   display: "swap",
+  // Not preloaded: 4 weights competed with the LCP artwork on phones; unicode-range fetches them only when Arabic text renders.
+  preload: false,
 });
 
 export function generateStaticParams() {

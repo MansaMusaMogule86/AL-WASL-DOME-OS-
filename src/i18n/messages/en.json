@@ -135,9 +135,7 @@
     "facilities": "Go to facilities"
   },
   "home": {
-    "title": "Al Wasl Dome",
-    "subtitle": "Operations platform for Al Wasl Dome, Dubai.",
-    "staffSignIn": "Staff sign in"
+    "subtitle": "Operations platform for Al Wasl Dome, Dubai."
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -166,7 +164,8 @@
     "passwordsDontMatch": "Passwords do not match.",
     "weakPassword": "Password does not meet the requirements.",
     "updatePassword": "Update password",
-    "backToSignIn": "Back to sign in"
+    "backToSignIn": "Back to sign in",
+    "footer": "© {year} Al Wasl Dome · Dubai"
   },
   "mfa": {
     "enrollTitle": "Set up two-factor authentication",

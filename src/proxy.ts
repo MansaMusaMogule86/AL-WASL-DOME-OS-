@@ -25,8 +25,8 @@ export async function proxy(request: NextRequest) {
   }
 
   // Not configured (e.g. `pnpm dev` without .env.local): explain instead of crashing.
-  // The public home page and the setup page itself stay reachable.
-  if (rest !== "/" && rest !== "/setup" && missingRequiredEnv().length > 0) {
+  // Only the setup page stays reachable (there is no public home page — `/{locale}` routes to sign-in).
+  if (rest !== "/setup" && missingRequiredEnv().length > 0) {
     const url = request.nextUrl.clone();
     url.pathname = `/${locale}/setup`;
     url.search = "";

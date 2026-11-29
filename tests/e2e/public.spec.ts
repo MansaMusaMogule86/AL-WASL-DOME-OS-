@@ -6,18 +6,26 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test.describe("locale negotiation", () => {
-  test("/ redirects by Accept-Language", async ({ browser }) => {
+  test("/ redirects by Accept-Language straight to sign-in (no landing page)", async ({ browser }) => {
     // The browser derives Accept-Language from its locale setting.
     for (const [locale, expected] of [
-      ["ar-AE", "/ar"],
-      ["en-GB", "/en"],
-      ["fr-FR", "/en"],
+      ["ar-AE", "/ar/sign-in"],
+      ["en-GB", "/en/sign-in"],
+      ["fr-FR", "/en/sign-in"],
     ] as const) {
       const ctx = await browser.newContext({ locale });
       const page = await ctx.newPage();
       await page.goto("/");
       expect(new URL(page.url()).pathname).toBe(expected);
       await ctx.close();
+    }
+  });
+
+  test("/en and /ar open their localized sign-in for visitors", async ({ page }) => {
+    for (const locale of ["en", "ar"] as const) {
+      await page.goto(`/${locale}`);
+      expect(new URL(page.url()).pathname).toBe(`/${locale}/sign-in`);
+      await expect(page.locator('img[src*="og-image"]')).toBeVisible();
     }
   });
 });
@@ -27,14 +35,14 @@ test.describe("Arabic RTL and English LTR", () => {
     await page.goto("/ar/sign-in");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
-    await expect(page.getByRole("heading", { name: "تسجيل الدخول" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "مرحباً بعودتك" })).toBeVisible();
     // Logical layout: the heading TEXT hugs the right edge of its card in RTL.
     const { textLeft, textRight, cardLeft, cardRight } = await page.evaluate(() => {
       const h = document.querySelector("h1")!;
       const range = document.createRange();
       range.selectNodeContents(h);
       const text = range.getBoundingClientRect();
-      const card = document.querySelector("main > div")!.getBoundingClientRect();
+      const card = document.querySelector("[data-testid=auth-card]")!.getBoundingClientRect();
       return { textLeft: text.left, textRight: text.right, cardLeft: card.left, cardRight: card.right };
     });
     expect(cardRight - textRight).toBeLessThan(textLeft - cardLeft);

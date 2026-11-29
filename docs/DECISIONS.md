@@ -340,3 +340,12 @@ per draft (double submit cannot double-book); errors show translated messages ke
 text. Data refreshes every 60 s unless a dialog is open. Pure logic in `src/modules/bookings/calendar.ts` (unit-tested);
 loader `src/modules/bookings/server/calendar.ts`. The overview preview now links to the full calendar; its default booking
 kind was the invalid `private` (every default create returned 422) and is now `customer`.
+
+### D-047 No public landing page; authentication is the entry (2026-11-29)
+**Context:** owner brief "Remove Landing Page and Unify Authentication Entry": Al Wasl Dome OS is a private CRM, not a
+marketing site. **Decision:** `/{locale}` renders nothing; it calls `requireStaff()` and redirects — visitors to
+`/{locale}/sign-in`, MFA-pending users to `/{locale}/mfa`, non-staff to `/{locale}/no-access`, authenticated staff to
+`/{locale}/app`. `/` keeps its locale negotiation in `src/proxy.ts`. No target redirects back to `/{locale}`, so no loop.
+The proxy's "home stays reachable without env" exception was removed (only `/setup` is). All auth pages share one centred
+single-column layout with `/branding/og-image.png` above the card (supersedes the split screen); the dashboard hero keeps
+`/branding/facilities/al-wasl-dome-interior.webp`. Guarded by `tests/unit/branding.test.ts` and `tests/e2e/public.spec.ts`.

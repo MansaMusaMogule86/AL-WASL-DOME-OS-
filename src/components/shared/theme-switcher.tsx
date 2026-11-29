@@ -44,7 +44,7 @@ export function ThemeSwitcher({ size = "sm", className }: { size?: "sm" | "lg"; 
             onClick={() => setTheme(mode)}
             className={cn(
               "inline-flex items-center justify-center gap-1.5 rounded-[4px] text-muted-foreground hover:text-foreground",
-              size === "lg" ? "h-9 px-3 text-sm" : "size-7",
+              size === "lg" ? "h-9 px-3 text-sm" : "size-9 sm:size-7",
               selected && "bg-brand text-brand-foreground hover:text-brand-foreground",
             )}
           >

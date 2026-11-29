@@ -68,19 +68,22 @@ If code and a document disagree, stop and reconcile: either the code is wrong or
 - Commits: conventional commits (`feat(bookings): ...`).
 - Every phase ends by updating `docs/PROJECT_STATUS.md` and relevant docs.
 
-## Branding assets (fixed — do not reverse)
+## Entry & branding assets (fixed — do not reverse; D-047)
+
+**There is no public landing / marketing page.** `/` → `/en|/ar` (proxy) → `src/app/[locale]/page.tsx`, which only routes via
+`requireStaff()`: visitors → `/{locale}/sign-in`; MFA pending → `/{locale}/mfa`; non-staff → `/{locale}/no-access`;
+fully authenticated staff → `/{locale}/app`. Never add a landing page or a "Staff sign in" intermediate step.
 
 Single source: `BRANDING` in `src/lib/site.ts`.
 
 | Where | Asset |
 |---|---|
-| Public landing (`/`, `/en`, `/ar`) — visible centrepiece, whole image on black | `/branding/og-image.png` |
-| All auth pages (sign-in, password recovery/reset, MFA enrol/verify, invitation) — shared `(auth)/layout.tsx` | `/branding/og-image.png` |
+| All auth pages — the app's entry (sign-in, password recovery/reset, MFA enrol/verify, invitation) — shared `(auth)/layout.tsx`, **single centred column**: minimal header → artwork (≈500–650px, whole) → card (max 420px, centred in the viewport) → secure-access note → footer. **No split screen** (superseded 2026-11-29) | `/branding/og-image.png` |
 | Open Graph / Twitter preview | `/branding/og-image.png` |
 | Authenticated dashboard hero ONLY | `/branding/facilities/al-wasl-dome-interior.webp` |
 | Logo | `/branding/al-wasl-logo.png` |
 
-Never use the Dome interior photo on public or auth pages; never crop, darken or regenerate the OG artwork.
+Never use the Dome interior photo on auth pages; never crop, darken or regenerate the OG artwork.
 
 ## Commands
 

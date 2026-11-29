@@ -17,7 +17,7 @@ export function siteUrl(): URL {
  * ONLY the authenticated dashboard hero uses the Dome interior photograph. Do not swap these.
  */
 export const BRANDING = {
-  landingArtwork: "/branding/og-image.png",
+  landingArtwork: "/branding/og-image.png", // no public landing page exists: `/{locale}` redirects to sign-in
   authenticationArtwork: "/branding/og-image.png",
   socialPreview: "/branding/og-image.png",
   dashboardHero: "/branding/facilities/al-wasl-dome-interior.webp",

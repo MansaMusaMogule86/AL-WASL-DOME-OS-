@@ -23,6 +23,13 @@ const recep = { email: `recep-${run}@example.com`, password: `Recep-${randomByte
 let inviteUrl = "";
 const totps = new TotpBook();
 
+// First dashboard visit opens the modal guided-tour welcome (guide feature); dismiss it like a user would.
+test.beforeEach(async ({ page }) => {
+  await page.addLocatorHandler(page.getByRole("button", { name: "Explore on My Own" }), async (button) => {
+    await button.click();
+  });
+});
+
 test.beforeAll(async () => {
   if (!enabled) return;
   const admin = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -44,7 +51,10 @@ test("owner without MFA is forced to enrol before reaching the dashboard", async
   await enrol(page, totps, "owner");
   await expect(page).toHaveURL(/\/en\/app$/);
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
-  await expect(page.getByText("Two-factor verified", { exact: true })).toBeVisible();
+  // aal2 proof (the "Two-factor verified" badge was removed in the executive dashboard redesign, 67f946b):
+  // the sensitive staff page refused at aal1 above now opens.
+  await page.goto("/en/app/staff");
+  await expect(page).toHaveURL(/\/en\/app\/staff$/);
 });
 
 test("owner invites a receptionist", async ({ page }) => {
@@ -71,8 +81,8 @@ test("receptionist accepts, enrols MFA and is limited by role", async ({ page })
 
   // Permission-aware navigation: no Staff / Audit entries for receptionists.
   const nav = page.getByRole("navigation", { name: "Main navigation" });
-  await expect(nav.getByRole("link", { name: "Overview" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Staff" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Overview", exact: true })).toBeVisible(); // "Academy overview" also exists
+  await expect(nav.getByRole("link", { name: "Staff", exact: true })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Audit log" })).toHaveCount(0);
 
   // Direct navigation is refused server-side.
