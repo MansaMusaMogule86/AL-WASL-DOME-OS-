@@ -44,6 +44,8 @@ const MAP: Record<string, ApiError> = {
   AW073: { status: 422, code: "AMOUNT_INVALID", title: "The amount is not valid for this invoice or payment." },
   // Communications, loyalty, credits (migration 2200)
   AW080: { status: 409, code: "LOYALTY_DISABLED", title: "The loyalty programme is switched off." },
+  // Affiliates & commissions (migrations 2300+)
+  AW090: { status: 409, code: "VERSION_DATE", title: "A new rule version must start after the latest one." },
   "22023": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
   "22P02": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
 };

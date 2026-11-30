@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { asCurrentUser, authorize, type StaffActor } from "@/lib/auth/actor";
+import { parseBusinessDate } from "@/lib/dates";
+import { parseMajor } from "@/lib/money";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { AFFILIATE_CATEGORIES, AFFILIATE_STATUSES, PAYOUT_METHODS } from "@/modules/affiliates/constants";
 import { localeField } from "@/modules/authentication/schemas";
@@ -22,6 +24,35 @@ const affiliateFields = {
   payoutMethod: z.enum(PAYOUT_METHODS), notes: optText(2000),
 };
 
+const date = z.string().refine((v) => { try { parseBusinessDate(v); return true; } catch { return false; } });
+const money = (allowEmpty: boolean) => z.preprocess((v) => v ?? "", z.string().trim()).transform((v, ctx) => {
+  if (v === "") { if (allowEmpty) return null; ctx.addIssue({ code: "custom", message: "money" }); return z.NEVER; }
+  try {
+    const m = parseMajor(v, "AED").amountMinor;
+    if (m <= 0n) throw new Error("non-positive");
+    return m.toString();
+  } catch { ctx.addIssue({ code: "custom", message: "money" }); return z.NEVER; }
+});
+/** "5" / "2.5" / "12.75" percent → basis points, without floating point. */
+const percentBps = z.preprocess((v) => String(v ?? "").trim().replace(",", "."), z.union([z.literal(""), z.string().regex(/^\d{1,3}(\.\d{1,2})?$/)]))
+  .transform((v, ctx) => {
+    if (v === "") return null;
+    const [w, f = ""] = v.split(".");
+    const bps = Number(w) * 100 + Number((f + "00").slice(0, 2));
+    if (bps < 1 || bps > 10000) { ctx.addIssue({ code: "custom", message: "rate" }); return z.NEVER; }
+    return bps;
+  });
+const ruleTerms = {
+  kind: z.enum(["percentage", "fixed"]), rate: percentBps, amount: money(true), appliesTo: z.enum(["every_booking", "first_booking"]),
+  cap: money(true), minBase: money(true), effectiveFrom: date, note: optText(500),
+};
+const termsOk = (d: { kind: string; rate: number | null; amount: string | null }) => (d.kind === "percentage" ? d.rate != null : d.amount != null);
+const saveRule = (c: Ctx, rule: string | null, d: { name?: string; scope?: string; affiliateId?: string | null; category?: string | null; kind: string;
+  rate: number | null; amount: string | null; appliesTo: string; cap: string | null; minBase: string | null; effectiveFrom: string; note: string | null }) =>
+  sql`select app.save_commission_rule(${c.orgId}::uuid, ${rule}::uuid, ${d.name ?? null}, ${d.scope ?? null}, ${d.affiliateId ?? null}::uuid,
+    ${d.category ?? null}, ${d.kind}, ${d.kind === "percentage" ? d.rate : null}::int, ${d.kind === "fixed" ? d.amount : null}::bigint,
+    ${d.appliesTo}, ${d.cap}::bigint, ${d.minBase}::bigint, ${d.effectiveFrom}::date, ${d.note}) as id`;
+
 type Ctx = { actor: StaffActor; orgId: string };
 type Row = Record<string, unknown> | undefined;
 type Op = { permission: Permission; schema: z.ZodType; run: (c: Ctx, d: unknown) => SQL; ok: string; to: (r: Row, d: unknown, back: string) => string };
@@ -29,7 +60,28 @@ const op = <S extends z.ZodType>(o: { permission: Permission; schema: S; run: (c
   o as unknown as Op;
 const DIR = "app/affiliates/directory";
 
+const RULES = "app/affiliates/rules";
+const optUuid = z.preprocess((v) => v ?? "", z.union([z.literal(""), z.uuid()])).transform((v) => (v === "" ? null : v));
+
 const OPS: Record<string, Op> = {
+  "rule.create": op({
+    permission: "commissions.approve",
+    schema: z.object({ name: z.string().trim().min(2).max(80), scope: z.enum(["global", "category", "affiliate"]), affiliateId: optUuid,
+      category: z.preprocess((v) => v || null, z.enum(AFFILIATE_CATEGORIES).nullable()), ...ruleTerms })
+      .refine(termsOk).refine((d) => (d.scope !== "affiliate" || d.affiliateId) && (d.scope !== "category" || d.category)),
+    run: (c, d) => saveRule(c, null, d),
+    ok: "ruleSaved", to: () => RULES,
+  }),
+  "rule.version": op({
+    permission: "commissions.approve", schema: z.object({ ruleId: uuid, ...ruleTerms }).refine(termsOk),
+    run: (c, d) => saveRule(c, d.ruleId, d),
+    ok: "ruleVersioned", to: () => RULES,
+  }),
+  "rule.active": op({
+    permission: "commissions.approve", schema: z.object({ ruleId: uuid, active: z.enum(["0", "1"]) }),
+    run: (_c, d) => sql`select app.set_commission_rule_active(${d.ruleId}::uuid, ${d.active === "1"}) as id`,
+    ok: "saved", to: () => RULES,
+  }),
   "affiliate.create": op({
     permission: "affiliates.manage", schema: z.object(affiliateFields),
     run: (c, d) => sql`insert into app.affiliates (organization_id, display_name, category, contact_name, phone, email, payout_method, notes, created_by)

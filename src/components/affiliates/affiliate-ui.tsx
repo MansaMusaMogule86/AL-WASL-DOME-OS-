@@ -19,3 +19,9 @@ export const AFFILIATE_TONE: Record<string, StatusTone> = { active: "success", s
 export const fmtDate = (d: string, locale: "en" | "ar") =>
   new Intl.DateTimeFormat(locale === "ar" ? "ar-AE" : "en-GB", { timeZone: "Asia/Dubai", day: "numeric", month: "short", year: "numeric" })
     .format(new Date(`${d.slice(0, 10)}T12:00:00+04:00`));
+
+/** Basis points → "5%" / "2.5%" (string arithmetic only). */
+export const pct = (bps: number) => {
+  const w = Math.trunc(bps / 100), f = bps % 100;
+  return `${w}${f ? `.${String(f).padStart(2, "0").replace(/0$/, "")}` : ""}%`;
+};

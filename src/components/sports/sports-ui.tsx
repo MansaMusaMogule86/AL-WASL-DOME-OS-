@@ -50,6 +50,7 @@ export function ResourceSelect({ resources, locale, id, name = "resourceId", lab
 export function TextField({ id, label, name, required, type = "text", hint, defaultValue, className, ...rest }: {
   id: string; label: string; name: string; required?: boolean; type?: string; hint?: string; defaultValue?: string | number;
   className?: string; min?: number; max?: number; step?: number | string; placeholder?: string; maxLength?: number; dir?: "ltr" | "rtl";
+  inputMode?: "decimal" | "numeric" | "text" | "tel" | "email";
 }) {
   return (
     <div className={className}>

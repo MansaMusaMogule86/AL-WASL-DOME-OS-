@@ -1855,7 +1855,9 @@
       "creditAdded": "Credit added.",
       "creditUsed": "Credit used.",
       "creditReversed": "Entry reversed.",
-      "affiliateCreated": "Affiliate added."
+      "affiliateCreated": "Affiliate added.",
+      "ruleSaved": "Commission rule created.",
+      "ruleVersioned": "New version saved — it applies from its effective date."
     },
     "errors": {
       "generic": "Something went wrong. Nothing was changed.",
@@ -1895,7 +1897,8 @@
       "invoiceEmpty": "Add at least one line with an amount before issuing.",
       "academyMismatch": "That payment belongs to a different academy.",
       "amountInvalid": "That amount is not valid here (it may be more than what is outstanding or left).",
-      "loyaltyDisabled": "The loyalty programme is switched off."
+      "loyaltyDisabled": "The loyalty programme is switched off.",
+      "versionDate": "A new version must start after the latest one."
     },
     "reservations": {
       "title": "Reservations",
@@ -3115,6 +3118,63 @@
       "bank_transfer": "Bank transfer",
       "cash": "Cash",
       "other": "Other"
+    },
+    "rulesTitle": "Commission rules",
+    "rulesSubtitle": "What affiliates earn. Changing a rate adds a new version from a date — past commissions keep the terms they were calculated with.",
+    "rulesPrecedence": "Which rule applies: a rule for one affiliate beats a rule for their category, which beats the global rule. Inactive rules are skipped.",
+    "noRules": "No commission rules yet — create the global rule (for example 5% on every booking).",
+    "rule": "Rule",
+    "scope": "Applies to",
+    "terms": "Commission",
+    "appliesTo": "Counts",
+    "inForce": "In force since",
+    "actions": "Actions",
+    "versionN": "Version {n}",
+    "capShort": "max {cap} per booking",
+    "changesOn": "→ {terms} from {date}",
+    "startsOn": "Starts {date}",
+    "ruleActive": "Active",
+    "ruleInactive": "Inactive",
+    "newVersion": "Change terms",
+    "saveVersion": "Save new version",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "calculator": "Commission calculator",
+    "affiliate": "Affiliate",
+    "bookingAmount": "Booking amount (AED, incl. VAT)",
+    "calculate": "Calculate",
+    "previewResult": "On a {gross} booking the base is {base} (excluding VAT), so the affiliate earns {amount} under “{rule}”.",
+    "noRuleApplies": "No active rule applies to this affiliate today.",
+    "baseNote": "For now the base is the booking's recorded price excluding VAT. When online payments arrive it becomes the amount actually collected. The accountant still has to confirm the base and VAT treatment.",
+    "newRule": "New rule",
+    "ruleName": "Rule name",
+    "forCategory": "Category",
+    "onlyCategory": "Only for “category” rules",
+    "forAffiliate": "Affiliate",
+    "onlyAffiliate": "Only for “one affiliate” rules",
+    "createRule": "Create rule",
+    "kind": "Type",
+    "ratePercent": "Rate (%)",
+    "rateHint": "For percentage rules, e.g. 5 or 2.5",
+    "fixedAmount": "Fixed amount (AED)",
+    "fixedHint": "For fixed rules",
+    "cap": "Maximum per booking (AED)",
+    "minBase": "Minimum booking value (AED)",
+    "optional": "Optional",
+    "effectiveFrom": "Effective from",
+    "note": "Note",
+    "kinds": {
+      "percentage": "Percentage of the booking",
+      "fixed": "Fixed amount per booking"
+    },
+    "applies": {
+      "every_booking": "Every referred booking",
+      "first_booking": "First booking of each customer only"
+    },
+    "scopes": {
+      "global": "Everyone",
+      "category": "Category",
+      "affiliate": "One affiliate"
     }
   }
 }

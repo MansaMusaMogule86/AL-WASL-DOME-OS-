@@ -2,7 +2,7 @@
  * Drizzle mirror of the affiliate migrations (D-058, 2300+). SQL is the source of truth;
  * tests/db/schema-drift.test.ts fails on any divergence.
  */
-import { boolean, date, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, char, date, integer, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { app } from "./organizations";
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
@@ -24,4 +24,38 @@ export const affiliates = app.table("affiliates", {
   createdBy: uuid("created_by"),
   createdAt: ts("created_at").notNull(),
   updatedAt: ts("updated_at").notNull(),
+});
+
+export const commissionRules = app.table("commission_rules", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  name: text("name").notNull(),
+  scope: text("scope").notNull(),
+  affiliateId: uuid("affiliate_id"),
+  category: text("category"),
+  active: boolean("active").notNull(),
+  isDemo: boolean("is_demo").notNull(),
+  createdBy: uuid("created_by"),
+  createdAt: ts("created_at").notNull(),
+  updatedAt: ts("updated_at").notNull(),
+});
+
+export const commissionRuleVersions = app.table("commission_rule_versions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  ruleId: uuid("rule_id").notNull(),
+  version: integer("version").notNull(),
+  kind: text("kind").notNull(),
+  rateBps: integer("rate_bps"),
+  amountMinor: bigint("amount_minor", { mode: "bigint" }),
+  currency: char("currency", { length: 3 }).notNull(),
+  appliesTo: text("applies_to").notNull(),
+  capMinor: bigint("cap_minor", { mode: "bigint" }),
+  minBaseMinor: bigint("min_base_minor", { mode: "bigint" }),
+  vatBp: integer("vat_bp").notNull(),
+  effectiveFrom: date("effective_from").notNull(),
+  note: text("note"),
+  isDemo: boolean("is_demo").notNull(),
+  createdBy: uuid("created_by"),
+  createdAt: ts("created_at").notNull(),
 });

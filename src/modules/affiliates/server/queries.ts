@@ -39,3 +39,45 @@ export async function getAffiliate(actor: StaffActor, id: string) {
   const [r] = await run(actor, sql`select * from app.affiliates where id = ${id}::uuid and organization_id = ${org(actor)}`);
   return r ? toAffiliate(r) : null;
 }
+
+// ---------------------------------------------------------------- commission rules
+export interface RuleVersion {
+  id: string; version: number; kind: string; rateBps: number | null; amountMinor: string | null; currency: string; appliesTo: string;
+  capMinor: string | null; minBaseMinor: string | null; vatBp: number; effectiveFrom: string; note: string | null; createdAt: string;
+}
+export interface RuleRow {
+  id: string; name: string; scope: string; affiliateId: string | null; affiliateName: string | null; category: string | null; active: boolean;
+  versions: RuleVersion[]; current: RuleVersion | null; next: RuleVersion | null;
+}
+
+export async function listCommissionRules(actor: StaffActor, today: string): Promise<RuleRow[]> {
+  const rules = await run(actor, sql`select r.*, a.display_name from app.commission_rules r left join app.affiliates a on a.id = r.affiliate_id
+    where r.organization_id = ${org(actor)} order by r.active desc, case r.scope when 'global' then 0 when 'category' then 1 else 2 end, lower(r.name)`);
+  const versions = await run(actor, sql`select * from app.commission_rule_versions where organization_id = ${org(actor)} order by rule_id, version desc`);
+  return rules.map((r) => {
+    const vs: RuleVersion[] = versions.filter((v) => String(v.rule_id) === String(r.id)).map((v) => ({
+      id: String(v.id), version: Number(v.version), kind: String(v.kind), rateBps: v.rate_bps == null ? null : Number(v.rate_bps),
+      amountMinor: str(v.amount_minor), currency: String(v.currency), appliesTo: String(v.applies_to), capMinor: str(v.cap_minor),
+      minBaseMinor: str(v.min_base_minor), vatBp: Number(v.vat_bp), effectiveFrom: String(v.effective_from).slice(0, 10), note: str(v.note),
+      createdAt: new Date(String(v.created_at)).toISOString(),
+    }));
+    return {
+      id: String(r.id), name: String(r.name), scope: String(r.scope), affiliateId: str(r.affiliate_id), affiliateName: str(r.display_name),
+      category: str(r.category), active: Boolean(r.active), versions: vs,
+      current: vs.find((v) => v.effectiveFrom <= today) ?? null,
+      next: [...vs].reverse().find((v) => v.effectiveFrom > today) ?? null,
+    };
+  });
+}
+
+export async function affiliateOptions(actor: StaffActor) {
+  const rows = await run(actor, sql`select id, display_name, category, status from app.affiliates where organization_id = ${org(actor)}
+    order by (status = 'active') desc, lower(display_name)`);
+  return rows.map((r) => ({ id: String(r.id), name: String(r.display_name), category: String(r.category), status: String(r.status) }));
+}
+
+export async function previewCommission(actor: StaffActor, affiliateId: string, grossMinor: bigint) {
+  const [r] = await run(actor, sql`select p.*, r.name from app.preview_commission(${affiliateId}::uuid, ${grossMinor.toString()}::bigint) p
+    join app.commission_rule_versions v on v.id = p.version_id join app.commission_rules r on r.id = v.rule_id`);
+  return r ? { ruleName: String(r.name), baseMinor: String(r.base_minor), amountMinor: String(r.amount_minor) } : null;
+}
