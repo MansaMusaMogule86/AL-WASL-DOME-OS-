@@ -2,7 +2,7 @@
 
 /*
  * AL WASL DOME OS design tokens — docs/DESIGN_SYSTEM.md (D-046).
- * Identity: Al Wasl yellow #FFDD00 + black. The sidebar is black in BOTH themes.
+ * Identity: Al Wasl yellow #FFDD00 + black. The sidebar follows the theme (white in light, black in dark).
  * Yellow is a FILL (primary actions, selected navigation), never text on light surfaces (1.3:1 on white).
  * Every foreground/background pair below is asserted by tests/unit/contrast.test.ts.
  */
@@ -32,12 +32,13 @@
   --primary: #ffdd00;
   --primary-foreground: #090909;
 
-  /* Sidebar: black in every theme */
-  --sidebar: #101010;
-  --sidebar-foreground: #e4e4e7;
-  --sidebar-muted: #a1a1aa;
-  --sidebar-accent: #1d1d1f;
-  --sidebar-border: #232325;
+  /* Sidebar (light) */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #27272a;
+  --sidebar-strong: #090909;
+  --sidebar-muted: #52525b;
+  --sidebar-accent: #f0f1f3;
+  --sidebar-border: #e2e4e8;
 
   /* Semantic status (always paired with a text label) */
   --success: #067647;
@@ -85,6 +86,7 @@
   --primary-foreground: #090909;
   --sidebar: #101010;
   --sidebar-foreground: #e4e4e7;
+  --sidebar-strong: #ffffff;
   --sidebar-muted: #a1a1aa;
   --sidebar-accent: #1d1d1f;
   --sidebar-border: #232325;
@@ -123,6 +125,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-strong: var(--sidebar-strong);
   --color-sidebar-muted: var(--sidebar-muted);
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-border: var(--sidebar-border);
@@ -171,8 +174,8 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
-  /* Focus inside the black sidebar must stay visible in light mode too. */
-  .bg-sidebar :focus-visible {
+  /* Focus inside the black (dark-theme) sidebar uses the brand yellow. */
+  .dark .bg-sidebar :focus-visible {
     outline-color: var(--brand);
   }
   .tabular {

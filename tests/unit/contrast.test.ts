@@ -48,6 +48,8 @@ const pairs: [string, string, number][] = [
   ["sidebar-foreground", "sidebar", 4.5],
   ["sidebar-muted", "sidebar", 4.5],
   ["sidebar-muted", "sidebar-accent", 4.5],
+  ["sidebar-strong", "sidebar-accent", 4.5],
+  ["sidebar-foreground", "sidebar-accent", 4.5],
   ["brand-foreground", "brand-hover", 4.5],
   ["input", "background", 3], // WCAG 1.4.11: form-field boundary
   ["input", "surface", 3],

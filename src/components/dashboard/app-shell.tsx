@@ -192,7 +192,7 @@ function AppShellInner({ locale, nav, academies = [], organizationName, roleName
           <details key={section.key} open={hasLive} className={cn("group/section", collapsed && !hasLive && "lg:hidden")}>
             <summary
               className={cn(
-                "flex h-7 cursor-pointer list-none items-center gap-2 rounded-control px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-sidebar-muted hover:text-white [&::-webkit-details-marker]:hidden",
+                "flex h-7 cursor-pointer list-none items-center gap-2 rounded-control px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-sidebar-muted hover:text-sidebar-strong [&::-webkit-details-marker]:hidden",
                 collapsed && "lg:hidden",
               )}
             >
@@ -220,12 +220,12 @@ function AppShellInner({ locale, nav, academies = [], organizationName, roleName
                           title={collapsed ? label : undefined}
                           data-testid="sidebar-intelligence-trigger"
                           className={cn(
-                            "flex h-9 w-full items-center gap-3 rounded-control px-3 text-[13px] font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-white",
+                            "flex h-9 w-full items-center gap-3 rounded-control px-3 text-[13px] font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-strong",
                             collapsed && "lg:justify-center lg:px-0",
-                            aiActive && "bg-sidebar-accent text-brand",
+                            aiActive && "bg-sidebar-accent text-sidebar-strong dark:text-brand",
                           )}
                         >
-                          <Icon className="size-4 shrink-0 text-brand" aria-hidden />
+                          <Icon className="size-4 shrink-0 text-ring" aria-hidden />
                           <span className={cn("truncate", collapsed && "lg:sr-only")}>{label}</span>
                         </button>
                       </li>
@@ -256,7 +256,7 @@ function AppShellInner({ locale, nav, academies = [], organizationName, roleName
                       title={collapsed ? label : undefined}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        "flex h-9 items-center gap-3 rounded-control px-3 text-[13px] font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-white",
+                        "flex h-9 items-center gap-3 rounded-control px-3 text-[13px] font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-strong",
                         collapsed && "lg:justify-center lg:px-0",
                         active && "bg-brand text-brand-foreground hover:bg-brand-hover hover:text-brand-foreground",
                       )}
@@ -306,7 +306,7 @@ function AppShellInner({ locale, nav, academies = [], organizationName, roleName
             type="button"
             onClick={toggleSidebar}
             className={cn(
-              "hidden h-9 w-full items-center gap-3 rounded-control px-3 text-[13px] text-sidebar-muted hover:bg-sidebar-accent hover:text-white lg:flex",
+              "hidden h-9 w-full items-center gap-3 rounded-control px-3 text-[13px] text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-strong lg:flex",
               collapsed && "lg:justify-center lg:px-0",
             )}
             aria-label={collapsed ? t("expand") : t("collapse")}
