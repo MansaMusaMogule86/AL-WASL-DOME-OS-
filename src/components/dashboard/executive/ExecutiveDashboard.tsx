@@ -94,10 +94,18 @@ export function ExecutiveDashboard({ locale, initialData, permissions }: Executi
     router.push(`/${locale}/app?range=${nextRange}&date=${calendar.date}`);
   };
 
+  /** Opens the create dialog for at least the resource's minimum booking duration (a single 30-min slot is often too short). */
+  const openDraft = (draft: CreateBookingDraft | null) => {
+    if (!draft) return setCreateDraft(null);
+    const res = calendar.resources.find((r) => r.id === draft.resourceId) ?? initialData.calendar.resources.find((r) => r.id === draft.resourceId);
+    const minEnd = Date.parse(draft.start) + (res?.minDurationMinutes ?? 0) * 60_000;
+    setCreateDraft(Date.parse(draft.end) < minEnd ? { ...draft, end: new Date(minEnd).toISOString() } : draft);
+  };
+
   const handleQuickCreateBooking = () => {
     const firstOpen = initialData.liveResources.find((r) => r.nextAvailableSlot);
     if (firstOpen?.nextAvailableSlot) {
-      setCreateDraft({
+      openDraft({
         resourceId: firstOpen.id,
         start: firstOpen.nextAvailableSlot.start,
         end: firstOpen.nextAvailableSlot.end,
@@ -109,7 +117,7 @@ export function ExecutiveDashboard({ locale, initialData, permissions }: Executi
 
   const handleBookResource = (resourceId: string, start?: string, end?: string) => {
     if (start && end) {
-      setCreateDraft({ resourceId, start, end });
+      openDraft({ resourceId, start, end });
     } else {
       setSelectedResourceFilter(resourceId);
       calendarSectionRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -161,7 +169,7 @@ export function ExecutiveDashboard({ locale, initialData, permissions }: Executi
             onNavigateDate={(date, view) => void fetchCalendar(date, view)}
             loading={calendarLoading}
             createDraft={createDraft}
-            onOpenCreateDraft={setCreateDraft}
+            onOpenCreateDraft={openDraft}
             onBookingMutated={() => void handleRefresh()}
           />
         </div>
