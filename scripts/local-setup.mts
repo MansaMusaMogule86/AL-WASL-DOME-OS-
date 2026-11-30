@@ -64,6 +64,9 @@ for (let attempt = 1; attempt <= 6 && !started; attempt++) {
   }
 }
 if (!started) fail("`supabase start` failed — see the output above. Is Docker Desktop fully started?");
+// A stack that was already running keeps its old schema: apply any migrations added since (e.g. after `git pull`).
+if (!run(`${SUPABASE} migration up --local`).ok) fail("could not apply new database migrations — see the output above.");
+console.log("✔ Database schema is up to date");
 
 const status = run(`${SUPABASE} status -o env`, { capture: true });
 if (!status.ok) fail(`could not read Supabase status:\n${status.err}`);
