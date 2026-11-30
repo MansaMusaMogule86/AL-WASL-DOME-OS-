@@ -104,3 +104,18 @@ describe("member-only games", () => {
     await reg("DEMO Walk-in", "+971509990000");
   });
 });
+
+describe("demo flag everywhere (migration 1900)", () => {
+  it("bookings and teams created through the app in a DEMO organization are flagged is_demo", async () => {
+    const [org] = await admin`select is_demo from app.organizations where id = ${V.orgId}`;
+    expect(org!.is_demo).toBe(true);
+    const d = futureDate(16);
+    const b = await one<string>(q(recep, sql`select app.create_booking(${V.resources["PITCH-1"]!}::uuid, ${at(d, "18:00").toISOString()}::timestamptz,
+      ${at(d, "19:00").toISOString()}::timestamptz) as v`));
+    const t = await one<string>(q(owner, sql`insert into app.teams (organization_id, name, created_by)
+      values (${V.orgId}::uuid, 'DEMO Flag FC', ${owner}::uuid) returning id as v`));
+    const [row] = await admin`select (select is_demo from app.bookings where id = ${b}) as booking,
+                                     (select is_demo from app.teams where id = ${t}) as team`;
+    expect(row).toMatchObject({ booking: true, team: true });
+  });
+});

@@ -29,6 +29,14 @@ privileges, RLS enabled+forced, columns, constraints, policies, triggers, indexe
 are **identical** (13/13 categories). No data was read or changed. The Vercel deployment must point at this project
 (`DATABASE_URL` as `app_server`, `NEXT_PUBLIC_SUPABASE_URL` / `ANON_KEY`).
 **Full gate `pnpm verify` PASS on `09f01ae`** (unit 251, DB 240 × 3 modes, E2E 42, gitleaks clean).
+**DEMO sample content + migration 1900 (2026-11-30).** The hosted DEMO organization was loaded with DEMO content through the
+app's own functions as the DEMO owner (`scripts/demo-content.sql`: 12 customers, 2 plans + 4 memberships + an NFC card,
+packages, guardians, 48 bookings past/upcoming, 4 teams, a league with results and scorers, 3 games incl. a members-only
+one, a ticketed event, a party). It exposed a rule-12 bug: bookings, teams, competitions, events, party packages, games,
+memberships and customer packages created in a DEMO organization were stored `is_demo = false`. **Migration 1900** adds a
+trigger that flags them from the organization (only ever adds the flag; tables whose insert policy already governs
+`is_demo` — venues, facilities, pricing, academies — keep their rule) and backfills. Applied locally and to the hosted
+project; DB 241/241, `pnpm verify --quick` PASS.
 
 ## Layout fix (2026-11-30) — evidence
 Owner report: an empty strip under the sidebar on long pages. **Root cause:** the sidebar menu (~2 000 px of links) had no
