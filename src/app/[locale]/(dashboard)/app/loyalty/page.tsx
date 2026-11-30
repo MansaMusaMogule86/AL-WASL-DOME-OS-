@@ -113,7 +113,7 @@ export default async function LoyaltyPage({ searchParams }: { searchParams: Prom
         ) : null}
       </Panel>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
         <Panel>
           <h2 className="border-b p-3 font-medium">{t("leaderboard")}</h2>
           {o.leaders.length === 0 ? <p className="p-4 text-sm text-muted-foreground">{t("noMembers")}</p> : (

@@ -1850,7 +1850,7 @@
       "tooManyRows": "Too many rows in one batch.",
       "atomicRolledBack": "Nothing was created: at least one row failed. Fix the rows below, or choose to skip failing rows.",
       "sportsNotAllowed": "This is not possible in the record's current state (or you cannot edit it now).",
-      "capacityReached": "There are not enough places or tickets left.",
+      "capacityReached": "Not enough left — there aren't enough places, tickets, points or credit for this.",
       "fixturesInvalid": "Fixtures cannot be generated: check the number of teams, or they already exist.",
       "resultInvalid": "This result is not valid for this match (a knockout draw needs a penalty winner).",
       "ticketInvalid": "Unknown ticket, already used, or void.",
