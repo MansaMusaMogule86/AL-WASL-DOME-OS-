@@ -100,8 +100,9 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       live("academySchedules", "calendar", "/app/academies/schedules", "academies.read"),
       live("academyCoaches", "teams", "/app/academies/coaches", "academies.read"),
       live("academyCamps", "events", "/app/academies/camps", "academies.read"),
-      planned("academyInvoices", "payments", "04"),
-      planned("academyBalances", "reconciliation", "04"),
+      // D-055: academy billing (invoices, manually recorded payments, credit notes, balances) — no payment provider.
+      live("academyInvoices", "payments", "/app/academies/invoices", "invoices.read"),
+      live("academyBalances", "reconciliation", "/app/academies/balances", "invoices.read"),
       live("academyPerformance", "reports", "/app/academies/performance", "academies.read"),
       planned("academyComms", "inbox", "07"),
       live("academySettings", "settings", "/app/academies/settings", "academies.read"),

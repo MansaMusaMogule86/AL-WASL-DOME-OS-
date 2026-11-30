@@ -38,6 +38,18 @@ trigger that flags them from the organization (only ever adds the flag; tables w
 `is_demo` — venues, facilities, pricing, academies — keep their rule) and backfills. Applied locally and to the hosted
 project; DB 241/241, `pnpm verify --quick` PASS.
 
+## Academy billing (2026-11-30, D-055) — evidence
+Owner request: build "Invoices & payments" and "Outstanding balances". Migration 2100: invoices (draft → issued, gap-free
+`INV-YYYY-NNNNN` under a row lock, VAT per line half-up, immutable once issued), manually recorded payments (bank transfer,
+cash, card terminal, cheque — receipt `RCT-…`; reversal instead of edit), capped allocations, credit notes (`CN-…`, ≤ outstanding,
+proportional VAT), derived `invoice_summary` / `academy_balances` (aging 1–30 / 31–60 / 61–90 / 90+). Pages
+`/app/academies/invoices` (+ payments tab), `/app/academies/invoices/[id]` (printable tax invoice), `/app/academies/balances`.
+Tests: `tests/db/billing.test.ts` (7: VAT rounding, concurrent numbering, immutability, allocation caps, reversal, credit
+limits, aging, RLS/permissions); DB 249/249, unit 258/258. Applied to the hosted project and fingerprint-verified; the
+hosted DEMO organization has three fictional DEMO academies with paid, partly paid, overdue, credited and draft invoices
+(real academy names from the research directory are deliberately not billed). No payment provider (D-010 open); ⚖ VAT and
+tax-invoice fields need the accountant's confirmation before real use.
+
 ## Production slowness / crashes (2026-11-30) — root cause
 Pooler logs on the hosted project: `(EMAXCONNSESSION) max clients reached in session mode - max clients are limited to
 pool_size: 15`. Vercel's `DATABASE_URL` pointed at the Supabase pooler in **session mode (port 5432)**; each server instance

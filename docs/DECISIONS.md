@@ -490,3 +490,22 @@ for real organizations); the database functions (`is_member`, `has_permission`, 
 `tests/unit/auth-gate.test.ts` and `tests/db/demo-mfa-exempt.test.ts`. Set on the hosted DEMO organization only.
 Risk accepted by the owner: anyone with the shared password can act as the DEMO owner on DEMO data; rotate the
 password after a demo round, and never set the flag on a real organization.
+
+### D-055 Academy billing ahead of the payment provider (2026-11-30, owner request)
+The owner asked for the academy "Invoices & payments" and "Outstanding balances" pages. Decision: build the slice of
+Phase 04 that needs **no payment provider** (D-010 stays open, rule 13 untouched — nothing moves money or calls a gateway):
+- **Invoices** (migration 2100): draft → issued; lines computed in SQL (qty × unit, VAT per line half-up to the fil, 5%
+  when `organization_settings.vat_registered`, else 0); a contract with a rate pre-fills the first line (per-session =
+  booked sessions in the period). Issuing assigns a **gap-free number per type and Dubai calendar year** under a row
+  lock (`INV-2026-00001`), snapshots bill-to and supplier TRN, and locks the document (triggers refuse UPDATE/DELETE).
+- **Payments** are recorded by staff (bank transfer, cash, card terminal, cheque) with a receipt number; never edited or
+  deleted — a mistaken payment is **reversed** with a reason. **Allocations** to invoices are capped by both the
+  payment's remainder and the invoice's outstanding amount, under row locks; immutable.
+- **Credit notes** reduce the outstanding amount (≤ outstanding; VAT share proportional); immutable, numbered `CN-…`.
+- **Outstanding / aging** are derived views (`invoice_summary`, `academy_balances`), never stored.
+- Permissions: `invoices.read` (OW MG AC RC AU), `invoices.issue` (OW MG AC — also reverses payments),
+  `payments.collect` (OW MG AC RC), `credit_notes.issue` (OW MG AC).
+Not included yet (Phase 04 proper): double-entry journal postings, cash-register sessions, refunds of money out, online
+payment, POS, customer (non-academy) invoices, PDF generation beyond print-to-PDF. ⚖ VAT treatment, numbering format and
+tax-invoice fields must be confirmed by Al Wasl's accountant before real invoices are issued; until then real
+organizations should treat invoices as drafts for review.

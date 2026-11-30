@@ -13,7 +13,7 @@ Developed by Mansas Moguls for Al Wasl Dome (Dubai, UAE).
   **booking calendar** (implementation module 01, D-046) on the DEMO layout over the existing engine (no schema change),
   and the **academy operational set** (D-048: contracts as terms only, contract/camp allocation through the booking engine,
   training schedules, coaches & representatives, camps without paid registration, non-financial performance, settings).
-  Academy invoices/payments/balances (Phase 04) and communications (provider authorization) remain gated.
+  Communications (provider authorization) remain gated; academy billing was owner-authorized as D-055 (below).
   Also the **in-app notification centre** (D-049, migration 1400; derived from `audit_logs`). Email/WhatsApp/push
   delivery needs a provider + written authorization and is not built. And the **sports & events section** (D-050,
   migration 1500: games, teams, leagues, tournaments, events, ticketing, parties — every pitch through the booking
@@ -22,7 +22,8 @@ Developed by Mansas Moguls for Al Wasl Dome (Dubai, UAE).
   `organizer` role — requests need staff approval) and **customers & memberships** (D-052, migration 1700: CRM
   foundation, plans/perks, digital + NFC member cards, member desk; discounts and Wallet passes wait for Phase 04 / accounts)
   and D-053 (migration 1800: **organizers require MFA**, member-only games enforced, packages, guardians), and D-054
-  (migration 2000: a DEMO organization explicitly marked `mfa_exempt` admits staff without MFA — never a real one).
+  (migration 2000: a DEMO organization explicitly marked `mfa_exempt` admits staff without MFA — never a real one), and
+  D-055 (migration 2100: **academy billing** — invoices, manually recorded payments, credit notes, balances; no payment provider).
 - Open client decisions: D-010 payment provider, D-015 brand assets, D-016 hosting region / PDPL.
 
 ## Source of truth

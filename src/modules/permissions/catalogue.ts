@@ -35,6 +35,11 @@ export const PERMISSIONS = [
   "customers.read",
   "customers.manage",
   "memberships.manage",
+  // Academy billing (D-055)
+  "invoices.read",
+  "invoices.issue",
+  "payments.collect",
+  "credit_notes.issue",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -80,6 +85,7 @@ export const ROLE_GRANTS: Record<SystemRole, readonly Permission[]> = {
     "customers.read",
     "customers.manage",
     "memberships.manage",
+    "invoices.read", "invoices.issue", "payments.collect", "credit_notes.issue",
   ],
   manager: [
     "dashboard.access",
@@ -103,15 +109,17 @@ export const ROLE_GRANTS: Record<SystemRole, readonly Permission[]> = {
     "customers.read",
     "customers.manage",
     "memberships.manage",
+    "invoices.read", "invoices.issue", "payments.collect", "credit_notes.issue",
   ],
-  accountant: ["dashboard.access", "audit.read", "bookings.read", "academies.read", "sports.read", "customers.read"],
+  accountant: ["dashboard.access", "audit.read", "bookings.read", "academies.read", "sports.read", "customers.read", "invoices.read", "invoices.issue", "payments.collect", "credit_notes.issue"],
   receptionist: [
     "dashboard.access", "bookings.read", "bookings.create", "bookings.modify", "bookings.cancel", "academies.read",
     "sports.read", "sports.manage", "customers.read", "customers.manage", "memberships.manage",
+    "invoices.read", "payments.collect",
   ],
   operations: ["dashboard.access", "facilities.manage", "bookings.read", "operations.blocks", "academies.read", "sports.read", "sports.manage", "customers.read"],
   marketing: ["dashboard.access", "bookings.read", "academies.read", "sports.read"],
-  auditor: ["dashboard.access", "staff.read", "audit.read", "bookings.read", "academies.read", "sports.read", "customers.read"],
+  auditor: ["dashboard.access", "staff.read", "audit.read", "bookings.read", "academies.read", "sports.read", "customers.read", "invoices.read"],
   academy_rep: [],
   organizer: ["organizer.portal"],
   affiliate: [],

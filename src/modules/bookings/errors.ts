@@ -37,6 +37,11 @@ const MAP: Record<string, ApiError> = {
   AW060: { status: 409, code: "MEMBERSHIP_NOT_VALID", title: "The membership is not active or not valid today." },
   AW061: { status: 409, code: "MEMBERSHIP_OVERLAP", title: "The customer already has a membership for these dates." },
   AW062: { status: 409, code: "MEMBERS_ONLY", title: "This game is for members only." },
+  // Academy billing (migration 2100)
+  AW070: { status: 409, code: "DOCUMENT_IMMUTABLE", title: "Issued financial documents cannot be changed." },
+  AW071: { status: 422, code: "INVOICE_EMPTY", title: "An invoice needs at least one line with an amount." },
+  AW072: { status: 422, code: "ACADEMY_MISMATCH", title: "The payment and the invoice belong to different academies." },
+  AW073: { status: 422, code: "AMOUNT_INVALID", title: "The amount is not valid for this invoice or payment." },
   "22023": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
   "22P02": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
 };
