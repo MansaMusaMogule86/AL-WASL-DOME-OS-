@@ -257,7 +257,8 @@ export function LivePitchStatus({ resources, academies, locale, selectedResource
   const [selId, setSelId] = useState<string>(selectedResourceId ?? "");
   const selected = resources.find((r) => r.id === selId) ?? null;
   const timeFmt = (iso: string) => formatDateTime(new Date(iso), locale, undefined, { timeStyle: "short" });
-  const select = (id: string) => { setSelId(id); onSelectCalendarResource(id); };
+  // Selecting a pitch shows its details here; the calendar is only filtered by "Open in Calendar".
+  const select = (id: string) => setSelId((cur) => (cur === id ? "" : id));
   const cardProps = { locale, academies, now, canCreateBooking, big, onSelect: select, onBookResource };
 
   // ------------------------------------------------------------------ insights
@@ -361,7 +362,7 @@ export function LivePitchStatus({ resources, academies, locale, selectedResource
       ) : null}
 
       {/* Selected facility: details + actions */}
-      {big && selected ? (
+      {selected ? (
         <div className="grid gap-2 rounded-control border bg-surface p-3 text-xs sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" aria-live="polite">
           <div className="grid min-w-0 gap-1">
             <span className="text-sm font-semibold">{locale === "ar" ? selected.nameAr : selected.nameEn}
