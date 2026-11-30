@@ -19,6 +19,7 @@ _Last updated: 2026-11-30 (D-053: organizer MFA, member-only games, packages, gu
 | 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
 
 ## D-053 clean-up + packages & guardians (2026-11-30) — evidence
+**Full gate `pnpm verify` PASS on `953f5f5`** (unit 251, DB 240 × plain PG / real Supabase / pooler, E2E 40, gitleaks clean).
 Migration `20261130001800_mfa_organizers_packages_guardians.sql`.
 - DB (plain PostgreSQL 17): **240/240** incl. new `packages-guardians` **4/4** (sell, redeem to the balance, 10-way
   concurrent redemption → exactly 3, void, cancel, expired/future refused; guardian links, no self/circular/duplicate,
