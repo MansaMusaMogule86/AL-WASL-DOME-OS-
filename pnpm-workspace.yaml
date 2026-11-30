@@ -1,5 +1,9 @@
 # Supply-chain policy (docs/TECH_STACK.md §4): refuse versions published < 14 days ago.
 minimumReleaseAge: 20160
+# Install scripts we deliberately do not run (prebuilt binaries ship as optional dependencies; Vercel build warning).
 ignoredBuiltDependencies:
+  - '@parcel/watcher'
+  - '@swc/core'
+  - esbuild
   - sharp
   - unrs-resolver
