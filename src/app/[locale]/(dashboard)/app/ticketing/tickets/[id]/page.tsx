@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { Amount, UUID_RE } from "@/components/bookings/ops-ui";
 import { PrintButton } from "@/components/sports/print-button";
+import { TicketShare } from "@/components/sports/ticket-share";
 import { SportsStatus, WhenCell } from "@/components/sports/sports-ui";
 import { Panel } from "@/components/ui/primitives";
 import { isLocale } from "@/i18n/config";
@@ -30,9 +31,12 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="grid w-full min-w-0 justify-items-center gap-4">
-      <div className="flex w-full max-w-md items-center justify-between gap-2 print:hidden">
+      <div className="flex w-full max-w-md flex-wrap items-center justify-between gap-2 print:hidden">
         <Link href={`/${locale}/app/events/${ticket.eventId}`} className="text-sm underline-offset-4 hover:underline">← {ticket.title}</Link>
-        <PrintButton label={t("ticketing.print")} />
+        <div className="flex flex-wrap gap-2">
+          <TicketShare dataUrl={qr} code={ticket.code} text={`${ticket.title} · ${ticket.code}`} />
+          <PrintButton label={t("ticketing.print")} />
+        </div>
       </div>
       <Panel className="grid w-full max-w-md justify-items-center gap-3 p-6 text-center">
         <p className="text-xs uppercase tracking-wide text-muted-foreground">{t("ticketing.ticket")}</p>

@@ -2464,7 +2464,9 @@
       "scanUnsupported": "This browser cannot scan QR codes (try Chrome on Android). Type the code instead.",
       "scanDenied": "Camera access was refused. Allow the camera for this site, or type the code.",
       "cameraView": "Camera view for scanning",
-      "stopScan": "Stop scanning"
+      "stopScan": "Stop scanning",
+      "save": "Save image",
+      "share": "Share (AirDrop, WhatsApp…)"
     },
     "parties": {
       "title": "Parties",

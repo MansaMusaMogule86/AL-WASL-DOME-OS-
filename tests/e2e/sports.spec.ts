@@ -181,6 +181,8 @@ test("event: ticket type, publish, issue, door check-in once", async () => {
   await shot("event");
   await page.getByRole("link", { name: `Open ticket ${code} with QR code` }).click();
   await expect(page.getByRole("img", { name: `QR code for ticket ${code}` })).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Save image" }).click()]);
+  expect(download.suggestedFilename()).toBe(`${code}.png`);
   await shot("ticket-qr");
 
   await page.goto("/en/app/ticketing");
