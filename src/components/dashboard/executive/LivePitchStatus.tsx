@@ -232,6 +232,7 @@ export function PitchStatusCard({
       <button
         type="button"
         onClick={() => onInspectResource(resource.id)}
+        aria-label={`${fullTitle} · ${availabilityText}`}
         className="relative mx-auto aspect-[6/11] h-[142px] shrink-0 overflow-hidden rounded-control focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         <FootballPitchSvg state={resource.state} />
