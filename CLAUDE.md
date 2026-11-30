@@ -25,7 +25,7 @@ Developed by Mansas Moguls for Al Wasl Dome (Dubai, UAE).
   (migration 2000: a DEMO organization explicitly marked `mfa_exempt` admits staff without MFA — never a real one), and
   D-055 (migration 2100: **academy billing** — invoices, manually recorded payments, credit notes, balances; no payment provider),
   and D-056 (migration 2200: academy **communications desk** that prepares/logs messages — nothing is sent by the system —,
-  **loyalty** points and **customer credits** ledgers).
+  **loyalty** points and **customer credits** ledgers). D-057: the DEMO dome splits into **9 bookable mini pitches** (layout data only, no schema change).
 - Open client decisions: D-010 payment provider, D-015 brand assets, D-016 hosting region / PDPL.
 
 ## Source of truth

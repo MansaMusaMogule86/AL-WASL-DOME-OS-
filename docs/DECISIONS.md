@@ -526,3 +526,18 @@ The owner asked to build "Academy communications", "Loyalty" and "Customer credi
   linked to invoices or online payment. ⚖ VAT/revenue treatment of top-ups (D-017) to be confirmed by the accountant.
 - Permissions: `communications.read` (all staff but marketing), `communications.manage` (OW MG RC), `loyalty.manage`
   (OW MG RC), `credits.use` (OW MG AC RC), `credits.issue` (OW MG AC). Loyalty and credits pages read with `customers.read`.
+
+### D-057 The dome splits into 9 mini pitches (2026-11-30, owner request)
+
+- The owner confirmed each of the 3 indoor pitches can be split into 3 mini pitches (9 in total). Modelled as **layout
+  data only** (D-034) — no engine or schema change: each pitch gets three extra physical units (thirds `IN-nA/B/C`);
+  `PITCH-n` consumes its own ground plus its three thirds, a mini `PITCH-nX` consumes one third, `FULL-DOME` all twelve.
+  The exclusion constraint therefore lets 1A, 1B and 1C run side by side while each blocks Pitch 1 and the Full Dome
+  (and vice versa). Test: `tests/db/facility-config.test.ts`.
+- The dashboard derives each resource's role (pitch / Full Dome / mini) from its unit mapping (`layoutRoles`), so a
+  layout without minis keeps working. Expanded dome map: **3 pitches / 9 pitches** switch; minis are live and bookable.
+  The calendar shows a mini column only when it has a booking that day (always selectable in the filter).
+- Applied to the DEMO layout locally and on the hosted DEMO organization (existing allocations on a pitch's ground were
+  extended to its thirds in the same transaction, guard re-enabled). The Full Dome is no longer labelled "9-a-side".
+- ⚖ Open (B-02): mini-pitch player size and real prices (DEMO uses half the pitch's DEMO price); the UNCONFIRMED Al Wasl
+  template does not yet contain minis.
