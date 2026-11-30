@@ -509,3 +509,20 @@ Not included yet (Phase 04 proper): double-entry journal postings, cash-register
 payment, POS, customer (non-academy) invoices, PDF generation beyond print-to-PDF. ⚖ VAT treatment, numbering format and
 tax-invoice fields must be confirmed by Al Wasl's accountant before real invoices are issued; until then real
 organizations should treat invoices as drafts for review.
+
+### D-056 Academy communications desk, loyalty and customer credits (2026-11-30, owner request)
+The owner asked to build "Academy communications", "Loyalty" and "Customer credits". Migration 2200.
+- **Communications desk, not a sender.** No email/WhatsApp provider is authorized (Phase 07, rule 13), so the system sends
+  nothing: staff prepare a message (templates with `{academy}`, `{contact}`, `{outstanding}`, `{venue}`), it is saved to
+  an immutable log, and a `wa.me` / `mailto:` link opens it in the staff member's own WhatsApp or email app. Inbound
+  messages can be logged by hand. Automatic sending and replies remain Phase 07.
+- **Loyalty** (pulled forward from Phase 10): an immutable points ledger per customer (earn / redeem / signed correction
+  with reason; never below zero, row lock per customer), a reward catalogue, tiers derived from lifetime earned points
+  (`loyalty_settings`: points per visit, silver / gold thresholds, on/off). Points are not money. Automatic earning from
+  bookings waits for bookings linked to customer accounts (Phase 05).
+- **Customer credits** (pulled forward from Phase 04): an immutable store-credit ledger in fils — top-ups recorded as
+  received (with method), goodwill / refund credit (credits.issue, reason required), use (with what it paid for),
+  one reversal per entry and only while the credit is unspent; balances derived and never negative (row lock). Not yet
+  linked to invoices or online payment. ⚖ VAT/revenue treatment of top-ups (D-017) to be confirmed by the accountant.
+- Permissions: `communications.read` (all staff but marketing), `communications.manage` (OW MG RC), `loyalty.manage`
+  (OW MG RC), `credits.use` (OW MG AC RC), `credits.issue` (OW MG AC). Loyalty and credits pages read with `customers.read`.

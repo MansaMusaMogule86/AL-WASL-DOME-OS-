@@ -42,6 +42,8 @@ const MAP: Record<string, ApiError> = {
   AW071: { status: 422, code: "INVOICE_EMPTY", title: "An invoice needs at least one line with an amount." },
   AW072: { status: 422, code: "ACADEMY_MISMATCH", title: "The payment and the invoice belong to different academies." },
   AW073: { status: 422, code: "AMOUNT_INVALID", title: "The amount is not valid for this invoice or payment." },
+  // Communications, loyalty, credits (migration 2200)
+  AW080: { status: 409, code: "LOYALTY_DISABLED", title: "The loyalty programme is switched off." },
   "22023": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
   "22P02": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
 };

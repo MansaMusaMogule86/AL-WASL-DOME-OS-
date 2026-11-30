@@ -40,6 +40,12 @@ export const PERMISSIONS = [
   "invoices.issue",
   "payments.collect",
   "credit_notes.issue",
+  // Communications desk, loyalty, customer credits (D-056)
+  "communications.read",
+  "communications.manage",
+  "loyalty.manage",
+  "credits.use",
+  "credits.issue",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -86,6 +92,7 @@ export const ROLE_GRANTS: Record<SystemRole, readonly Permission[]> = {
     "customers.manage",
     "memberships.manage",
     "invoices.read", "invoices.issue", "payments.collect", "credit_notes.issue",
+    "communications.read", "communications.manage", "loyalty.manage", "credits.use", "credits.issue",
   ],
   manager: [
     "dashboard.access",
@@ -110,16 +117,18 @@ export const ROLE_GRANTS: Record<SystemRole, readonly Permission[]> = {
     "customers.manage",
     "memberships.manage",
     "invoices.read", "invoices.issue", "payments.collect", "credit_notes.issue",
+    "communications.read", "communications.manage", "loyalty.manage", "credits.use", "credits.issue",
   ],
-  accountant: ["dashboard.access", "audit.read", "bookings.read", "academies.read", "sports.read", "customers.read", "invoices.read", "invoices.issue", "payments.collect", "credit_notes.issue"],
+  accountant: ["dashboard.access", "audit.read", "bookings.read", "academies.read", "sports.read", "customers.read", "invoices.read", "invoices.issue", "payments.collect", "credit_notes.issue",
+    "communications.read", "credits.use", "credits.issue"],
   receptionist: [
     "dashboard.access", "bookings.read", "bookings.create", "bookings.modify", "bookings.cancel", "academies.read",
     "sports.read", "sports.manage", "customers.read", "customers.manage", "memberships.manage",
-    "invoices.read", "payments.collect",
+    "invoices.read", "payments.collect", "communications.read", "communications.manage", "loyalty.manage", "credits.use",
   ],
-  operations: ["dashboard.access", "facilities.manage", "bookings.read", "operations.blocks", "academies.read", "sports.read", "sports.manage", "customers.read"],
+  operations: ["dashboard.access", "facilities.manage", "bookings.read", "operations.blocks", "academies.read", "sports.read", "sports.manage", "customers.read", "communications.read"],
   marketing: ["dashboard.access", "bookings.read", "academies.read", "sports.read"],
-  auditor: ["dashboard.access", "staff.read", "audit.read", "bookings.read", "academies.read", "sports.read", "customers.read", "invoices.read"],
+  auditor: ["dashboard.access", "staff.read", "audit.read", "bookings.read", "academies.read", "sports.read", "customers.read", "invoices.read", "communications.read"],
   academy_rep: [],
   organizer: ["organizer.portal"],
   affiliate: [],

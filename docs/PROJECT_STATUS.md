@@ -38,6 +38,15 @@ trigger that flags them from the organization (only ever adds the flag; tables w
 `is_demo` — venues, facilities, pricing, academies — keep their rule) and backfills. Applied locally and to the hosted
 project; DB 241/241, `pnpm verify --quick` PASS.
 
+## Communications desk, loyalty, customer credits (2026-11-30, D-056) — evidence
+Migration 2200. `/app/academies/communications` prepares messages from templates (placeholders incl. the academy's outstanding
+balance), logs them immutably and opens them in the staff member's own WhatsApp (`wa.me`) or email (`mailto:`) — the system
+sends nothing (Phase 07 provider still required for automatic sending). `/app/loyalty`: points ledger (earn / redeem /
+signed correction, never negative), rewards, tiers, settings. `/app/credits`: store-credit ledger in fils (top-up with
+method, goodwill / refund credit, use, one reversal while unspent; never negative). Tests: `tests/db/engagement.test.ts`
+(3, incl. concurrent redeem/spend races); DB 265, unit 258. Applied to the hosted project and fingerprint-verified;
+hosted DEMO data: templates, fictional DEMO contacts, logged messages, loyalty points/rewards, credits.
+
 ## Academy billing (2026-11-30, D-055) — evidence
 Owner request: build "Invoices & payments" and "Outstanding balances". Migration 2100: invoices (draft → issued, gap-free
 `INV-YYYY-NNNNN` under a row lock, VAT per line half-up, immutable once issued), manually recorded payments (bank transfer,
