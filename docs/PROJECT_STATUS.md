@@ -38,6 +38,15 @@ trigger that flags them from the organization (only ever adds the flag; tables w
 `is_demo` — venues, facilities, pricing, academies — keep their rule) and backfills. Applied locally and to the hosted
 project; DB 241/241, `pnpm verify --quick` PASS.
 
+## Venue layout + live site map (2026-11-30) — owner input for B-02
+Owner confirmed (satellite image): **3 indoor pitches** in the dome (combinable into one 9-a-side Full Dome), **2 outdoor
+pitches**, and the **party area** (birthdays, corporate). The DEMO layout (`demoFacilityConfig`) and the Al Wasl template
+(`docs/templates/facility-config.al-wasl.UNCONFIRMED.json`) now carry `OUTDOOR-5` "Outdoor 1" + new `OUTDOOR-2` "Outdoor 2"
+on their own physical unit (`OUT-2`, same rules and prices as Outdoor 1); the hosted DEMO venue was updated the same way.
+B-02 still needs the signed layout, prices and VAT before a real import. The overview's Live Pitch Status is now a site map
+(dome with 3 pitches across | outdoor pitches | party area): live state per zone, countdowns, today's booking timeline with a
+now marker, booked share of today, and insights (pitches free now, Full Dome availability, booking ending soon, next arrival).
+
 ## Communications desk, loyalty, customer credits (2026-11-30, D-056) — evidence
 Migration 2200. `/app/academies/communications` prepares messages from templates (placeholders incl. the academy's outstanding
 balance), logs them immutably and opens them in the staff member's own WhatsApp (`wa.me`) or email (`mailto:`) — the system
