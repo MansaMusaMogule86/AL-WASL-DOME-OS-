@@ -9,13 +9,13 @@ describe("facility configuration import (D-034)", () => {
     const o = await orgWithRoles(["receptionist"], "cfg");
     const [{ slug }] = (await admin`select slug from app.organizations where id = ${o.orgId}`) as unknown as [{ slug: string }];
     const result = await applyFacilityConfig(admin, facilityConfigSchema.parse(demoFacilityConfig(slug)));
-    expect(result).toMatchObject({ units: 5, resources: 6 });
+    expect(result).toMatchObject({ units: 6, resources: 7 }); // 3 indoor + 2 outdoor + party; + Full Dome
     const [counts] = await admin`
       select (select count(*)::int from app.facility_resource_mappings where organization_id = ${o.orgId}) as mappings,
              (select count(*)::int from app.operating_hours where organization_id = ${o.orgId}) as hours,
              (select count(*)::int from app.pricing_rules where organization_id = ${o.orgId} and is_demo) as prices,
              (select bool_and(is_demo) from app.facility_resources where organization_id = ${o.orgId}) as all_demo`;
-    expect(counts).toEqual({ mappings: 8, hours: 7, prices: 15, all_demo: true });
+    expect(counts).toEqual({ mappings: 9, hours: 7, prices: 18, all_demo: true });
 
     const [r] = await admin`select id from app.facility_resources where organization_id = ${o.orgId} and code = 'FULL-DOME'`;
     const d = futureDate(15);
@@ -37,7 +37,7 @@ describe("facility configuration import (D-034)", () => {
     await applyFacilityConfig(admin, cfg);
     await expect(applyFacilityConfig(admin, cfg)).rejects.toThrow(/already has facilities/);
     const [n] = await admin`select count(*)::int as n from app.physical_units where organization_id = ${org!.id}`;
-    expect(n!.n).toBe(5);
+    expect(n!.n).toBe(6);
   });
 
   it("real (non-demo) configurations require sign-off and explicit prices", () => {
