@@ -283,7 +283,10 @@ function AppShellInner({ locale, nav, academies = [], organizationName, roleName
         {t("skipToContent")}
       </a>
 
-      {/* Sidebar — black in every theme */}
+      {/* Sidebar — black in every theme. On desktop the wrapper is a full-height column (it stretches with the page)
+          so the sidebar colour never stops short; the menu itself stays pinned to the top (sticky). On mobile the
+          wrapper is display:contents, so the off-canvas drawer behaves as before. */}
+      <div className="contents lg:block lg:shrink-0 lg:bg-sidebar print:!hidden" data-testid="sidebar-column">
       <aside
         data-tour="sidebar-nav"
         className={cn(
@@ -295,7 +298,7 @@ function AppShellInner({ locale, nav, academies = [], organizationName, roleName
         <div className={cn("flex h-14 shrink-0 items-center border-b border-sidebar-border px-3.5", collapsed && "lg:justify-center lg:px-2")}>
           <Brand collapsed={collapsed} onDark />
         </div>
-        <nav aria-label={t("main")} className="flex-1 overflow-y-auto px-2 py-3 [scrollbar-color:var(--sidebar-accent)_transparent]">
+        <nav aria-label={t("main")} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-3 [scrollbar-color:var(--sidebar-accent)_transparent]">
           {navList}
         </nav>
         <div className="shrink-0 border-t border-sidebar-border p-2">
@@ -318,6 +321,7 @@ function AppShellInner({ locale, nav, academies = [], organizationName, roleName
           </button>
         </div>
       </aside>
+      </div>
       {mobileOpen ? (
         <button
           type="button"

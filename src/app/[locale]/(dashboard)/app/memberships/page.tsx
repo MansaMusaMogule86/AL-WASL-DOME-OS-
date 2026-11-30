@@ -108,8 +108,8 @@ export default async function MembershipsPage({ searchParams }: { searchParams: 
               <TextField id="p-hours" name="hours" type="number" min={0} max={100} label={t("fields.hours")} required defaultValue={0} />
               <TextField id="p-guests" name="guests" type="number" min={0} max={100} label={t("fields.guests")} required defaultValue={0} />
               <TextField id="p-color" name="color" type="color" label={t("fields.color")} defaultValue="#ffdd00" />
-              <Field label={t("perkGames")} htmlFor="p-games"><input id="p-games" name="memberGames" type="checkbox" className="size-4 accent-[var(--brand)]" /></Field>
-              <Field label={t("perkParty")} htmlFor="p-party"><input id="p-party" name="partyPriority" type="checkbox" className="size-4 accent-[var(--brand)]" /></Field>
+              <Field label={t("perkGames")} htmlFor="p-games"><span className="flex h-9 items-center"><input id="p-games" name="memberGames" type="checkbox" className="size-4 accent-[var(--brand)]" /></span></Field>
+              <Field label={t("perkParty")} htmlFor="p-party"><span className="flex h-9 items-center"><input id="p-party" name="partyPriority" type="checkbox" className="size-4 accent-[var(--brand)]" /></span></Field>
               <TextField id="p-note" name="perksNote" label={t("fields.perksNote")} className="sm:col-span-2" maxLength={1000} />
             </div>
             <p className="text-xs text-muted-foreground">{t("discountNote")}</p>

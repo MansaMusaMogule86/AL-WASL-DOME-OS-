@@ -43,9 +43,7 @@ export async function CompetitionList({ actor, locale, format, sp }: {
                     <TextField id="c-pd" name="pointsDraw" type="number" min={0} max={10} label={t("fields.pointsDraw")} defaultValue={1} />
                     <TextField id="c-pl" name="pointsLoss" type="number" min={0} max={10} label={t("fields.pointsLoss")} defaultValue={0} />
                   </div>
-                  <Field label={t("fields.doubleRound")} htmlFor="c-double">
-                    <input id="c-double" name="doubleRound" type="checkbox" className="size-4 accent-[var(--brand)]" />
-                  </Field>
+                  <Field label={t("fields.doubleRound")} htmlFor="c-double"><span className="flex h-9 items-center"><input id="c-double" name="doubleRound" type="checkbox" className="size-4 accent-[var(--brand)]" /></span></Field>
                 </>
               ) : (
                 <>

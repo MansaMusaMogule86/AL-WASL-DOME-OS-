@@ -90,6 +90,7 @@ test("NFC card: link, tap at the desk, use a guest pass, cancel blocks the card"
 
   await page.goto(customerUrl);
   await expect(page.getByText("This month: 2 free hours · 3 guest passes left")).toBeVisible();
+  await page.locator("summary", { hasText: "Cancel membership" }).click();   // secondary action behind "More actions"
   const cancel = page.getByRole("button", { name: "Cancel membership" });
   await cancel.locator("xpath=..").getByLabel("Reason").fill("E2E moved abroad");
   await cancel.click();

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookingNotice, UUID_RE, type Search } from "@/components/bookings/ops-ui";
 import { CustomersForm } from "@/components/customers/form";
+import { MoreActions } from "@/components/shared/more-actions";
 import { EmptyState } from "@/components/shared/states";
 import { dangerBtn, formGrid, SportsStatus, smallBtn, submitBtn, TextField, dateOf } from "@/components/sports/sports-ui";
 import { Badge, Field, PageHeader, Panel, Select, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
@@ -66,11 +67,13 @@ export default async function CustomerPage({ params, searchParams }: { params: P
                           <span>{t("nfcCard")} <span className="font-mono text-xs" dir="ltr">{k.uid}</span></span><SportsStatus value={k.status === "active" ? "active" : "void"} />
                           {k.reason ? <span className="text-xs text-muted-foreground">{k.reason}</span> : null}
                           {members && k.status === "active" ? (
-                            <CustomersForm op="card.block" back={back} locale={locale} className="flex items-end gap-2">
-                              {hidden}<input type="hidden" name="cardId" value={k.id} />
-                              <TextField id={`kb-${k.id}`} name="reason" label={t("fields.reason")} required maxLength={500} />
-                              <button type="submit" className={smallBtn}>{t("blockCard")}</button>
-                            </CustomersForm>
+                            <MoreActions label={t("blockCard")}>
+                              <CustomersForm op="card.block" back={back} locale={locale} className="flex flex-wrap items-end gap-2">
+                                {hidden}<input type="hidden" name="cardId" value={k.id} />
+                                <TextField id={`kb-${k.id}`} name="reason" label={t("fields.reason")} required maxLength={500} />
+                                <button type="submit" className={smallBtn}>{t("blockCard")}</button>
+                              </CustomersForm>
+                            </MoreActions>
                           ) : null}
                         </li>
                       ))}
@@ -95,11 +98,13 @@ export default async function CustomerPage({ params, searchParams }: { params: P
                     </div>
                   ) : null}
                   {members && m.status === "active" ? (
-                    <CustomersForm op="membership.cancel" back={back} locale={locale} className="flex items-end gap-2">
-                      {hidden}<input type="hidden" name="membershipId" value={m.id} />
-                      <TextField id={`mc-${m.id}`} name="reason" label={t("fields.reason")} required maxLength={500} />
-                      <button type="submit" className={dangerBtn}>{t("cancelMembership")}</button>
-                    </CustomersForm>
+                    <MoreActions label={t("cancelMembership")}>
+                      <CustomersForm op="membership.cancel" back={back} locale={locale} className="flex flex-wrap items-end gap-2">
+                        {hidden}<input type="hidden" name="membershipId" value={m.id} />
+                        <TextField id={`mc-${m.id}`} name="reason" label={t("fields.reason")} required maxLength={500} />
+                        <button type="submit" className={dangerBtn}>{t("cancelMembership")}</button>
+                      </CustomersForm>
+                    </MoreActions>
                   ) : null}
                 </li>
               );
@@ -145,25 +150,29 @@ export default async function CustomerPage({ params, searchParams }: { params: P
                   {reds.length ? (
                     <ul className="grid gap-1 text-sm">
                       {reds.map((r) => (
-                        <li key={r.id} className={r.voided ? "flex flex-wrap items-end gap-2 opacity-60" : "flex flex-wrap items-end gap-2"}>
+                        <li key={r.id} className={r.voided ? "flex flex-wrap items-start gap-2 opacity-60" : "flex flex-wrap items-start gap-2"}>
                           <span dir="ltr" className="tabular-nums">{r.on}</span><span>−{r.quantity}</span>{r.note ? <span className="text-muted-foreground">{r.note}</span> : null}
                           {r.voided ? <SportsStatus value="void" /> : members ? (
-                            <CustomersForm op="package.void" back={back} locale={locale} className="flex items-end gap-2">
-                              {hidden}<input type="hidden" name="redemptionId" value={r.id} />
-                              <TextField id={`rv-${r.id}`} name="reason" label={t("fields.reason")} required maxLength={500} />
-                              <button type="submit" className={smallBtn}>{t("undo")}</button>
-                            </CustomersForm>
+                            <MoreActions label={t("undo")}>
+                              <CustomersForm op="package.void" back={back} locale={locale} className="flex flex-wrap items-end gap-2">
+                                {hidden}<input type="hidden" name="redemptionId" value={r.id} />
+                                <TextField id={`rv-${r.id}`} name="reason" label={t("fields.reason")} required maxLength={500} />
+                                <button type="submit" className={smallBtn}>{t("undo")}</button>
+                              </CustomersForm>
+                            </MoreActions>
                           ) : null}
                         </li>
                       ))}
                     </ul>
                   ) : null}
                   {members && p.status === "active" ? (
-                    <CustomersForm op="package.cancel" back={back} locale={locale} className="flex items-end gap-2">
-                      {hidden}<input type="hidden" name="packageId" value={p.id} />
-                      <TextField id={`pc-${p.id}`} name="reason" label={t("fields.reason")} required maxLength={500} />
-                      <button type="submit" className={dangerBtn}>{t("cancelPackage")}</button>
-                    </CustomersForm>
+                    <MoreActions label={t("cancelPackage")}>
+                      <CustomersForm op="package.cancel" back={back} locale={locale} className="flex flex-wrap items-end gap-2">
+                        {hidden}<input type="hidden" name="packageId" value={p.id} />
+                        <TextField id={`pc-${p.id}`} name="reason" label={t("fields.reason")} required maxLength={500} />
+                        <button type="submit" className={dangerBtn}>{t("cancelPackage")}</button>
+                      </CustomersForm>
+                    </MoreActions>
                   ) : null}
                 </li>
               );
@@ -212,7 +221,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
             <Field label={t("relationLabel")} htmlFor="fg-rel">
               <Select id="fg-rel" name="relation"><option value="parent">{t("relation.parent")}</option><option value="guardian">{t("relation.guardian")}</option><option value="other">{t("relation.other")}</option></Select>
             </Field>
-            <Field label={t("canPickUp")} htmlFor="fg-pick"><input id="fg-pick" name="canPickUp" type="checkbox" defaultChecked className="size-4 accent-[var(--brand)]" /></Field>
+            <Field label={t("canPickUp")} htmlFor="fg-pick"><span className="flex h-9 items-center"><input id="fg-pick" name="canPickUp" type="checkbox" defaultChecked className="size-4 accent-[var(--brand)]" /></span></Field>
             <button type="submit" className={smallBtn}>{t("addFamily")}</button>
           </CustomersForm>
         ) : null}
@@ -223,15 +232,19 @@ export default async function CustomerPage({ params, searchParams }: { params: P
           <h2 className="border-b p-3 font-semibold">{t("perkHistory")}</h2>
           <ul className="divide-y text-sm">
             {c.usage.map((u) => (
-              <li key={u.id} className={u.voided ? "flex flex-wrap items-end gap-2 p-3 opacity-60" : "flex flex-wrap items-end gap-2 p-3"}>
+              <li key={u.id} className={u.voided ? "flex flex-wrap items-start gap-2 p-3 opacity-60" : "flex flex-wrap items-start gap-2 p-3"}>
                 <span className="tabular-nums" dir="ltr">{u.usedOn}</span><span>{u.quantity} × {t(`perkKind.${u.kind}`)}</span>
                 {u.note ? <span className="text-muted-foreground">{u.note}</span> : null}{u.voided ? <SportsStatus value="void" /> : null}
                 {members && !u.voided ? (
-                  <CustomersForm op="perk.void" back={back} locale={locale} className="ms-auto flex items-end gap-2">
-                    {hidden}<input type="hidden" name="usageId" value={u.id} />
-                    <TextField id={`uv-${u.id}`} name="reason" label={t("fields.reason")} required maxLength={500} />
-                    <button type="submit" className={smallBtn}>{t("undo")}</button>
-                  </CustomersForm>
+                  <div className="ms-auto">
+                    <MoreActions label={t("undo")}>
+                      <CustomersForm op="perk.void" back={back} locale={locale} className="flex flex-wrap items-end gap-2">
+                        {hidden}<input type="hidden" name="usageId" value={u.id} />
+                        <TextField id={`uv-${u.id}`} name="reason" label={t("fields.reason")} required maxLength={500} />
+                        <button type="submit" className={smallBtn}>{t("undo")}</button>
+                      </CustomersForm>
+                    </MoreActions>
+                  </div>
                 ) : null}
               </li>
             ))}
@@ -274,7 +287,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
               <TextField id="e-email" name="email" type="email" label={t("fields.email")} dir="ltr" defaultValue={c.email ?? ""} />
               <TextField id="e-dob" name="dob" type="date" label={t("fields.dob")} defaultValue={c.dob ?? ""} />
               <TextField id="e-notes" name="notes" label={t("fields.notes")} className="sm:col-span-3" maxLength={2000} defaultValue={c.notes ?? ""} />
-              <Field label={t("fields.consent")} htmlFor="e-consent"><input id="e-consent" name="consent" type="checkbox" defaultChecked={c.consent} className="size-4 accent-[var(--brand)]" /></Field>
+              <Field label={t("fields.consent")} htmlFor="e-consent"><span className="flex h-9 items-center"><input id="e-consent" name="consent" type="checkbox" defaultChecked={c.consent} className="size-4 accent-[var(--brand)]" /></span></Field>
             </div>
             <div className="flex flex-wrap gap-2"><button type="submit" className={submitBtn}>{t("save")}</button></div>
           </CustomersForm>

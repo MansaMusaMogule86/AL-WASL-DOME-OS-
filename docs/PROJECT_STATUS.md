@@ -18,6 +18,15 @@ _Last updated: 2026-11-30 (D-053: organizer MFA, member-only games, packages, gu
 | In-app notification centre | **IMPLEMENTED (2026-11-29)** — D-049, migration 1400. Bell + `/app/notifications` + preferences + REST. Email/WhatsApp delivery not built (provider authorization, Phase 07) |
 | 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
 
+## Layout fix (2026-11-30) — evidence
+Owner report: an empty strip under the sidebar on long pages. **Root cause:** the sidebar menu (~2 000 px of links) had no
+`min-h-0`, and its screen-reader-only labels (`position: absolute`) were positioned against the sticky sidebar, not the
+menu — they escaped the menu's scroll area and stretched **every** page to ~1 550 px, leaving empty space and hiding the
+lower menu items. Fix: the menu is `relative min-h-0` (scrolls inside the sidebar); the sidebar sits in a full-height
+column on desktop; secondary "reason + confirm" forms (cancel, void, undo, block, reject) are behind a "More actions"
+toggle; checkboxes align with inputs. New `tests/e2e/layout.spec.ts` visits **every live page** at 1440 px (no sideways
+scroll, sidebar column reaches the page bottom, menu does not spill) and at 390 px in English and Arabic (no sideways scroll).
+
 ## D-053 clean-up + packages & guardians (2026-11-30) — evidence
 **Full gate `pnpm verify` PASS on `953f5f5`** (unit 251, DB 240 × plain PG / real Supabase / pooler, E2E 40, gitleaks clean).
 Migration `20261130001800_mfa_organizers_packages_guardians.sql`.

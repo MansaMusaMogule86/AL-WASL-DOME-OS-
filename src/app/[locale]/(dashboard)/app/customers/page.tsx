@@ -44,7 +44,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
               <TextField id="n-email" name="email" type="email" label={t("fields.email")} dir="ltr" />
               <TextField id="n-dob" name="dob" type="date" label={t("fields.dob")} />
               <TextField id="n-notes" name="notes" label={t("fields.notes")} className="sm:col-span-3" maxLength={2000} />
-              <Field label={t("fields.consent")} htmlFor="n-consent"><input id="n-consent" name="consent" type="checkbox" className="size-4 accent-[var(--brand)]" /></Field>
+              <Field label={t("fields.consent")} htmlFor="n-consent"><span className="flex h-9 items-center"><input id="n-consent" name="consent" type="checkbox" className="size-4 accent-[var(--brand)]" /></span></Field>
             </div>
             <div><button type="submit" className={submitBtn}>{t("create")}</button></div>
           </CustomersForm>

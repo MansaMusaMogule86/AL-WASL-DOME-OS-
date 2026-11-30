@@ -43,9 +43,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
               <TextField id="e-edate" name="endDate" type="date" label={t("fields.endDate")} hint={t("events.sameDay")} />
               <TextField id="e-end" name="endTime" type="time" step={1800} label={t("fields.end")} required defaultValue="21:00" />
               <TextField id="e-cap" name="capacity" type="number" min={1} max={10000} label={t("fields.capacity")} />
-              <Field label={t("fields.ticketed")} htmlFor="e-tick">
-                <input id="e-tick" name="ticketed" type="checkbox" className="size-4 accent-[var(--brand)]" />
-              </Field>
+              <Field label={t("fields.ticketed")} htmlFor="e-tick"><span className="flex h-9 items-center"><input id="e-tick" name="ticketed" type="checkbox" className="size-4 accent-[var(--brand)]" /></span></Field>
               <TextField id="e-org" name="organizerName" label={t("fields.organizer")} maxLength={120} />
               <TextField id="e-orgp" name="organizerPhone" type="tel" label={t("fields.phone")} placeholder="+9715…" dir="ltr" />
               <TextField id="e-desc" name="description" label={t("fields.description")} className="sm:col-span-2" maxLength={4000} />

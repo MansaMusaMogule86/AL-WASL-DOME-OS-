@@ -3,6 +3,7 @@ import { locale as rootLocale } from "next/root-params";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Amount, BookingNotice, one, UUID_RE, type Search } from "@/components/bookings/ops-ui";
+import { MoreActions } from "@/components/shared/more-actions";
 import { EmptyState } from "@/components/shared/states";
 import { dangerBtn, ResourceSelect, SportsForm, SportsStatus, smallBtn, submitBtn, TextField, WhenCell } from "@/components/sports/sports-ui";
 import { Alert, Field, PageHeader, Panel, Select, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
@@ -70,11 +71,13 @@ export default async function EventPage({ params, searchParams }: { params: Prom
                 <span className="text-xs text-muted-foreground" dir="ltr">{r.reference}</span>
                 <SportsStatus value={r.status} />
                 {manage && r.status === "confirmed" ? (
-                  <SportsForm op="event.removeResource" back={back} locale={locale} className="ms-auto flex items-end gap-2">
+<MoreActions label={t("events.release")}>
+                  <SportsForm op="event.removeResource" back={back} locale={locale} className="flex flex-wrap items-end gap-2">
                     <input type="hidden" name="eventId" value={e.id} /><input type="hidden" name="eventResourceId" value={r.id} />
                     <TextField id={`rr-${r.id}`} name="reason" label={t("fields.reason")} required maxLength={500} />
                     <button type="submit" className={smallBtn}>{t("events.release")}</button>
                   </SportsForm>
+</MoreActions>
                 ) : null}
               </li>
             ))}
@@ -152,11 +155,13 @@ export default async function EventPage({ params, searchParams }: { params: Prom
                     <TD><SportsStatus value={x.payment} /></TD>
                     <TD><SportsStatus value={x.status} /></TD>
                     {manage ? <TD>{x.status === "issued" ? (
-                      <SportsForm op="ticket.void" back={back} locale={locale} className="flex items-end gap-2">
+<MoreActions label={t("events.void")}>
+                      <SportsForm op="ticket.void" back={back} locale={locale} className="flex flex-wrap items-end gap-2">
                         <input type="hidden" name="eventId" value={e.id} /><input type="hidden" name="ticketId" value={x.id} />
                         <TextField id={`v-${x.id}`} name="reason" label={t("fields.reason")} required maxLength={500} />
                         <button type="submit" className={smallBtn}>{t("events.void")}</button>
                       </SportsForm>
+</MoreActions>
                     ) : null}</TD> : null}
                   </TR>
                 ))}

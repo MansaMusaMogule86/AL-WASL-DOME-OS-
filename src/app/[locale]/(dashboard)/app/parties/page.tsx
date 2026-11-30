@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { locale as rootLocale } from "next/root-params";
 import { Amount, BookingNotice, one, type Search } from "@/components/bookings/ops-ui";
+import { MoreActions } from "@/components/shared/more-actions";
 import { EmptyState } from "@/components/shared/states";
 import { dangerBtn, formGrid, ResourceSelect, SportsForm, SportsStatus, smallBtn, submitBtn, Tabs, TextField, WhenCell } from "@/components/sports/sports-ui";
 import { Field, PageHeader, Panel, Select, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
@@ -83,11 +84,13 @@ export default async function PartiesPage({ searchParams }: { searchParams: Prom
                         <input type="hidden" name="partyId" value={p.id} /><input type="hidden" name="to" value="completed" />
                         <button type="submit" className={smallBtn}>{t("parties.complete")}</button>
                       </SportsForm>
-                      <SportsForm op="party.transition" back="app/parties" locale={locale} className="flex items-end gap-2">
+<MoreActions label={t("parties.cancel")}>
+                      <SportsForm op="party.transition" back="app/parties" locale={locale} className="flex flex-wrap items-end gap-2">
                         <input type="hidden" name="partyId" value={p.id} /><input type="hidden" name="to" value="cancelled" />
                         <TextField id={`pr-${p.id}`} name="reason" label={t("fields.reason")} required maxLength={500} />
                         <button type="submit" className={dangerBtn}>{t("parties.cancel")}</button>
                       </SportsForm>
+</MoreActions>
                     </div>
                   ) : null}</TD> : null}
                 </TR>
