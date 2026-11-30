@@ -254,6 +254,9 @@ export async function getExecutiveDashboardData(
   const curRangeEnd = businessDayRange(today).end.toISOString();
   const prevRangeStart = businessDayRange(previousStartDate).start.toISOString();
   const prevRangeEnd = businessDayRange(previousEndDate).end.toISOString();
+  // Games & events look FORWARD (what is coming up), over the same number of days as the selected range.
+  const nowIso = now.toISOString();
+  const upcomingEnd = businessDayRange(addDays(today, days - 1)).end.toISOString();
   const todayRange = businessDayRange(today);
   const todayStartIso = todayRange.start.toISOString();
   const todayEndIso = todayRange.end.toISOString();
@@ -302,14 +305,14 @@ export async function getExecutiveDashboardData(
           count(*) filter (
             where ${ACTIVE_BOOKING}
               and b.kind in ('game', 'event', 'tournament')
-              and lower(b.period) >= ${curRangeStart}::timestamptz
-              and lower(b.period) <  ${curRangeEnd}::timestamptz
+              and upper(b.period) >  ${nowIso}::timestamptz
+              and lower(b.period) <  ${upcomingEnd}::timestamptz
           )::int as cur_games_events,
           count(*) filter (
             where ${ACTIVE_BOOKING}
               and b.kind in ('game', 'event', 'tournament')
-              and lower(b.period) >= ${prevRangeStart}::timestamptz
-              and lower(b.period) <  ${prevRangeEnd}::timestamptz
+              and lower(b.period) >= ${curRangeStart}::timestamptz
+              and lower(b.period) <  ${nowIso}::timestamptz
           )::int as prev_games_events,
           count(*) filter (
             where b.status in ('held','pending_payment') and b.hold_expires_at > now()

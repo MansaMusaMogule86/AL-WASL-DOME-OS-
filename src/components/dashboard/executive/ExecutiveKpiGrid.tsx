@@ -208,7 +208,7 @@ export function ExecutiveKpiGrid({ locale, data }: ExecutiveKpiGridProps) {
         icon={<TrophyIcon className="size-3.5 text-warning" aria-hidden />}
         label={t("kpis.gamesEvents")}
         value={num(k.gamesAndEvents.count)}
-        sublabel={t(`hero.ranges.${data.range}`)}
+        sublabel={t(`kpis.gamesEventsNext.${data.range}`)}
         tooltip={t("kpis.gamesEventsTooltip")}
         href={`/${locale}/app/facilities`}
       />
