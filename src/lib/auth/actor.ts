@@ -23,6 +23,8 @@ export interface Membership {
   roleNameAr: string;
   isStaff: boolean;
   isDemo: boolean;
+  /** D-054: DEMO organization that does not require MFA. */
+  mfaExempt: boolean;
 }
 
 export interface StaffActor {
@@ -73,6 +75,7 @@ export const getMemberships = cache(async (claims: VerifiedClaims): Promise<Memb
     roleNameAr: String(r.role_name_ar),
     isStaff: Boolean(r.is_staff),
     isDemo: Boolean(r.is_demo),
+    mfaExempt: Boolean(r.mfa_exempt),
   }));
 });
 

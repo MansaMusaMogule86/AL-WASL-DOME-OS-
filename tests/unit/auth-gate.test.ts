@@ -103,3 +103,18 @@ describe("CSP", () => {
     expect(() => buildCsp({ nonce: "x'; script-src *", isDev: false })).toThrow();
   });
 });
+
+describe("MFA-exempt DEMO organizations skip MFA (D-054)", () => {
+  const demo = { organizationId: ORG_A, isStaff: true, mfaExempt: true };
+  const real = { organizationId: ORG_B, isStaff: true, mfaExempt: false };
+  const aal1 = { sub: "u", aal: "aal1" as const };
+  it("aal1 staff of a DEMO organization enters it without MFA", () => {
+    expect(decideStaffAccess({ claims: aal1, memberships: [demo], hasVerifiedFactor: false })).toEqual({ kind: "ok", organizationId: ORG_A });
+    expect(decideStaffAccess({ claims: aal1, memberships: [demo], hasVerifiedFactor: true })).toEqual({ kind: "ok", organizationId: ORG_A });
+  });
+  it("a real organization still requires MFA, even next to a DEMO one", () => {
+    expect(decideStaffAccess({ claims: aal1, memberships: [real], hasVerifiedFactor: false }).kind).toBe("mfa-enroll");
+    expect(decideStaffAccess({ claims: aal1, memberships: [real, demo], hasVerifiedFactor: true, requestedOrganizationId: ORG_B }).kind).toBe("mfa-verify");
+    expect(decideStaffAccess({ claims: aal1, memberships: [real, demo], hasVerifiedFactor: true })).toEqual({ kind: "ok", organizationId: ORG_A });
+  });
+});

@@ -479,3 +479,14 @@ later) with "Go" on 2026-11-30 — an exception to the Phase 03 gate like D-046/
 Still not enforced: the plan "book N days ahead" perk (bookings are not yet linked to customer ids). Loyalty (Phase 10)
 and customer credits/wallet (Phase 04 ledger) remain planned; finance, communications, affiliates and AI stay gated on
 D-010 / provider authorization / B-07.
+
+### D-054 Shareable DEMO login without MFA (2026-11-30, owner request)
+The owner needs a demo login (`demo.owner@example.com`) that prospects can use without an authenticator app.
+Decision: an **explicitly marked DEMO organization** (`app.organizations.mfa_exempt`, migration 2000) admits staff at
+aal1. Narrow by construction: opt-in per organization and settable only with an admin connection (no column grant);
+a check constraint refuses the flag on any non-DEMO organization, so real data always requires aal2 (D-053 unchanged
+for real organizations); the database functions (`is_member`, `has_permission`, `my_permissions`) and the app gate
+(`decideStaffAccess`) apply the same rule; at aal1 a user can enter only an exempt organization. Tested in
+`tests/unit/auth-gate.test.ts` and `tests/db/demo-mfa-exempt.test.ts`. Set on the hosted DEMO organization only.
+Risk accepted by the owner: anyone with the shared password can act as the DEMO owner on DEMO data; rotate the
+password after a demo round, and never set the flag on a real organization.

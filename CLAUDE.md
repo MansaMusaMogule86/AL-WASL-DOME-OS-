@@ -21,7 +21,8 @@ Developed by Mansas Moguls for Al Wasl Dome (Dubai, UAE).
   group stage + knockout, ticket QR / camera check-in, **organizer portal** at `/{locale}/organizer` for the non-staff
   `organizer` role — requests need staff approval) and **customers & memberships** (D-052, migration 1700: CRM
   foundation, plans/perks, digital + NFC member cards, member desk; discounts and Wallet passes wait for Phase 04 / accounts)
-  and D-053 (migration 1800: **organizers require MFA**, member-only games enforced, packages, guardians).
+  and D-053 (migration 1800: **organizers require MFA**, member-only games enforced, packages, guardians), and D-054
+  (migration 2000: a DEMO organization explicitly marked `mfa_exempt` admits staff without MFA — never a real one).
 - Open client decisions: D-010 payment provider, D-015 brand assets, D-016 hosting region / PDPL.
 
 ## Source of truth

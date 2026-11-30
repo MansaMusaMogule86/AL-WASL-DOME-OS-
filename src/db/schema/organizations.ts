@@ -37,6 +37,7 @@ export const organizations = app.table("organizations", {
   trn: text("trn"),
   status: text("status", { enum: ["active", "suspended", "closed"] }).notNull(),
   isDemo: boolean("is_demo").notNull(),
+  mfaExempt: boolean("mfa_exempt").notNull(),
   createdAt: ts("created_at").notNull(),
   updatedAt: ts("updated_at").notNull(),
 });
