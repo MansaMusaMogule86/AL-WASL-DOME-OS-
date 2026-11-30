@@ -55,6 +55,11 @@ export interface LiveResourceCardData {
     kind: string;
     contactName: string | null;
   } | null;
+  /** Today's bookings on this resource or on any resource sharing its physical units (Full Dome ↔ pitches). */
+  timeline: { start: string; end: string; kind: string; status: string; viaCode: string }[];
+  /** Today's open minutes and booked minutes (union of the timeline, never double-counted). */
+  todayOpenMinutes: number;
+  todayBookedMinutes: number;
 }
 
 export interface AvailabilitySlotDto {
@@ -429,12 +434,30 @@ export async function getExecutiveDashboardData(
       state = "closed";
     }
 
+    const timeline = overlappingBookings
+      .map((b) => ({ start: b.start, end: b.end, kind: b.kind, status: b.status, viaCode: b.resource.code }))
+      .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+      .slice(0, 40);
+    let bookedMs = 0;
+    let coveredUntil = 0;
+    for (const seg of timeline) {
+      const s0 = Math.max(Date.parse(seg.start), coveredUntil);
+      const e0 = Date.parse(seg.end);
+      if (e0 > s0) { bookedMs += e0 - s0; coveredUntil = e0; }
+    }
+    const todayOpenMinutes = Math.round(slots
+      .filter((s) => s.status !== "unavailable" && s.status !== "closed")
+      .reduce((acc, s) => acc + (Date.parse(s.end) - Date.parse(s.start)) / 60_000, 0));
+
     return {
       id: r.id,
       code: r.code,
       nameEn: r.nameEn,
       nameAr: r.nameAr,
       facilityCategory: r.facilityCategory,
+      timeline,
+      todayOpenMinutes,
+      todayBookedMinutes: Math.min(Math.round(bookedMs / 60_000), todayOpenMinutes || Number.MAX_SAFE_INTEGER),
       units: r.units,
       slotMinutes: r.slotMinutes,
       capacityPlayers: r.capacityPlayers,

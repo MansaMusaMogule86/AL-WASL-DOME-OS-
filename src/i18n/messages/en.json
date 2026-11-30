@@ -825,16 +825,23 @@
       "nextSlotTime": "Next slot {time}",
       "bookNow": "Book Now",
       "bookNext": "Book Next Slot",
-      "inspect": "Inspect Schedule"
+      "inspect": "Inspect Schedule",
+      "endsIn": "Ends in {mins} min",
+      "freeUntil": "Free until {time}",
+      "freeRestOfDay": "Free for the rest of the day",
+      "utilization": "{pct}% today"
     },
     "map": {
       "showMap": "Expand Dome Map",
-      "hideMap": "Hide Dome Map",
+      "hideMap": "Compact map",
       "title": "Interactive Dome Interior Map",
       "subtitle": "Physical pitch zones separated by partition nets. Shared Full Dome lockouts are enforced by the booking engine.",
       "partitionNet": "Partition net",
       "fullDomeActive": "Full Dome booking active — individual indoor pitches are locked.",
-      "viewInCalendar": "Open in Calendar"
+      "viewInCalendar": "Open in Calendar",
+      "indoorDome": "Indoor dome",
+      "outdoor": "Outdoor pitches",
+      "fullDomeMode": "Full Dome · 9-a-side"
     },
     "calendar": {
       "title": "Live Booking Calendar",
@@ -987,6 +994,25 @@
       "addAffiliate": "Add affiliate",
       "outstandingInvoices": "Review outstanding invoices",
       "unavailableHint": "Awaiting backend module readiness"
+    },
+    "smart": {
+      "label": "Live insights",
+      "freeNow": "{free} of {total} pitches free now",
+      "fullDomeInUse": "Full Dome 9-a-side in use until {time}",
+      "fullDomeFree": "Full Dome 9-a-side available now",
+      "fullDomeNext": "Full Dome next free {time}",
+      "fullDomeBlocked": "Full Dome blocked — an indoor pitch is in use",
+      "endingSoon": "{name} ends in {mins} min",
+      "nextArrival": "Next: {name} at {time}"
+    },
+    "details": {
+      "players": "up to {n} players",
+      "current": "In use by {who} until {until}",
+      "noneNow": "Nothing on right now",
+      "next": "next {time} ({who})",
+      "nextFree": "Next free slot {time}",
+      "from": "{price} per slot",
+      "fullDomeRule": "Uses all three indoor pitches — the booking engine blocks it while any indoor pitch is booked, and blocks the pitches while it is booked."
     }
   },
   "guide": {

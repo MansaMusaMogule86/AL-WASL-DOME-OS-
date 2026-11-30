@@ -191,6 +191,7 @@ export function demoFacilityConfig(organizationSlug: string): FacilityConfig {
       { code: "IN-2", nameEn: "DEMO Indoor area 2", nameAr: "المنطقة الداخلية 2" },
       { code: "IN-3", nameEn: "DEMO Indoor area 3", nameAr: "المنطقة الداخلية 3" },
       { code: "OUT-1", nameEn: "DEMO Outdoor area 1", nameAr: "المنطقة الخارجية 1" },
+      { code: "OUT-2", nameEn: "DEMO Outdoor area 2", nameAr: "المنطقة الخارجية 2" },
       { code: "PARTY-1", nameEn: "DEMO Party area", nameAr: "منطقة الحفلات" },
     ],
     facilities: [
@@ -205,7 +206,9 @@ export function demoFacilityConfig(organizationSlug: string): FacilityConfig {
       {
         sport: "football", category: "outdoor_football", nameEn: "DEMO Outdoor football", nameAr: "كرة قدم خارجية (تجريبي)",
         resources: [
-          { code: "OUTDOOR-5", nameEn: "DEMO Outdoor 5-a-side", nameAr: "ملعب خارجي خماسي (تجريبي)", units: ["OUT-1"],
+          { code: "OUTDOOR-5", nameEn: "DEMO Outdoor 1 (5-a-side)", nameAr: "ملعب خارجي 1 (تجريبي)", units: ["OUT-1"],
+            slotMinutes: 30, minDurationMinutes: 60, maxDurationMinutes: 180, bufferMinutes: 15, capacityPlayers: 10, isOnlineBookable: false, status: "active" },
+          { code: "OUTDOOR-2", nameEn: "DEMO Outdoor 2 (5-a-side)", nameAr: "ملعب خارجي 2 (تجريبي)", units: ["OUT-2"],
             slotMinutes: 30, minDurationMinutes: 60, maxDurationMinutes: 180, bufferMinutes: 15, capacityPlayers: 10, isOnlineBookable: false, status: "active" },
         ],
       },
@@ -218,6 +221,6 @@ export function demoFacilityConfig(organizationSlug: string): FacilityConfig {
       },
     ],
     operatingHours: [{ weekdays: all, opens: "08:00", closes: "02:00" }],
-    pricing: [...prices("PITCH-1", 1), ...prices("PITCH-2", 1), ...prices("PITCH-3", 1), ...prices("FULL-DOME", 3), ...prices("OUTDOOR-5", 1)],
+    pricing: [...prices("PITCH-1", 1), ...prices("PITCH-2", 1), ...prices("PITCH-3", 1), ...prices("FULL-DOME", 3), ...prices("OUTDOOR-5", 1), ...prices("OUTDOOR-2", 1)],
   };
 }

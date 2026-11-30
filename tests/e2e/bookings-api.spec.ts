@@ -67,7 +67,7 @@ test("owner (MFA) lists resources and availability", async ({ browser }) => {
   const res = await ownerPage.request.get("/api/v1/resources");
   expect(res.status()).toBe(200);
   const { data } = await res.json();
-  expect(data.map((r: { code: string }) => r.code).sort()).toEqual(["FULL-DOME", "OUTDOOR-5", "PARTY", "PITCH-1", "PITCH-2", "PITCH-3"]);
+  expect(data.map((r: { code: string }) => r.code).sort()).toEqual(["FULL-DOME", "OUTDOOR-2", "OUTDOOR-5", "PARTY", "PITCH-1", "PITCH-2", "PITCH-3"]);
   expect(data.find((r: { code: string }) => r.code === "FULL-DOME").units).toEqual(["IN-1", "IN-2", "IN-3"]);
 
   const av = await ownerPage.request.get(`/api/v1/availability?resourceId=${resources["PITCH-1"]}&date=${D}`);

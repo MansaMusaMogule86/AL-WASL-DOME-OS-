@@ -26,8 +26,13 @@
     },
     {
       "code": "OUT-1",
-      "nameEn": "Outdoor area 1 (count to confirm)",
+      "nameEn": "Outdoor area 1",
       "nameAr": "المنطقة الخارجية 1"
+    },
+    {
+      "code": "OUT-2",
+      "nameEn": "Outdoor area 2",
+      "nameAr": "المنطقة الخارجية 2"
     },
     {
       "code": "PARTY-1",
@@ -90,10 +95,19 @@
       "resources": [
         {
           "code": "OUTDOOR-5",
-          "nameEn": "Outdoor 5-a-side",
-          "nameAr": "ملعب خارجي خماسي",
+          "nameEn": "Outdoor 1 (5-a-side)",
+          "nameAr": "ملعب خارجي 1 (خماسي)",
           "units": [
             "OUT-1"
+          ],
+          "capacityPlayers": 10
+        },
+        {
+          "code": "OUTDOOR-2",
+          "nameEn": "Outdoor 2 (5-a-side)",
+          "nameAr": "ملعب خارجي 2 (خماسي)",
+          "units": [
+            "OUT-2"
           ],
           "capacityPlayers": 10
         }
@@ -290,6 +304,40 @@
     },
     {
       "resource": "OUTDOOR-5",
+      "name": "From 17:00",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "start": "17:00",
+      "end": "00:00",
+      "pricePerSlotMinor": 21000,
+      "isPeak": true
+    },
+    {
+      "resource": "OUTDOOR-2",
+      "name": "Before 17:00",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "start": "08:00",
+      "end": "17:00",
+      "pricePerSlotMinor": 16000,
+      "isPeak": false
+    },
+    {
+      "resource": "OUTDOOR-2",
       "name": "From 17:00",
       "weekdays": [
         1,
