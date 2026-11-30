@@ -169,7 +169,7 @@ function Zone({ r, locale, academies, now, selected, onSelect, orientation, big,
       </div>
       {orientation !== "none" ? (
         <div className={cn("relative overflow-hidden rounded",
-          orientation === "landscape" ? (big ? "h-24" : "h-16") : (big ? "h-44" : "h-32"))}>
+          orientation === "landscape" ? cn("flex-1", big ? "min-h-24" : "min-h-16") : (big ? "h-44" : "h-32"))}>
           <FootballPitchSvg state={r.state} landscape={orientation === "landscape"} />
           {academy ? (
             <div className="absolute inset-0 flex items-center justify-center bg-black/30">
@@ -206,7 +206,7 @@ export function LivePitchStatus({ resources, academies, locale, selectedResource
   const [big, setBig] = useState(false);
   const indoor = resources.filter((r) => kindOf(r) === "indoor").slice(0, 3);
   const fullDome = resources.find((r) => kindOf(r) === "fullDome") ?? null;
-  const outdoor = resources.filter((r) => kindOf(r) === "outdoor");
+  const outdoor = resources.filter((r) => kindOf(r) === "outdoor").sort((a, b) => a.nameEn.localeCompare(b.nameEn, "en", { numeric: true }));
   const others = resources.filter((r) => kindOf(r) === "party" || kindOf(r) === "other");
   const all = [...indoor, ...outdoor, ...others];
   const [selId, setSelId] = useState<string>(selectedResourceId ?? indoor[0]?.id ?? all[0]?.id ?? "");
