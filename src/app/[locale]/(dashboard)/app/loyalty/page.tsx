@@ -75,7 +75,7 @@ export default async function LoyaltyPage({ searchParams }: { searchParams: Prom
                 </EngagementForm>
                 <EngagementForm op="loyalty.award" back={here} locale={locale} className="flex flex-wrap items-end gap-2" label={t("award")}>
                   <input type="hidden" name="customerId" value={member.customerId} />
-                  <TextField id="aw-pts" name="points" type="number" min={1} max={100000} label={t("points")} required defaultValue={50} />
+                  <TextField id="aw-pts" name="points" type="number" min={1} max={100000} label={t("pointsLabel")} required defaultValue={50} />
                   <TextField id="aw-reason" name="reason" label={t("reason")} required maxLength={300} />
                   <button type="submit" className={smallBtn}>{t("award")}</button>
                 </EngagementForm>
@@ -102,7 +102,7 @@ export default async function LoyaltyPage({ searchParams }: { searchParams: Prom
             {member.entries.length ? (
               <Table>
                 <caption className="sr-only">{t("history")}</caption>
-                <THead><TR><TH>{t("when")}</TH><TH>{t("type")}</TH><TH>{t("reason")}</TH><TH className="text-end">{t("points")}</TH></TR></THead>
+                <THead><TR><TH>{t("when")}</TH><TH>{t("type")}</TH><TH>{t("reason")}</TH><TH className="text-end">{t("pointsLabel")}</TH></TR></THead>
                 <TBody>{member.entries.map((e) => (
                   <TR key={e.id}><TD className="whitespace-nowrap">{fmtWhen(e.createdAt, locale)}</TD><TD>{t(`loyaltyKinds.${e.kind}`)}</TD><TD>{e.reason}</TD>
                     <TD className={e.points > 0 ? "text-end font-medium text-success tabular-nums" : "text-end font-medium tabular-nums"}>{e.points > 0 ? "+" : ""}{nf(e.points, locale)}</TD></TR>))}
@@ -119,7 +119,7 @@ export default async function LoyaltyPage({ searchParams }: { searchParams: Prom
           {o.leaders.length === 0 ? <p className="p-4 text-sm text-muted-foreground">{t("noMembers")}</p> : (
             <Table>
               <caption className="sr-only">{t("leaderboard")}</caption>
-              <THead><TR><TH>{t("customer")}</TH><TH>{t("tier")}</TH><TH className="text-end">{t("points")}</TH></TR></THead>
+              <THead><TR><TH>{t("customer")}</TH><TH>{t("tier")}</TH><TH className="text-end">{t("pointsLabel")}</TH></TR></THead>
               <TBody>{o.leaders.map((l) => (
                 <TR key={l.customerId}><TD><Link className="underline-offset-2 hover:underline" href={`/${locale}/app/loyalty?customer=${l.customerId}`}>{l.name}</Link></TD>
                   <TD><Badge tone={TIER_TONE[l.tier] ?? "neutral"}>{t(`tiers.${l.tier}`)}</Badge></TD><TD className="text-end tabular-nums">{nf(l.points, locale)}</TD></TR>))}

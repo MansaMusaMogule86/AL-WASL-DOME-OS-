@@ -3025,6 +3025,7 @@
       "refund_credit": "Refund as credit",
       "use": "Used",
       "reversal": "Reversal"
-    }
+    },
+    "pointsLabel": "Points"
   }
 }

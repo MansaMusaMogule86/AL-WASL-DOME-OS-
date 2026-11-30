@@ -3025,6 +3025,7 @@
       "refund_credit": "استرداد كرصيد",
       "use": "مستخدم",
       "reversal": "عكس"
-    }
+    },
+    "pointsLabel": "النقاط"
   }
 }
