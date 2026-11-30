@@ -85,7 +85,8 @@ const kindOf = (r: LiveResourceCardData) => {
   const n = `${r.nameEn} ${r.code} ${r.facilityCategory}`.toLowerCase();
   if (n.includes("party")) return "party" as const;
   if (n.includes("outdoor")) return "outdoor" as const;
-  if (r.units.length > 1) return "fullDome" as const;
+  if (r.layoutRole === "fullDome") return "fullDome" as const;
+  if (r.layoutRole === "mini") return "mini" as const;
   return r.isPrimaryIndoor ? ("indoor" as const) : ("other" as const);
 };
 
@@ -140,8 +141,8 @@ interface CardProps {
 }
 
 /** One facility card (same design as the original pitch cards): name, status, pitch artwork, availability, Book Now. */
-function PitchCard({ r, locale, academies, now, selected, canCreateBooking, big, onSelect, onBookResource, orientation, tour, split }: CardProps & {
-  orientation: "portrait" | "landscape" | "none"; tour?: string; split?: number;
+function PitchCard({ r, locale, academies, now, selected, canCreateBooking, big, onSelect, onBookResource, orientation, tour, minis, selId }: CardProps & {
+  orientation: "portrait" | "landscape" | "none"; tour?: string; minis?: LiveResourceCardData[]; selId?: string;
 }) {
   const t = useTranslations("executive");
   const meta = STATE_META[r.state];
@@ -166,15 +167,22 @@ function PitchCard({ r, locale, academies, now, selected, canCreateBooking, big,
         </span>
       </div>
 
-      {split && orientation === "portrait" ? (
-        <div className={cn("mx-auto grid aspect-[6/11] shrink-0 grid-rows-3 gap-1", big ? "h-[190px]" : "h-[142px]")} role="group" aria-label={t("map.splitGroup", { name })}>
-          {["A", "B", "C"].map((x) => (
-            <button key={x} type="button" onClick={() => onSelect(r.id)} aria-label={`${split}${x} · ${t(`pitches.states.${r.state}`)}`}
-              className="relative min-h-0 overflow-hidden rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand">
-              <FootballPitchSvg state={r.state} landscape />
-              <span className="absolute start-1 top-0.5 rounded bg-black/55 px-1 text-[9px] font-semibold leading-tight text-white">{split}{x}</span>
-            </button>
-          ))}
+      {minis?.length && orientation === "portrait" ? (
+        <div className={cn("mx-auto grid aspect-[6/11] shrink-0 gap-1", big ? "h-[190px]" : "h-[142px]")}
+          style={{ gridTemplateRows: `repeat(${minis.length}, minmax(0, 1fr))` }} role="group" aria-label={t("map.splitGroup", { name })}>
+          {minis.map((m) => {
+            const tag = /(\d+[A-Z])$/.exec(m.code)?.[1] ?? shortFacilityLabel(m.nameEn, m.nameAr, locale);
+            return (
+              <button key={m.id} type="button" onClick={() => onSelect(m.id)} aria-pressed={selId === m.id}
+                aria-label={`${shortFacilityLabel(m.nameEn, m.nameAr, locale)} · ${t(`pitches.states.${m.state}`)}`}
+                className={cn("relative min-h-0 overflow-hidden rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+                  selId === m.id && "ring-2 ring-brand")}>
+                <FootballPitchSvg state={m.state} landscape />
+                <span className="absolute start-1 top-0.5 rounded bg-black/55 px-1 text-[9px] font-semibold leading-tight text-white">{tag}</span>
+                <span className={cn("absolute end-1 top-1 size-1.5 rounded-full", STATE_META[m.state].dot)} aria-hidden />
+              </button>
+            );
+          })}
         </div>
       ) : orientation !== "none" ? (
         <button type="button" onClick={() => onSelect(r.id)} aria-pressed={selected} aria-label={`${fullTitle} · ${line}`}
@@ -230,7 +238,7 @@ export interface LivePitchStatusProps {
 
 /**
  * Live Pitch Status laid out like the venue seen from above (owner-confirmed, 2026-11-30): the dome's three indoor
- * pitches side by side across the top (combinable into the 9-a-side Full Dome), and below it Outdoor 1 — the party
+ * pitches side by side across the top (each splits into 3 mini pitches; all three together are the Full Dome), and below it Outdoor 1 — the party
  * area building — Outdoor 2. Availability always comes from the booking engine; this view only reads it.
  */
 export function LivePitchStatus({ resources, academies, locale, selectedResourceId, canCreateBooking, onBookResource, onSelectCalendarResource }: LivePitchStatusProps) {
@@ -240,6 +248,9 @@ export function LivePitchStatus({ resources, academies, locale, selectedResource
   const [nine, setNine] = useState(false);
   const indoor = resources.filter((r) => kindOf(r) === "indoor").slice(0, 3);
   const fullDome = resources.find((r) => kindOf(r) === "fullDome") ?? null;
+  const minisOf = (pitchId: string) => resources.filter((m) => kindOf(m) === "mini" && m.parentId === pitchId)
+    .sort((a, b) => a.code.localeCompare(b.code, "en", { numeric: true }));
+  const hasMinis = resources.some((m) => kindOf(m) === "mini");
   const outdoor = resources.filter((r) => kindOf(r) === "outdoor").sort((a, b) => a.nameEn.localeCompare(b.nameEn, "en", { numeric: true }));
   const others = resources.filter((r) => kindOf(r) === "party" || kindOf(r) === "other");
   const all = [...indoor, ...outdoor, ...others];
@@ -291,7 +302,7 @@ export function LivePitchStatus({ resources, academies, locale, selectedResource
       </ul>
 
       {/* Expanded only: the dome's 3-pitch / 9-pitch split view */}
-      {big && indoor.length ? (
+      {big && indoor.length && hasMinis ? (
         <div className="grid gap-1.5 rounded-control border bg-surface p-2 text-[11px]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-semibold"><Grid3x3Icon className="size-3.5 text-brand" aria-hidden />{t("map.domeLayout")}</span>
@@ -299,7 +310,7 @@ export function LivePitchStatus({ resources, academies, locale, selectedResource
               {([false, true] as const).map((v) => (
                 <button key={String(v)} type="button" role="radio" aria-checked={nine === v} onClick={() => setNine(v)}
                   className={cn("rounded px-2 py-0.5 font-medium", nine === v ? "bg-brand text-brand-foreground" : "text-muted-foreground hover:text-foreground")}>
-                  {v ? t("map.ninePitches", { n: indoor.length * 3 }) : t("map.threePitches", { n: indoor.length })}
+                  {v ? t("map.ninePitches", { n: indoor.reduce((acc, p) => acc + minisOf(p.id).length, 0) }) : t("map.threePitches", { n: indoor.length })}
                 </button>
               ))}
             </div>
@@ -315,7 +326,7 @@ export function LivePitchStatus({ resources, academies, locale, selectedResource
         <div className="grid gap-2.5 sm:grid-cols-3">
           {indoor.map((r, i) => (
             <PitchCard key={r.id} r={r} {...cardProps} selected={selId === r.id || fullDomeSelected} orientation="portrait" tour={`pitch-card-${i + 1}`}
-              split={big && nine ? i + 1 : undefined} />
+              minis={big && nine ? minisOf(r.id) : undefined} selId={selId} />
           ))}
         </div>
         {fullDome ? (

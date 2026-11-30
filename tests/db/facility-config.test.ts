@@ -9,13 +9,13 @@ describe("facility configuration import (D-034)", () => {
     const o = await orgWithRoles(["receptionist"], "cfg");
     const [{ slug }] = (await admin`select slug from app.organizations where id = ${o.orgId}`) as unknown as [{ slug: string }];
     const result = await applyFacilityConfig(admin, facilityConfigSchema.parse(demoFacilityConfig(slug)));
-    expect(result).toMatchObject({ units: 6, resources: 7 }); // 3 indoor + 2 outdoor + party; + Full Dome
+    expect(result).toMatchObject({ units: 15, resources: 16 }); // 3 indoor + 9 thirds + 2 outdoor + party; 3 pitches + 9 minis + Full Dome + 2 outdoor + party
     const [counts] = await admin`
       select (select count(*)::int from app.facility_resource_mappings where organization_id = ${o.orgId}) as mappings,
              (select count(*)::int from app.operating_hours where organization_id = ${o.orgId}) as hours,
              (select count(*)::int from app.pricing_rules where organization_id = ${o.orgId} and is_demo) as prices,
              (select bool_and(is_demo) from app.facility_resources where organization_id = ${o.orgId}) as all_demo`;
-    expect(counts).toEqual({ mappings: 9, hours: 7, prices: 18, all_demo: true });
+    expect(counts).toEqual({ mappings: 36, hours: 7, prices: 45, all_demo: true });
 
     const [r] = await admin`select id from app.facility_resources where organization_id = ${o.orgId} and code = 'FULL-DOME'`;
     const d = futureDate(15);
@@ -28,6 +28,33 @@ describe("facility configuration import (D-034)", () => {
     expect(bk!.price_total_minor).toBe("90000"); // 2 peak slots × DEMO 45 000
   });
 
+  it("9-pitch dome: mini pitches run side by side and block their pitch and the Full Dome", async () => {
+    const o = await orgWithRoles(["receptionist"], "cfg9");
+    const [{ slug }] = (await admin`select slug from app.organizations where id = ${o.orgId}`) as unknown as [{ slug: string }];
+    await applyFacilityConfig(admin, facilityConfigSchema.parse(demoFacilityConfig(slug)));
+    const ids = Object.fromEntries(
+      ((await admin`select code, id from app.facility_resources where organization_id = ${o.orgId}`) as unknown as { code: string; id: string }[])
+        .map((x) => [x.code, x.id]),
+    );
+    const d = futureDate(16);
+    const book = (code: string, from = "18:00", to = "19:00") => sqlAs<{ id: string }>(
+      o.members.receptionist!.id, "aal2",
+      dsql`select app.create_booking(${ids[code]!}::uuid, ${at(d, from).toISOString()}::timestamptz, ${at(d, to).toISOString()}::timestamptz) as id`,
+    );
+    const [m] = await book("PITCH-1A");
+    await book("PITCH-1B");
+    await book("PITCH-1C");
+    const [bk] = await admin`select price_total_minor from app.bookings where id = ${m!.id}`;
+    expect(bk!.price_total_minor).toBe("15000"); // 2 peak slots × DEMO 7 500 (half a pitch)
+    await expectSqlState(book("PITCH-1"), "23P01");
+    await expectSqlState(book("FULL-DOME"), "23P01");
+    await book("PITCH-2"); // the other pitches are untouched
+    await expectSqlState(book("PITCH-2A"), "23P01");
+    await book("PITCH-3A");
+    await book("PITCH-1", "20:00", "21:00");
+    await expectSqlState(book("PITCH-1B", "20:30", "21:30"), "23P01");
+  });
+
   it("refuses to import twice (nothing duplicated)", async () => {
     const owner = await createUser("cfg2");
     const [org] = await admin`select app_private.bootstrap_organization('cfg-twice-' || substr(md5(random()::text),1,6),
@@ -37,7 +64,7 @@ describe("facility configuration import (D-034)", () => {
     await applyFacilityConfig(admin, cfg);
     await expect(applyFacilityConfig(admin, cfg)).rejects.toThrow(/already has facilities/);
     const [n] = await admin`select count(*)::int as n from app.physical_units where organization_id = ${org!.id}`;
-    expect(n!.n).toBe(6);
+    expect(n!.n).toBe(15);
   });
 
   it("real (non-demo) configurations require sign-off and explicit prices", () => {

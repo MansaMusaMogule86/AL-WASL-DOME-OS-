@@ -112,7 +112,7 @@ begin
     if i in (2, 4) then
       at_ := ((d0 + i) + time '22:00') at time zone 'Asia/Dubai';
       perform app.create_booking(full_dome, at_, at_ + interval '90 minutes', 'customer', 'reception', null, null,
-                                 'DEMO Full dome 9-a-side', '+971500000151', 'DEMO full dome', null);
+                                 'DEMO Full dome booking', '+971500000151', 'DEMO full dome', null);
     end if;
   end loop;
 

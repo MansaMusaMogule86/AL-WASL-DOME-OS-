@@ -67,8 +67,11 @@ test("owner (MFA) lists resources and availability", async ({ browser }) => {
   const res = await ownerPage.request.get("/api/v1/resources");
   expect(res.status()).toBe(200);
   const { data } = await res.json();
-  expect(data.map((r: { code: string }) => r.code).sort()).toEqual(["FULL-DOME", "OUTDOOR-2", "OUTDOOR-5", "PARTY", "PITCH-1", "PITCH-2", "PITCH-3"]);
-  expect(data.find((r: { code: string }) => r.code === "FULL-DOME").units).toEqual(["IN-1", "IN-2", "IN-3"]);
+  expect(data.map((r: { code: string }) => r.code).sort()).toEqual(
+    ["FULL-DOME", "OUTDOOR-2", "OUTDOOR-5", "PARTY", "PITCH-1", ...["1A", "1B", "1C"].map((x) => `PITCH-${x}`), "PITCH-2",
+     ...["2A", "2B", "2C"].map((x) => `PITCH-${x}`), "PITCH-3", ...["3A", "3B", "3C"].map((x) => `PITCH-${x}`)].sort());
+  expect(data.find((r: { code: string }) => r.code === "FULL-DOME").units.slice().sort()).toEqual(
+    [1, 2, 3].flatMap((n) => [`IN-${n}`, `IN-${n}A`, `IN-${n}B`, `IN-${n}C`]).sort());
 
   const av = await ownerPage.request.get(`/api/v1/availability?resourceId=${resources["PITCH-1"]}&date=${D}`);
   const slots = (await av.json()).data;

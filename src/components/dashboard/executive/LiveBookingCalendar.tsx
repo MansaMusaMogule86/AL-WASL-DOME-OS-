@@ -1,5 +1,6 @@
 "use client";
 
+import { layoutRoles } from "@/modules/facilities/layout-roles";
 import {
   ArrowUpRightIcon,
   CalendarDaysIcon,
@@ -157,16 +158,22 @@ export function LiveBookingCalendar({
       : `${amountMinor} ${currency}`;
 
   const visibleResources = useMemo(() => {
+    // Mini pitches (thirds of an indoor pitch) only get a column in "All facilities" when booked that day;
+    // they can always be picked from the facility filter.
+    const roles = layoutRoles(snapshot.resources);
+    const bookedIds = new Set(snapshot.bookings.map((b) => b.resource.id));
     const base =
       selectedResourceFilter === "all"
-        ? snapshot.resources
+        ? snapshot.resources.filter(
+            (r) => roles.get(r.id)?.role !== "mini" || bookedIds.has(r.id),
+          )
         : snapshot.resources.filter((r) => r.id === selectedResourceFilter);
     return [...base].sort(
       (a, b) =>
         resourceColumnOrder(a) - resourceColumnOrder(b) ||
         a.nameEn.localeCompare(b.nameEn, "en", { numeric: true }),
     );
-  }, [snapshot.resources, selectedResourceFilter]);
+  }, [snapshot.resources, snapshot.bookings, selectedResourceFilter]);
 
   const filteredBookings = useMemo(() => {
     return snapshot.bookings.filter((b) => {

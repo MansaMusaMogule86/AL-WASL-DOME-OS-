@@ -1,4 +1,5 @@
 import "server-only";
+import { type LayoutRole, layoutRoles } from "@/modules/facilities/layout-roles";
 import { sql } from "drizzle-orm";
 import { asCurrentUser, can, type StaffActor } from "@/lib/auth/actor";
 import { addDays, businessDateOf, businessDayRange, parseBusinessDate, type BusinessDate } from "@/lib/dates";
@@ -29,6 +30,10 @@ export interface LiveResourceCardData {
   capacityPlayers: number | null;
   isDemo: boolean;
   isPrimaryIndoor: boolean;
+  /** Role in the dome derived from the unit mapping (pitch / fullDome / mini). */
+  layoutRole: LayoutRole;
+  /** For a mini pitch: the pitch it is a third of. */
+  parentId: string | null;
   state: LiveResourceState;
   currentBooking: {
     id: string;
@@ -402,6 +407,7 @@ export async function getExecutiveDashboardData(
     return false;
   });
 
+  const roles = layoutRoles(liveSnapshot.resources);
   const liveResources: LiveResourceCardData[] = liveSnapshot.resources.map((r) => {
     const myUnits = new Set(r.units);
     const overlappingBookings = activeBookingsToday.filter((b) => {
@@ -462,7 +468,9 @@ export async function getExecutiveDashboardData(
       slotMinutes: r.slotMinutes,
       capacityPlayers: r.capacityPlayers,
       isDemo: r.isDemo,
-      isPrimaryIndoor: isPrimaryIndoorResource(r),
+      isPrimaryIndoor: roles.get(r.id)?.role === "pitch" || (roles.get(r.id)?.role === "other" && isPrimaryIndoorResource(r)),
+      layoutRole: roles.get(r.id)?.role ?? "other",
+      parentId: roles.get(r.id)?.parentId ?? null,
       state,
       currentBooking: current
         ? {

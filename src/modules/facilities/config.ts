@@ -172,11 +172,20 @@ export async function applyFacilityConfig(sql: postgres.Sql, config: FacilityCon
 /** The REPORTED Al Wasl layout (unconfirmed, B-02) with obviously fake DEMO prices. */
 export function demoFacilityConfig(organizationSlug: string): FacilityConfig {
   const all = [1, 2, 3, 4, 5, 6, 7];
+  const THIRDS = ["A", "B", "C"] as const;
+  // Each indoor pitch splits into three mini pitches (owner, 2026-11-30): the pitch consumes its own ground plus its
+  // three thirds, a mini pitch only its third — so 1A, 1B and 1C can run side by side, and each blocks Pitch 1 / Full Dome.
   const pitch = (n: number) => ({
-    code: `PITCH-${n}`, nameEn: `DEMO Pitch ${n} (6-a-side)`, nameAr: `ملعب ${n} (تجريبي)`, units: [`IN-${n}`],
+    code: `PITCH-${n}`, nameEn: `DEMO Pitch ${n} (6-a-side)`, nameAr: `ملعب ${n} (تجريبي)`, units: [`IN-${n}`, ...THIRDS.map((x) => `IN-${n}${x}`)],
     slotMinutes: 30 as const, minDurationMinutes: 60, maxDurationMinutes: 180, bufferMinutes: 0, capacityPlayers: 12,
     isOnlineBookable: false, status: "active" as const,
   });
+  const mini = (n: number, x: string) => ({
+    code: `PITCH-${n}${x}`, nameEn: `DEMO Pitch ${n}${x} (mini)`, nameAr: `ملعب ${n}${x} (مصغّر، تجريبي)`, units: [`IN-${n}${x}`],
+    slotMinutes: 30 as const, minDurationMinutes: 60, maxDurationMinutes: 180, bufferMinutes: 0,
+    isOnlineBookable: false, status: "active" as const,
+  });
+  const minis = [1, 2, 3].flatMap((n) => THIRDS.map((x) => mini(n, x)));
   const prices = (resource: string, factor: number) => [
     { resource, name: "DEMO off-peak (not a real price)", weekdays: all, start: "08:00", end: "17:00", pricePerSlotMinor: 10000 * factor, currency: "AED", taxInclusive: true, isPeak: false, priority: 0 },
     { resource, name: "DEMO peak (not a real price)", weekdays: all, start: "17:00", end: "00:00", pricePerSlotMinor: 15000 * factor, currency: "AED", taxInclusive: true, isPeak: true, priority: 0 },
@@ -190,6 +199,7 @@ export function demoFacilityConfig(organizationSlug: string): FacilityConfig {
       { code: "IN-1", nameEn: "DEMO Indoor area 1", nameAr: "المنطقة الداخلية 1" },
       { code: "IN-2", nameEn: "DEMO Indoor area 2", nameAr: "المنطقة الداخلية 2" },
       { code: "IN-3", nameEn: "DEMO Indoor area 3", nameAr: "المنطقة الداخلية 3" },
+      ...[1, 2, 3].flatMap((n) => THIRDS.map((x) => ({ code: `IN-${n}${x}`, nameEn: `DEMO Indoor area ${n}${x}`, nameAr: `المنطقة الداخلية ${n}${x}` }))),
       { code: "OUT-1", nameEn: "DEMO Outdoor area 1", nameAr: "المنطقة الخارجية 1" },
       { code: "OUT-2", nameEn: "DEMO Outdoor area 2", nameAr: "المنطقة الخارجية 2" },
       { code: "PARTY-1", nameEn: "DEMO Party area", nameAr: "منطقة الحفلات" },
@@ -199,7 +209,8 @@ export function demoFacilityConfig(organizationSlug: string): FacilityConfig {
         sport: "football", category: "indoor_football", nameEn: "DEMO Indoor football", nameAr: "كرة قدم داخلية (تجريبي)",
         resources: [
           pitch(1), pitch(2), pitch(3),
-          { code: "FULL-DOME", nameEn: "DEMO Full Dome (9-a-side)", nameAr: "القبة كاملة (تجريبي)", units: ["IN-1", "IN-2", "IN-3"],
+          ...minis,
+          { code: "FULL-DOME", nameEn: "DEMO Full Dome", nameAr: "القبة كاملة (تجريبي)", units: [1, 2, 3].flatMap((n) => [`IN-${n}`, ...THIRDS.map((x) => `IN-${n}${x}`)]),
             slotMinutes: 30, minDurationMinutes: 60, maxDurationMinutes: 180, bufferMinutes: 0, capacityPlayers: 18, isOnlineBookable: false, status: "active" },
         ],
       },
@@ -221,6 +232,6 @@ export function demoFacilityConfig(organizationSlug: string): FacilityConfig {
       },
     ],
     operatingHours: [{ weekdays: all, opens: "08:00", closes: "02:00" }],
-    pricing: [...prices("PITCH-1", 1), ...prices("PITCH-2", 1), ...prices("PITCH-3", 1), ...prices("FULL-DOME", 3), ...prices("OUTDOOR-5", 1), ...prices("OUTDOOR-2", 1)],
+    pricing: [...prices("PITCH-1", 1), ...prices("PITCH-2", 1), ...prices("PITCH-3", 1), ...prices("FULL-DOME", 3), ...minis.flatMap((m) => prices(m.code, 0.5)), ...prices("OUTDOOR-5", 1), ...prices("OUTDOOR-2", 1)],
   };
 }

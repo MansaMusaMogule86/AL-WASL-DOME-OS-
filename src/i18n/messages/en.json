@@ -841,12 +841,12 @@
       "viewInCalendar": "Open in Calendar",
       "indoorDome": "Indoor dome",
       "outdoor": "Outdoor pitches",
-      "fullDomeMode": "Full Dome · 9-a-side",
+      "fullDomeMode": "Full Dome · whole dome",
       "domeLayout": "Dome layout",
       "threePitches": "{n} pitches",
       "ninePitches": "{n} pitches",
       "splitGroup": "{name} split into 3 mini pitches",
-      "splitNote": "Each indoor pitch is shown as 3 mini pitches (A, B, C). Bookings are still taken per pitch — the mini pitches become separately bookable once the 9-pitch layout is confirmed and loaded."
+      "splitNote": "Click a mini pitch to see it and book it on its own. 1A, 1B and 1C can run at the same time; booking a whole pitch or the Full Dome blocks its mini pitches."
     },
     "calendar": {
       "title": "Live Booking Calendar",
@@ -1003,8 +1003,8 @@
     "smart": {
       "label": "Live insights",
       "freeNow": "{free} of {total} pitches free now",
-      "fullDomeInUse": "Full Dome 9-a-side in use until {time}",
-      "fullDomeFree": "Full Dome 9-a-side available now",
+      "fullDomeInUse": "Full Dome in use until {time}",
+      "fullDomeFree": "Full Dome available now",
       "fullDomeNext": "Full Dome next free {time}",
       "fullDomeBlocked": "Full Dome blocked — an indoor pitch is in use",
       "endingSoon": "{name} ends in {mins} min",
