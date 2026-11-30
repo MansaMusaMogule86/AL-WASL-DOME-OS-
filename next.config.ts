@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  experimental: {
+    // Vercel restores .next/cache between deployments; with the Turbopack build cache on, a deployment shipped the
+    // previous build's Tailwind CSS (new classes and token changes missing, 2026-11-30). Always build CSS fresh.
+    turbopackFileSystemCacheForBuild: false,
+  },
   // Database driver and server-only libraries stay out of client bundles.
   serverExternalPackages: ["postgres"],
 };
