@@ -162,7 +162,9 @@ export function LiveBookingCalendar({
         ? snapshot.resources
         : snapshot.resources.filter((r) => r.id === selectedResourceFilter);
     return [...base].sort(
-      (a, b) => resourceColumnOrder(a) - resourceColumnOrder(b),
+      (a, b) =>
+        resourceColumnOrder(a) - resourceColumnOrder(b) ||
+        a.nameEn.localeCompare(b.nameEn, "en", { numeric: true }),
     );
   }, [snapshot.resources, selectedResourceFilter]);
 
