@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-11-30 (D-053: organizer MFA, member-only games, packages, guardians; Phase 02 awaiting B-02)_
+_Last updated: 2026-11-30 (hosted DB migrated to 1800 + verified; D-053; Phase 02 awaiting B-02)_
 
 | Phase | Status |
 |---|---|
@@ -17,6 +17,18 @@ _Last updated: 2026-11-30 (D-053: organizer MFA, member-only games, packages, gu
 | D-053 — organizer MFA, member-only games, packages, guardians, migration-1300 record, driver.js pin | **IMPLEMENTED (2026-11-30)** — migration 1800 |
 | In-app notification centre | **IMPLEMENTED (2026-11-29)** — D-049, migration 1400. Bell + `/app/notifications` + preferences + REST. Email/WhatsApp delivery not built (provider authorization, Phase 07) |
 | 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
+
+## Hosted database migrations (2026-11-30) — owner-authorized ("APPLY THEM ALL OF THEM")
+Hosted Supabase project `alwaslacademyos` (`ap-northeast-1`; region still open under D-016). Findings before applying:
+migrations 0100–1300 were already present, applied outside the CLI (empty migration history, CRLF line endings) and from
+an **earlier copy of 1200** that lacked the `academy_settings_guard` trigger (the owner-only switch for manager contract
+approval). Applied through the Supabase migration API, exact file contents, in order: **1400, 1500, 1600, 1700, 1800**,
+plus a repair adding the missing 1200 guard (same statements as the file). Verification: a schema fingerprint was compared
+with a local database built from `supabase/migrations/` — functions (line endings ignored), function and table/column
+privileges, RLS enabled+forced, columns, constraints, policies, triggers, indexes, views, permissions and system role grants
+are **identical** (13/13 categories). No data was read or changed. The Vercel deployment must point at this project
+(`DATABASE_URL` as `app_server`, `NEXT_PUBLIC_SUPABASE_URL` / `ANON_KEY`).
+**Full gate `pnpm verify` PASS on `09f01ae`** (unit 251, DB 240 × 3 modes, E2E 42, gitleaks clean).
 
 ## Layout fix (2026-11-30) — evidence
 Owner report: an empty strip under the sidebar on long pages. **Root cause:** the sidebar menu (~2 000 px of links) had no
