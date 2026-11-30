@@ -841,7 +841,12 @@
       "viewInCalendar": "Open in Calendar",
       "indoorDome": "Indoor dome",
       "outdoor": "Outdoor pitches",
-      "fullDomeMode": "Full Dome · 9-a-side"
+      "fullDomeMode": "Full Dome · 9-a-side",
+      "domeLayout": "Dome layout",
+      "threePitches": "{n} pitches",
+      "ninePitches": "{n} pitches",
+      "splitGroup": "{name} split into 3 mini pitches",
+      "splitNote": "Each indoor pitch is shown as 3 mini pitches (A, B, C). Bookings are still taken per pitch — the mini pitches become separately bookable once the 9-pitch layout is confirmed and loaded."
     },
     "calendar": {
       "title": "Live Booking Calendar",

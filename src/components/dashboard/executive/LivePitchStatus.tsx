@@ -5,6 +5,7 @@ import {
   CalendarPlusIcon,
   ClockIcon,
   ExpandIcon,
+  Grid3x3Icon,
   Minimize2Icon,
   PartyPopperIcon,
   SparklesIcon,
@@ -139,8 +140,8 @@ interface CardProps {
 }
 
 /** One facility card (same design as the original pitch cards): name, status, pitch artwork, availability, Book Now. */
-function PitchCard({ r, locale, academies, now, selected, canCreateBooking, big, onSelect, onBookResource, orientation, tour }: CardProps & {
-  orientation: "portrait" | "landscape" | "none"; tour?: string;
+function PitchCard({ r, locale, academies, now, selected, canCreateBooking, big, onSelect, onBookResource, orientation, tour, split }: CardProps & {
+  orientation: "portrait" | "landscape" | "none"; tour?: string; split?: number;
 }) {
   const t = useTranslations("executive");
   const meta = STATE_META[r.state];
@@ -165,7 +166,17 @@ function PitchCard({ r, locale, academies, now, selected, canCreateBooking, big,
         </span>
       </div>
 
-      {orientation !== "none" ? (
+      {split && orientation === "portrait" ? (
+        <div className={cn("mx-auto grid aspect-[6/11] shrink-0 grid-rows-3 gap-1", big ? "h-[190px]" : "h-[142px]")} role="group" aria-label={t("map.splitGroup", { name })}>
+          {["A", "B", "C"].map((x) => (
+            <button key={x} type="button" onClick={() => onSelect(r.id)} aria-label={`${split}${x} · ${t(`pitches.states.${r.state}`)}`}
+              className="relative min-h-0 overflow-hidden rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+              <FootballPitchSvg state={r.state} landscape />
+              <span className="absolute start-1 top-0.5 rounded bg-black/55 px-1 text-[9px] font-semibold leading-tight text-white">{split}{x}</span>
+            </button>
+          ))}
+        </div>
+      ) : orientation !== "none" ? (
         <button type="button" onClick={() => onSelect(r.id)} aria-pressed={selected} aria-label={`${fullTitle} · ${line}`}
           className={cn("relative mx-auto shrink-0 overflow-hidden rounded-control focus:outline-none focus-visible:ring-2 focus-visible:ring-brand",
             orientation === "portrait" ? cn("aspect-[6/11]", big ? "h-[190px]" : "h-[142px]") : cn("aspect-[11/6] w-full", big ? "max-w-[280px]" : "max-w-[220px]"))}>
@@ -226,6 +237,7 @@ export function LivePitchStatus({ resources, academies, locale, selectedResource
   const t = useTranslations("executive");
   const now = useNow();
   const [big, setBig] = useState(false);
+  const [nine, setNine] = useState(false);
   const indoor = resources.filter((r) => kindOf(r) === "indoor").slice(0, 3);
   const fullDome = resources.find((r) => kindOf(r) === "fullDome") ?? null;
   const outdoor = resources.filter((r) => kindOf(r) === "outdoor").sort((a, b) => a.nameEn.localeCompare(b.nameEn, "en", { numeric: true }));
@@ -278,13 +290,32 @@ export function LivePitchStatus({ resources, academies, locale, selectedResource
           {t("smart.nextArrival", { name: name(nextArrival.r), time: timeFmt(nextArrival.r.nextScheduledBooking!.start) })}</li> : null}
       </ul>
 
+      {/* Expanded only: the dome's 3-pitch / 9-pitch split view */}
+      {big && indoor.length ? (
+        <div className="grid gap-1.5 rounded-control border bg-surface p-2 text-[11px]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-semibold"><Grid3x3Icon className="size-3.5 text-brand" aria-hidden />{t("map.domeLayout")}</span>
+            <div role="radiogroup" aria-label={t("map.domeLayout")} className="inline-flex rounded-control border p-0.5">
+              {([false, true] as const).map((v) => (
+                <button key={String(v)} type="button" role="radio" aria-checked={nine === v} onClick={() => setNine(v)}
+                  className={cn("rounded px-2 py-0.5 font-medium", nine === v ? "bg-brand text-brand-foreground" : "text-muted-foreground hover:text-foreground")}>
+                  {v ? t("map.ninePitches", { n: indoor.length * 3 }) : t("map.threePitches", { n: indoor.length })}
+                </button>
+              ))}
+            </div>
+          </div>
+          {nine ? <p className="text-muted-foreground">{t("map.splitNote")}</p> : null}
+        </div>
+      ) : null}
+
       {/* Indoor dome — three pitches side by side (top of the site) */}
       <section aria-label={t("map.indoorDome")}
         className={cn("grid gap-2 rounded-panel transition-colors", (fullDomeSelected || fullDomeInUse) && "border p-2",
           fullDomeInUse ? "border-status-booked/70 bg-status-booked/[0.06]" : fullDomeSelected && "border-brand/75 bg-brand/[0.06]")}>
         <div className="grid gap-2.5 sm:grid-cols-3">
           {indoor.map((r, i) => (
-            <PitchCard key={r.id} r={r} {...cardProps} selected={selId === r.id || fullDomeSelected} orientation="portrait" tour={`pitch-card-${i + 1}`} />
+            <PitchCard key={r.id} r={r} {...cardProps} selected={selId === r.id || fullDomeSelected} orientation="portrait" tour={`pitch-card-${i + 1}`}
+              split={big && nine ? i + 1 : undefined} />
           ))}
         </div>
         {fullDome ? (
