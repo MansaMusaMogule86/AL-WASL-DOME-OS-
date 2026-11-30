@@ -42,7 +42,7 @@ export default async function BalancesPage({ searchParams }: { searchParams: Pro
           <Table>
             <caption className="sr-only">{t("balancesTitle")}</caption>
             <THead><TR>
-              <TH>{t("academy")}</TH><TH className="text-end">{t("invoicedCol")}</TH><TH className="text-end">{t("paid")}</TH>
+              <TH>{t("academy")}</TH>
               <TH className="text-end">{t("outstanding")}</TH><TH className="text-end">{t("aging.current")}</TH><TH className="text-end">{t("aging.d30")}</TH>
               <TH className="text-end">{t("aging.d60")}</TH><TH className="text-end">{t("aging.d90")}</TH><TH className="text-end">{t("aging.d90plus")}</TH>
               <TH>{t("oldestDue")}</TH>
@@ -52,11 +52,12 @@ export default async function BalancesPage({ searchParams }: { searchParams: Pro
                 const late = BigInt(r.d30) + BigInt(r.d60) + BigInt(r.d90) + BigInt(r.d90plus) > 0n;
                 return (
                   <TR key={r.academyId}>
-                    <TD className="min-w-44 font-medium">
+                    <TD className="min-w-56 font-medium">
                       <Link className="underline-offset-2 hover:underline" href={`${inv}?academy=${r.academyId}`} title={t("viewInvoices")}>{academyName(r.nameEn, r.nameAr, locale)}</Link>
-                      {BigInt(r.unallocatedMinor) > 0n ? <span className="block text-xs text-muted-foreground">{t("unallocated")}: <Money minor={r.unallocatedMinor} locale={locale} /></span> : null}</TD>
-                    <TD className="text-end"><Money minor={r.invoicedMinor} locale={locale} /></TD>
-                    <TD className="text-end"><Money minor={r.paidMinor} locale={locale} /></TD>
+                      <span className="block text-xs font-normal text-muted-foreground">
+                        {t("invoicedCol")} <Money minor={r.invoicedMinor} locale={locale} /> · {t("paid")} <Money minor={r.paidMinor} locale={locale} />
+                      </span>
+                      {BigInt(r.unallocatedMinor) > 0n ? <span className="block text-xs font-normal text-muted-foreground">{t("unallocated")}: <Money minor={r.unallocatedMinor} locale={locale} /></span> : null}</TD>
                     <TD className={late ? "text-end font-semibold text-danger" : "text-end font-semibold"}><Money minor={r.outstandingMinor} locale={locale} /></TD>
                     <TD className="text-end"><Money minor={r.currentMinor} locale={locale} /></TD>
                     <TD className="text-end"><Money minor={r.d30} locale={locale} /></TD>
