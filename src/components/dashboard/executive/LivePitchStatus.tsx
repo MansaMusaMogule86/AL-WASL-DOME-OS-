@@ -8,7 +8,6 @@ import {
   Minimize2Icon,
   PartyPopperIcon,
   SparklesIcon,
-  SunIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -21,13 +20,6 @@ import { formatMoney, isCurrencyCode, money } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { AcademySummary } from "@/modules/academies/server/queries";
 import type { LiveResourceCardData, LiveResourceState } from "@/modules/dashboard/server/executive";
-
-/**
- * Live Pitch Status as a site map of Al Wasl Dome (owner-confirmed layout, 2026-11-30): the dome holds three indoor
- * pitches side by side (combinable into one 9-a-side Full Dome), two outdoor pitches stand beside it, plus the party
- * area. Every tile is a live status card; the strip under each one is today's timeline with a "now" marker.
- * Availability itself always comes from the booking engine (shared units, buffers, hours) — this view only reads it.
- */
 
 const STATE_META: Record<
   LiveResourceState,
@@ -118,75 +110,101 @@ function DayStrip({ r, now }: { r: LiveResourceCardData; now: number }) {
   const to = Math.max(day0 + 26 * 3_600_000, ...ends);
   const pct = (t: number) => `${Math.max(0, Math.min(100, ((t - from) / (to - from)) * 100))}%`;
   return (
-    <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-white/10" aria-hidden>
+    <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
       {r.timeline.map((s, i) => (
         <span key={i} className={cn("absolute inset-y-0 rounded-full", KIND_BAR[s.kind] ?? "bg-status-booked")}
           style={{ left: pct(Date.parse(s.start)), width: `calc(${pct(Date.parse(s.end))} - ${pct(Date.parse(s.start))})` }} />
       ))}
-      {now >= from && now <= to ? <span className="absolute inset-y-[-2px] w-0.5 bg-white" style={{ left: pct(now) }} /> : null}
+      {now >= from && now <= to ? <span className="absolute inset-y-[-2px] w-0.5 bg-foreground" style={{ left: pct(now) }} /> : null}
     </div>
   );
 }
 
-function statusLine(r: LiveResourceCardData, now: number, t: ReturnType<typeof useTranslations>, timeFmt: (iso: string) => string) {
+function availabilityLine(r: LiveResourceCardData, now: number, t: ReturnType<typeof useTranslations>, timeFmt: (iso: string) => string) {
   if (r.currentBooking) {
     const mins = Math.max(1, Math.round((Date.parse(r.currentBooking.end) - now) / 60_000));
     return mins <= 15 ? t("pitches.endsIn", { mins }) : t("pitches.bookedUntil", { time: timeFmt(r.currentBooking.end) });
   }
   if (r.state === "available") {
-    return r.nextScheduledBooking ? t("pitches.freeUntil", { time: timeFmt(r.nextScheduledBooking.start) }) : t("pitches.freeRestOfDay");
+    return r.nextScheduledBooking ? t("pitches.freeUntil", { time: timeFmt(r.nextScheduledBooking.start) }) : t("pitches.availableNow");
   }
   if (r.nextAvailableSlot) return r.state === "closed" ? t("pitches.opensAt", { time: timeFmt(r.nextAvailableSlot.start) }) : t("pitches.nextSlotTime", { time: timeFmt(r.nextAvailableSlot.start) });
   return t(`pitches.states.${r.state}`);
 }
 
-function Zone({ r, locale, academies, now, selected, onSelect, orientation, big, tour, compact = false }: {
+interface CardProps {
   r: LiveResourceCardData; locale: "en" | "ar"; academies: readonly AcademySummary[]; now: number; selected: boolean;
-  onSelect: (id: string) => void; orientation: "landscape" | "portrait" | "none"; big: boolean; tour?: string; compact?: boolean;
+  canCreateBooking: boolean; big: boolean;
+  onSelect: (id: string) => void; onBookResource: (resourceId: string, start?: string, end?: string) => void;
+}
+
+/** One facility card (same design as the original pitch cards): name, status, pitch artwork, availability, Book Now. */
+function PitchCard({ r, locale, academies, now, selected, canCreateBooking, big, onSelect, onBookResource, orientation, tour }: CardProps & {
+  orientation: "portrait" | "landscape" | "none"; tour?: string;
 }) {
   const t = useTranslations("executive");
   const meta = STATE_META[r.state];
   const timeFmt = (iso: string) => formatDateTime(new Date(iso), locale, undefined, { timeStyle: "short" });
   const academy = matchAcademy(r.currentBooking?.contactName ?? null, academies);
-  const line = statusLine(r, now, t, timeFmt);
-  const util = r.todayOpenMinutes > 0 ? Math.round((r.todayBookedMinutes / r.todayOpenMinutes) * 100) : 0;
+  const line = availabilityLine(r, now, t, timeFmt);
   const name = shortFacilityLabel(r.nameEn, r.nameAr, locale);
-  const Icon = kindOf(r) === "party" ? PartyPopperIcon : null;
+  const fullTitle = `${locale === "ar" ? r.nameAr : r.nameEn} (${r.code})`;
+  const busy = r.state !== "available" && r.state !== "closed" && r.state !== "inactive";
+  const util = r.todayOpenMinutes > 0 ? Math.round((r.todayBookedMinutes / r.todayOpenMinutes) * 100) : 0;
   return (
-    <button type="button" data-tour={tour} onClick={() => onSelect(r.id)} aria-pressed={selected}
-      aria-label={`${locale === "ar" ? r.nameAr : r.nameEn} · ${t(`pitches.states.${r.state}`)} · ${line}`}
-      className={cn("group relative flex min-w-0 flex-col gap-1.5 rounded-control border bg-black/30 p-2 text-start transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand",
-        selected ? "border-brand ring-1 ring-brand" : meta.border, "hover:border-brand/70")}>
-      <div className={cn("flex gap-x-2 gap-y-0.5", compact ? "flex-col" : "items-center justify-between")}>
-        <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-semibold text-white">
-          {Icon ? <Icon className="size-3.5 shrink-0 text-brand" aria-hidden /> : null}
+    <article data-tour={tour} title={fullTitle}
+      className={cn("flex h-full min-w-0 flex-col justify-between gap-2 rounded-panel border bg-surface p-2.5 transition-colors",
+        selected ? "border-brand ring-1 ring-brand" : meta.border)}>
+      <div className="grid gap-1 text-center">
+        <h3 className="flex items-center justify-center gap-1.5 text-[13px] font-semibold leading-tight text-foreground">
+          {orientation === "none" ? <PartyPopperIcon className="size-3.5 shrink-0 text-brand" aria-hidden /> : null}
           <span className="truncate">{name}</span>
-        </span>
-        <span className={cn("inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold uppercase tracking-wide", meta.labelColor)}>
-          <span className={cn("size-1.5 rounded-full", meta.dot, r.state !== "available" && r.state !== "closed" && "animate-pulse")} aria-hidden />
+        </h3>
+        <span className={cn("inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-[10px] font-semibold uppercase leading-none tracking-wide", meta.labelColor)}>
+          <span className={cn("size-1.5 shrink-0 rounded-full", meta.dot, busy && "animate-pulse")} aria-hidden />
           {t(`pitches.states.${r.state}`)}
         </span>
       </div>
+
       {orientation !== "none" ? (
-        <div className={cn("relative overflow-hidden rounded",
-          orientation === "landscape" ? cn("flex-1", big ? "min-h-24" : "min-h-16") : (big ? "h-44" : "h-32"))}>
+        <button type="button" onClick={() => onSelect(r.id)} aria-pressed={selected} aria-label={`${fullTitle} · ${line}`}
+          className={cn("relative mx-auto shrink-0 overflow-hidden rounded-control focus:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+            orientation === "portrait" ? cn("aspect-[6/11]", big ? "h-[190px]" : "h-[142px]") : cn("aspect-[11/6] w-full", big ? "max-w-[280px]" : "max-w-[220px]"))}>
           <FootballPitchSvg state={r.state} landscape={orientation === "landscape"} />
           {academy ? (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+            <div className="absolute inset-0 flex items-center justify-center bg-black/25">
               <AcademyLogo academyId={academy.id} slug={academy.slug} name={locale === "ar" && academy.nameAr ? academy.nameAr : academy.nameEn}
                 color={academy.color} logoMode={academy.logoMode} logoStoragePath={academy.logoStoragePath} size="dropdown" />
             </div>
           ) : r.currentBooking?.contactName ? (
-            <span className="absolute inset-x-1 bottom-1 truncate rounded bg-black/55 px-1.5 py-0.5 text-center text-[10px] text-white">{r.currentBooking.contactName}</span>
+            <span className="absolute inset-x-1 bottom-1 truncate rounded bg-black/60 px-1.5 py-0.5 text-center text-[10px] text-white">{r.currentBooking.contactName}</span>
           ) : null}
-        </div>
-      ) : null}
-      <div className={cn("flex gap-x-2 text-[11px] leading-snug tabular-nums text-white/75", compact ? "flex-col" : "items-center justify-between")}>
-        <span className={compact ? undefined : "truncate"} dir="auto">{line}</span>
-        {r.todayOpenMinutes > 0 ? <span className="shrink-0 text-white/55">{t("pitches.utilization", { pct: util })}</span> : null}
+        </button>
+      ) : (
+        <button type="button" onClick={() => onSelect(r.id)} aria-pressed={selected} aria-label={`${fullTitle} · ${line}`}
+          className={cn("mx-auto grid w-full flex-1 place-items-center rounded-control border border-dashed py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand", meta.border)}>
+          <PartyPopperIcon className="size-7 text-brand" aria-hidden />
+        </button>
+      )}
+
+      <div className="grid gap-1.5">
+        <p className="text-center text-[11px] font-medium leading-snug tabular-nums text-muted-foreground" dir="auto">{line}</p>
+        <DayStrip r={r} now={now} />
+        {big && r.todayOpenMinutes > 0 ? <p className="text-center text-[10px] tabular-nums text-muted-foreground">{t("pitches.utilization", { pct: util })}</p> : null}
+        {canCreateBooking && r.nextAvailableSlot ? (
+          <Button type="button" variant={r.state === "available" ? "brand" : "outline"} size="sm"
+            className="h-7 w-full gap-1 whitespace-nowrap px-2 text-[11px] font-semibold"
+            onClick={() => onBookResource(r.id, r.nextAvailableSlot?.start, r.nextAvailableSlot?.end)}>
+            <CalendarPlusIcon className="size-3 shrink-0" aria-hidden />
+            {r.state === "available" ? t("pitches.bookNow") : t("pitches.bookNext")}
+          </Button>
+        ) : (
+          <Button type="button" variant="outline" size="sm" className="h-7 w-full whitespace-nowrap px-2 text-[11px]" onClick={() => onSelect(r.id)}>
+            {t("pitches.inspect")}
+          </Button>
+        )}
       </div>
-      <DayStrip r={r} now={now} />
-    </button>
+    </article>
   );
 }
 
@@ -200,6 +218,11 @@ export interface LivePitchStatusProps {
   onSelectCalendarResource: (resourceId: string) => void;
 }
 
+/**
+ * Live Pitch Status laid out like the venue seen from above (owner-confirmed, 2026-11-30): the dome's three indoor
+ * pitches side by side across the top (combinable into the 9-a-side Full Dome), and below it Outdoor 1 — the party
+ * area building — Outdoor 2. Availability always comes from the booking engine; this view only reads it.
+ */
 export function LivePitchStatus({ resources, academies, locale, selectedResourceId, canCreateBooking, onBookResource, onSelectCalendarResource }: LivePitchStatusProps) {
   const t = useTranslations("executive");
   const now = useNow();
@@ -209,15 +232,17 @@ export function LivePitchStatus({ resources, academies, locale, selectedResource
   const outdoor = resources.filter((r) => kindOf(r) === "outdoor").sort((a, b) => a.nameEn.localeCompare(b.nameEn, "en", { numeric: true }));
   const others = resources.filter((r) => kindOf(r) === "party" || kindOf(r) === "other");
   const all = [...indoor, ...outdoor, ...others];
-  const [selId, setSelId] = useState<string>(selectedResourceId ?? indoor[0]?.id ?? all[0]?.id ?? "");
+  const [selId, setSelId] = useState<string>(selectedResourceId ?? "");
   const selected = resources.find((r) => r.id === selId) ?? null;
   const timeFmt = (iso: string) => formatDateTime(new Date(iso), locale, undefined, { timeStyle: "short" });
-  const select = (id: string) => setSelId(id);
+  const select = (id: string) => { setSelId(id); onSelectCalendarResource(id); };
+  const cardProps = { locale, academies, now, canCreateBooking, big, onSelect: select, onBookResource };
 
   // ------------------------------------------------------------------ insights
   const pitches = [...indoor, ...outdoor];
   const freeNow = pitches.filter((r) => r.state === "available").length;
   const fullDomeInUse = Boolean(fullDome?.currentBooking && fullDome.currentBooking.sourceResourceCode === fullDome.code);
+  const fullDomeSelected = Boolean(fullDome && selId === fullDome.id);
   const endingSoon = all.filter((r) => r.currentBooking && Date.parse(r.currentBooking.end) - now <= 15 * 60_000)
     .sort((a, b) => Date.parse(a.currentBooking!.end) - Date.parse(b.currentBooking!.end))[0] ?? null;
   const nextArrival = all.filter((r) => r.nextScheduledBooking).map((r) => ({ r, at: Date.parse(r.nextScheduledBooking!.start) }))
@@ -232,6 +257,8 @@ export function LivePitchStatus({ resources, academies, locale, selectedResource
     const p = r.nextAvailableSlot;
     return p?.priceMinor && p.currency && isCurrencyCode(p.currency) ? formatMoney(money(BigInt(p.priceMinor), p.currency), locale) : null;
   };
+  const party = others[0] ?? null;
+  const extra = others.slice(1);
 
   return (
     <Panel aria-labelledby="live-pitches-heading" data-tour="pitch-status" className="grid min-w-0 shrink-0 gap-3 p-4">
@@ -243,53 +270,57 @@ export function LivePitchStatus({ resources, academies, locale, selectedResource
         </Button>
       </div>
 
-      {/* Smart summary */}
+      {/* Live insights */}
       <ul className="flex flex-wrap gap-1.5 text-[11px]" aria-label={t("smart.label")}>
         <li className="inline-flex items-center gap-1 rounded-full border bg-surface px-2 py-0.5"><SparklesIcon className="size-3 text-brand" aria-hidden />{t("smart.freeNow", { free: freeNow, total: pitches.length })}</li>
-        {fullDomeText ? <li className="inline-flex items-center gap-1 rounded-full border bg-surface px-2 py-0.5"><Building2Icon className="size-3 text-brand" aria-hidden />{fullDomeText}</li> : null}
         {endingSoon ? <li className="inline-flex items-center gap-1 rounded-full border border-status-hold/50 bg-status-hold/10 px-2 py-0.5"><ClockIcon className="size-3" aria-hidden />
           {t("smart.endingSoon", { name: name(endingSoon), mins: Math.max(1, Math.round((Date.parse(endingSoon.currentBooking!.end) - now) / 60_000)) })}</li> : null}
         {nextArrival ? <li className="inline-flex items-center gap-1 rounded-full border bg-surface px-2 py-0.5"><CalendarPlusIcon className="size-3 text-brand" aria-hidden />
           {t("smart.nextArrival", { name: name(nextArrival.r), time: timeFmt(nextArrival.r.nextScheduledBooking!.start) })}</li> : null}
       </ul>
 
-      {/* Site map: dome (3 indoor pitches across) | outdoor pitches | party area */}
-      <div className="grid gap-2.5 rounded-panel border border-dashed bg-[#0b1610] p-2.5 md:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
-        <div className={cn("relative grid gap-2 rounded-[18px] border-2 p-2", fullDomeInUse ? "border-status-booked/70 bg-status-booked/10" : "border-white/15 bg-white/[0.03]")}>
-          <div className="flex items-center justify-between gap-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-white/70">
-            <span className="inline-flex items-center gap-1.5"><Building2Icon className="size-3.5 text-brand" aria-hidden />{t("map.indoorDome")}</span>
-            {fullDome ? (
-              <button type="button" onClick={() => select(fullDome.id)} aria-pressed={selId === fullDome.id}
-                className={cn("rounded-full border px-2 py-0.5 text-[10px] normal-case tracking-normal", selId === fullDome.id ? "border-brand bg-brand/20 text-white" : "border-white/20 text-white/80 hover:border-brand/60")}>
-                {t("map.fullDomeMode")}
-              </button>
-            ) : null}
-          </div>
-          {fullDomeInUse && fullDome ? (
-            <div className="rounded border border-status-booked/50 bg-status-booked/20 px-2 py-1 text-[11px] text-white">
-              {t("map.fullDomeActive")} {fullDome.currentBooking?.contactName ? `· ${fullDome.currentBooking.contactName}` : ""}
-            </div>
-          ) : null}
+      {/* Indoor dome — three pitches side by side (top of the site) */}
+      <section aria-label={t("map.indoorDome")}
+        className={cn("grid gap-2 rounded-panel transition-colors", (fullDomeSelected || fullDomeInUse) && "border p-2",
+          fullDomeInUse ? "border-status-booked/70 bg-status-booked/[0.06]" : fullDomeSelected && "border-brand/75 bg-brand/[0.06]")}>
+        <div className="grid gap-2.5 sm:grid-cols-3">
           {indoor.map((r, i) => (
-            <Zone key={r.id} r={r} locale={locale} academies={academies} now={now} selected={selId === r.id || selId === fullDome?.id}
-              onSelect={select} orientation="landscape" big={big} tour={`pitch-card-${i + 1}`} />
+            <PitchCard key={r.id} r={r} {...cardProps} selected={selId === r.id || fullDomeSelected} orientation="portrait" tour={`pitch-card-${i + 1}`} />
           ))}
         </div>
-        <div className="grid content-start gap-2.5" data-tour="secondary-facilities">
-          {outdoor.length ? (
-            <div className="grid gap-2 rounded-control border border-white/10 p-2">
-              <span className="inline-flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-white/70"><SunIcon className="size-3.5 text-brand" aria-hidden />{t("map.outdoor")}</span>
-              <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
-                {outdoor.map((r) => <Zone key={r.id} r={r} locale={locale} academies={academies} now={now} selected={selId === r.id} onSelect={select} orientation="portrait" big={big} compact />)}
-              </div>
-            </div>
-          ) : null}
-          {others.map((r) => <Zone key={r.id} r={r} locale={locale} academies={academies} now={now} selected={selId === r.id} onSelect={select} orientation="none" big={big} compact />)}
-        </div>
-      </div>
+        {fullDome ? (
+          <button type="button" onClick={() => select(fullDome.id)} aria-pressed={fullDomeSelected}
+            className={cn("flex min-w-0 items-center justify-between gap-2 rounded-control border bg-surface px-3 py-2 text-start transition-colors hover:border-brand/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+              fullDomeSelected ? "border-brand bg-brand/10" : STATE_META[fullDome.state].border)}>
+            <span className="flex min-w-0 items-center gap-2">
+              <Building2Icon className="size-3.5 shrink-0 text-brand" aria-hidden />
+              <span className="grid min-w-0 gap-0.5">
+                <span className="text-xs font-semibold leading-none text-foreground">{t("map.fullDomeMode")}</span>
+                <span className="truncate text-[11px] text-muted-foreground">{fullDomeText}</span>
+              </span>
+            </span>
+            <span className={cn("size-2 shrink-0 rounded-full", STATE_META[fullDome.state].dot)} aria-label={t(`pitches.states.${fullDome.state}`)} />
+          </button>
+        ) : null}
+      </section>
 
-      {/* Selected zone: details + actions */}
-      {selected ? (
+      {/* Below the dome: Outdoor 1 — party area — Outdoor 2 (as on the site) */}
+      {outdoor.length || party ? (
+        <section data-tour="secondary-facilities" aria-label={t("map.outdoor")}
+          className={cn("grid gap-2.5", outdoor.length >= 2 && party ? "sm:grid-cols-[minmax(0,1fr)_minmax(0,0.62fr)_minmax(0,1fr)]" : "sm:grid-cols-2")}>
+          {outdoor[0] ? <PitchCard r={outdoor[0]} {...cardProps} selected={selId === outdoor[0].id} orientation="landscape" /> : null}
+          {party ? <PitchCard r={party} {...cardProps} selected={selId === party.id} orientation="none" /> : null}
+          {outdoor.slice(1).map((r) => <PitchCard key={r.id} r={r} {...cardProps} selected={selId === r.id} orientation="landscape" />)}
+        </section>
+      ) : null}
+      {extra.length ? (
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          {extra.map((r) => <PitchCard key={r.id} r={r} {...cardProps} selected={selId === r.id} orientation="none" />)}
+        </div>
+      ) : null}
+
+      {/* Selected facility: details + actions */}
+      {big && selected ? (
         <div className="grid gap-2 rounded-control border bg-surface p-3 text-xs sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" aria-live="polite">
           <div className="grid min-w-0 gap-1">
             <span className="text-sm font-semibold">{locale === "ar" ? selected.nameAr : selected.nameEn}
