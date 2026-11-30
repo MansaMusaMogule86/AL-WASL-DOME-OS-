@@ -81,6 +81,8 @@ export const TOUR_TARGETS = {
   sportsEvents: "sports-events",
   sportsTicketing: "sports-ticketing",
   sportsParties: "sports-parties",
+  customersList: "customers-list",
+  membershipsDesk: "memberships-desk",
 } as const;
 
 export type TourTargetId = (typeof TOUR_TARGETS)[keyof typeof TOUR_TARGETS];

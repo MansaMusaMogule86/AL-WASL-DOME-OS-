@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-11-29 (sports & events part 2, D-051; Phase 02 awaiting B-02)_
+_Last updated: 2026-11-30 (customers & memberships, D-052; Phase 02 awaiting B-02)_
 
 | Phase | Status |
 |---|---|
@@ -13,8 +13,21 @@ _Last updated: 2026-11-29 (sports & events part 2, D-051; Phase 02 awaiting B-02
 | Academy operational set | **IMPLEMENTED on the DEMO layout (uncommitted, 2026-11-29)** — D-048, migration 1200 (applied to the local stack only). Contracts, recurring reservations, training schedules, coaches & representatives, camps, performance, settings live. Invoices/balances (Phase 04) and communications (provider) remain planned |
 | Sports & events (games, teams, leagues, tournaments, events, ticketing, parties) | **IMPLEMENTED on the DEMO layout (2026-11-29)** — D-050, migration 1500. Prices recorded, never collected (Phase 04); paid sales and organizer/customer portals not built |
 | Sports & events part 2 — match stats, group stage + knockout, ticket QR + camera check-in, organizer portal | **IMPLEMENTED on the DEMO layout (2026-11-29)** — D-051, migration 1600. Also tightened facility/pricing read access to staff |
+| Customers (CRM foundation) & memberships — plans/perks, digital card (QR, save/share/print), NFC cards, member desk | **IMPLEMENTED on the DEMO layout (2026-11-30)** — D-052, migration 1700. Prices recorded only; discounts and Wallet passes later |
 | In-app notification centre | **IMPLEMENTED (2026-11-29)** — D-049, migration 1400. Bell + `/app/notifications` + preferences + REST. Email/WhatsApp delivery not built (provider authorization, Phase 07) |
 | 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
+
+## Customers & memberships (2026-11-30) — evidence
+Owner "Go" (D-052). Migration `20261130001700_customers_memberships.sql`.
+- DB (plain PostgreSQL 17): `memberships` **4/4** — phone uniqueness, reception creates / accountant reads / marketing sees
+  nothing, demo flag inherited, consent needs a timestamp; monthly validity, overlap refused (AW061), card lookup by
+  digital code and by NFC UID (separators normalised), UID unique while active, cancel blocks cards; perk balances per
+  Dubai month, 12 concurrent requests → exactly 1 granted, void restores, no DELETE; future-dated membership not valid,
+  cross-organization and aal1 isolation. **Mutation check:** removing the membership row lock lets 10 of 12 through — caught.
+- Unit **251/251**, typecheck, lint (0 errors), i18n 2 166 keys parity; "customers pending" guide tutorial replaced by a live one.
+- E2E (real local Supabase, production build): `memberships` **3/3** — plan → customer → membership → digital card with
+  QR + saved PNG → desk lookup by code; NFC link → desk tap (reader keystrokes + Enter) → use guest pass (result stays on
+  screen, balance 3 left) → cancel blocks the card; axe clean on customers, memberships and profile pages in en/ar.
 
 ## Sports & events part 2 (2026-11-29) — evidence
 **Full gate `pnpm verify` PASS on `38a2b6b`** (unit 251, DB 222 × plain PG / real Supabase / pooler, E2E 36, gitleaks clean).

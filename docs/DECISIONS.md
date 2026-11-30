@@ -432,3 +432,28 @@ permissions `sports.read` (OW MG AC RC OP MK AU) and `sports.manage` (OW MG RC O
   pricing tables were readable by any member (`is_member`). That was equivalent to "staff" while only staff existed;
   organizers are the first non-staff members, so those policies now require `dashboard.access`. Organizers get a
   separate policy for active pitch **names** only. `organization_settings` remains member-readable (no prices/secrets).
+
+### D-052 Customers, memberships, digital and NFC member cards ahead of Phase 02 sign-off (2026-11-30)
+**Context:** owner accepted the recommendation (CRM + memberships + digital card + NFC now; Wallet passes and discounts
+later) with "Go" on 2026-11-30 — an exception to the Phase 03 gate like D-046/D-048/D-050.
+**Decision:** migration 1700:
+- `customers` (name, E.164 phone unique per org, email unique per org, birth date, notes, marketing consent with
+  timestamp, archive). History is matched **by phone** across bookings, game registrations, parties and event tickets
+  (those keep name + phone, D-040) — no back-filling of foreign keys yet.
+- `membership_plans` (tiers: monthly/yearly, recorded price, booking window days, free pitch hours and guest passes per
+  Dubai calendar month, member-only games, party priority, note, colour). **Discounts are deliberately not a perk** until
+  payments exist (Phase 04). Booking-window and member-only-game perks are displayed and recorded, not yet enforced by the
+  booking engine.
+- `memberships` (customer + plan + dates, digital card number `M-XXXXXXXX`; one active membership per customer per date
+  enforced by an exclusion constraint), `membership_cards` (NFC: only a random UID, unique while active, blockable;
+  cancelling a membership blocks its cards) and `membership_usage` (perk use, voidable, never deleted).
+- Functions: issue/cancel membership, link/block card, balance, use/void perk (row lock per membership — the concurrent
+  test grants exactly 1 of 12 simultaneous requests for a 1-hour allowance; without the lock it granted 10), and
+  `lookup_member_card` (digital code or NFC UID → member, plan, validity, balance).
+- Permissions: `customers.read` (OW MG AC RC OP AU — **not marketing**, which gets segment-level data only per
+  PERMISSION_MATRIX note 7), `customers.manage` (OW MG RC), `memberships.manage` (OW MG RC). Rows created in a DEMO
+  organization are flagged demo by trigger (rule 12).
+- NFC at the desk uses a **USB reader in keyboard mode** (types the UID + Enter) — no browser NFC API; works in any
+  browser. A tap is a lookup, not identity proof: the desk tells staff to confirm the person.
+- Not built: Apple/Google Wallet passes (need Al Wasl developer/issuer accounts + written authorization), member photos
+  (need storage + consent), customer self-service, discounts.

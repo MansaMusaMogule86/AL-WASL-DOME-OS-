@@ -433,21 +433,24 @@ export const TUTORIAL_REGISTRY: readonly TutorialDefinition[] = [
     ],
   },
 
-  // --- Pending Roadmap Modules (honestly gated — never faked) ---
   {
-    id: "customers-crm-pending",
+    id: "customers-memberships-guide",
     version: "1.0",
     category: "customers",
-    titleKey: "modules.customersPending.title",
-    descriptionKey: "modules.customersPending.description",
-    availability: "pending",
-    pendingPhase: "Phase 03",
-    modes: ["interactive"],
-    eligibleRoles: [],
-    requiredPermissions: ["dashboard.access"],
-    estimatedMinutes: 3,
-    steps: [],
+    titleKey: "modules.customersMemberships.title",
+    descriptionKey: "modules.customersMemberships.description",
+    availability: "live",
+    modes: ["automatic", "interactive"],
+    eligibleRoles: ["owner", "manager", "receptionist"],
+    requiredPermissions: ["customers.read"],
+    estimatedMinutes: 2,
+    steps: [
+      { id: "cm-list", targetId: TOUR_TARGETS.customersList, route: "/app/customers", titleKey: "steps.customersList.title", bodyKey: "steps.customersList.body", placement: "top", requiredPermission: "customers.read" },
+      { id: "cm-desk", targetId: TOUR_TARGETS.membershipsDesk, route: "/app/memberships", titleKey: "steps.membershipsDesk.title", bodyKey: "steps.membershipsDesk.body", placement: "top", requiredPermission: "customers.read" },
+    ],
   },
+
+  // --- Pending Roadmap Modules (honestly gated — never faked) ---
   {
     id: "finance-ledger-pending",
     version: "1.0",

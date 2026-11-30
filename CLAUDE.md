@@ -19,7 +19,8 @@ Developed by Mansas Moguls for Al Wasl Dome (Dubai, UAE).
   migration 1500: games, teams, leagues, tournaments, events, ticketing, parties — every pitch through the booking
   engine; prices recorded, never collected until Phase 04) and its part 2 (D-051, migration 1600: match statistics,
   group stage + knockout, ticket QR / camera check-in, **organizer portal** at `/{locale}/organizer` for the non-staff
-  `organizer` role — requests need staff approval).
+  `organizer` role — requests need staff approval) and **customers & memberships** (D-052, migration 1700: CRM
+  foundation, plans/perks, digital + NFC member cards, member desk; discounts and Wallet passes wait for Phase 04 / accounts).
 - Open client decisions: D-010 payment provider, D-015 brand assets, D-016 hosting region / PDPL.
 
 ## Source of truth

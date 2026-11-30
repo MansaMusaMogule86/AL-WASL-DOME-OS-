@@ -33,6 +33,9 @@ const MAP: Record<string, ApiError> = {
   AW053: { status: 422, code: "RESULT_INVALID", title: "The result is not valid for this match." },
   AW054: { status: 409, code: "TICKET_INVALID", title: "The ticket is unknown, already used or void." },
   AW055: { status: 409, code: "RESULT_LOCKED", title: "The next round has already been played." },
+  // Customers & memberships (migration 1700)
+  AW060: { status: 409, code: "MEMBERSHIP_NOT_VALID", title: "The membership is not active or not valid today." },
+  AW061: { status: 409, code: "MEMBERSHIP_OVERLAP", title: "The customer already has a membership for these dates." },
   "22023": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
   "22P02": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
 };

@@ -114,3 +114,13 @@ Organizer (GO) and customer portals from the main matrix row are not built yet.
 
 Organizers cannot approve their own requests, cancel or complete games, or read bookings, prices, facility configuration,
 other organizers' data or any staff page. Facility/pricing tables now require `dashboard.access` (staff only).
+
+## Customers & memberships (D-052)
+
+| Permission | OW | MG | AC | RC | OP | MK | AU |
+|---|---|---|---|---|---|---|---|
+| customers.read (profiles, history, memberships, cards, member desk lookup) | ✔ | ✔ | ✔ | ✔ | ✔ | — ⁷ | ✔ |
+| customers.manage (create/edit/archive customers, consent) | ✔ | ✔ | — | ✔ | — | — | — |
+| memberships.manage (plans, issue/cancel, link/block NFC cards, use/void perks) | ✔ | ✔ | — | ✔ | — | — | — |
+
+⁷ Marketing receives segment-level, consented data only (a later reporting feature), never individual profiles.

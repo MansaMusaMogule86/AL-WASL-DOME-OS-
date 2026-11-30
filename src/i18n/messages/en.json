@@ -1143,6 +1143,10 @@
       "ticketingDoor": {
         "title": "Ticketing at the door",
         "description": "Check event tickets in by code."
+      },
+      "customersMemberships": {
+        "title": "Customers & memberships",
+        "description": "Find customers, issue memberships, link NFC cards and use perks at the desk."
       }
     },
     "steps": {
@@ -1273,6 +1277,14 @@
       "sportsTicketing": {
         "title": "Door check-in",
         "body": "Type the ticket code. Each code works once; used and void codes are refused."
+      },
+      "customersList": {
+        "title": "Customers",
+        "body": "Search by name or phone. A profile shows the membership, cards, perk use and history."
+      },
+      "membershipsDesk": {
+        "title": "Member desk",
+        "body": "Tap a member's NFC card (or type the M-… number) to see who they are, whether they are valid and what perks are left."
       }
     }
   },
@@ -1782,7 +1794,12 @@
       "knockoutCreated": "Knockout stage created.",
       "eventRecorded": "Recorded.",
       "requestDecided": "Request decided.",
-      "requestSent": "Request sent. Staff will approve or reject it."
+      "requestSent": "Request sent. Staff will approve or reject it.",
+      "customerCreated": "Customer created.",
+      "planCreated": "Plan created.",
+      "membershipIssued": "Membership issued — open the digital card to share it.",
+      "cardLinked": "NFC card linked.",
+      "perkUsed": "Perk recorded."
     },
     "errors": {
       "generic": "Something went wrong. Nothing was changed.",
@@ -1813,7 +1830,9 @@
       "fixturesInvalid": "Fixtures cannot be generated: check the number of teams, or they already exist.",
       "resultInvalid": "This result is not valid for this match (a knockout draw needs a penalty winner).",
       "ticketInvalid": "Unknown ticket, already used, or void.",
-      "resultLocked": "The next round has already been played; this result can no longer change."
+      "resultLocked": "The next round has already been played; this result can no longer change.",
+      "membershipNotValid": "The membership is not active or not valid today.",
+      "membershipOverlap": "This customer already has a membership for these dates."
     },
     "reservations": {
       "title": "Reservations",
@@ -2253,7 +2272,10 @@
       "pending": "Not booked",
       "scheduled": "Booked",
       "not_collected": "Not collected",
-      "complimentary": "Complimentary"
+      "complimentary": "Complimentary",
+      "held": "Held",
+      "pending_payment": "Awaiting payment",
+      "expired": "Expired"
     },
     "format": {
       "5v5": "5-a-side",
@@ -2542,5 +2564,117 @@
       "rejected": "Rejected",
       "withdrawn": "Withdrawn"
     }
+  },
+  "customers": {
+    "title": "Customers",
+    "subtitle": "One profile per customer: contact details, membership, cards and history across bookings, games, parties and tickets.",
+    "search": "Search",
+    "searchHint": "Name, phone or email",
+    "searchBtn": "Search",
+    "new": "New customer",
+    "create": "Create customer",
+    "noMatch": "No customer matches.",
+    "empty": "No customers yet.",
+    "membership": "Membership",
+    "fields": {
+      "name": "Full name",
+      "phone": "Phone",
+      "email": "Email",
+      "dob": "Date of birth",
+      "notes": "Notes",
+      "consent": "Agrees to marketing messages",
+      "status": "Status",
+      "reason": "Reason",
+      "quantity": "Qty",
+      "when": "When",
+      "type": "Type",
+      "detail": "Detail",
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)",
+      "windowDays": "Book ahead (days)",
+      "hours": "Free pitch hours / month",
+      "guests": "Guest passes / month",
+      "color": "Card colour",
+      "perksNote": "Other perks (shown to staff)"
+    },
+    "memberships": "Memberships",
+    "noMembership": "No membership yet.",
+    "valid": "Valid",
+    "cancelled": "Cancelled",
+    "notValidToday": "Not valid today",
+    "digitalCard": "Digital card",
+    "balance": "This month: {hours, plural, =0 {no free hours} one {# free hour} other {# free hours}} · {guests, plural, =0 {no guest passes} one {# guest pass} other {# guest passes}} left",
+    "nfcCard": "NFC card",
+    "blockCard": "Block card",
+    "linkCard": "Link NFC card",
+    "tapCard": "Tap the card on the reader",
+    "tapCardHint": "Click the field, then tap the card: the reader types its ID.",
+    "usePerk": "Use perk",
+    "perk": "Perk",
+    "perkKind": {
+      "free_hour": "Free pitch hour",
+      "guest_pass": "Guest pass"
+    },
+    "cancelMembership": "Cancel membership",
+    "plan": "Plan",
+    "period": {
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "startsOn": "Starts",
+    "issue": "Issue membership",
+    "noPlans": "No active membership plans yet.",
+    "plans": "Plans",
+    "perkHistory": "Perk use",
+    "undo": "Undo",
+    "history": "History",
+    "historyKind": {
+      "booking": "Booking",
+      "game": "Game",
+      "party": "Party",
+      "ticket": "Ticket"
+    },
+    "noHistory": "Nothing found for this phone number yet.",
+    "noPhone": "Add a phone number to see this customer's history.",
+    "historyNote": "History is matched by phone number across bookings, games, parties and event tickets.",
+    "edit": "Edit details",
+    "save": "Save",
+    "archive": "Archive customer",
+    "restore": "Restore customer",
+    "membershipsTitle": "Memberships",
+    "membershipsSubtitle": "Member desk, plans and perks. Plan prices are recorded only — payment is taken as today until Phase 04.",
+    "desk": "Member desk",
+    "tapOrType": "Tap the NFC card or type the card number",
+    "lookup": "Look up",
+    "deskHint": "A USB NFC reader in keyboard mode types the card ID and presses Enter. Digital cards: type the M-… number or scan the QR with a scanner.",
+    "notRecognised": "Card not recognised, or blocked.",
+    "viaNfc": "NFC card",
+    "viaDigital": "Digital card",
+    "verifyIdentity": "Cards can be copied: confirm the person matches the member before giving perks.",
+    "useOne": {
+      "guest_pass": "Use 1 guest pass",
+      "free_hour": "Use 1 free hour"
+    },
+    "openProfile": "Open profile",
+    "price": "Price (AED)",
+    "perksCol": "Perks",
+    "activeMembers": "Active members",
+    "actions": "Actions",
+    "priceTbc": "Price to be confirmed",
+    "perkWindow": "Book {days} days ahead",
+    "perkHours": "{n} free hours/month",
+    "perkGuests": "{n} guest passes/month",
+    "perkGames": "Member-only games",
+    "perkParty": "Party booking priority",
+    "retire": "Retire",
+    "reactivate": "Reactivate",
+    "newPlan": "New plan",
+    "periodLabel": "Period",
+    "priceHint": "Recorded only — not charged (Phase 04).",
+    "discountNote": "Discounts are not a perk yet: they change what customers pay, so they arrive with payments (Phase 04).",
+    "createPlan": "Create plan",
+    "cardTitle": "Al Wasl Dome member",
+    "print": "Print",
+    "qrAlt": "QR code for member card {code}"
   }
 }
