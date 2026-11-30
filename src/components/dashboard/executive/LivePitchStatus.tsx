@@ -140,9 +140,9 @@ function statusLine(r: LiveResourceCardData, now: number, t: ReturnType<typeof u
   return t(`pitches.states.${r.state}`);
 }
 
-function Zone({ r, locale, academies, now, selected, onSelect, orientation, big, tour }: {
+function Zone({ r, locale, academies, now, selected, onSelect, orientation, big, tour, compact = false }: {
   r: LiveResourceCardData; locale: "en" | "ar"; academies: readonly AcademySummary[]; now: number; selected: boolean;
-  onSelect: (id: string) => void; orientation: "landscape" | "portrait" | "none"; big: boolean; tour?: string;
+  onSelect: (id: string) => void; orientation: "landscape" | "portrait" | "none"; big: boolean; tour?: string; compact?: boolean;
 }) {
   const t = useTranslations("executive");
   const meta = STATE_META[r.state];
@@ -157,7 +157,7 @@ function Zone({ r, locale, academies, now, selected, onSelect, orientation, big,
       aria-label={`${locale === "ar" ? r.nameAr : r.nameEn} · ${t(`pitches.states.${r.state}`)} · ${line}`}
       className={cn("group relative flex min-w-0 flex-col gap-1.5 rounded-control border bg-black/30 p-2 text-start transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand",
         selected ? "border-brand ring-1 ring-brand" : meta.border, "hover:border-brand/70")}>
-      <div className="flex items-center justify-between gap-2">
+      <div className={cn("flex gap-x-2 gap-y-0.5", compact ? "flex-col" : "items-center justify-between")}>
         <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-semibold text-white">
           {Icon ? <Icon className="size-3.5 shrink-0 text-brand" aria-hidden /> : null}
           <span className="truncate">{name}</span>
@@ -181,8 +181,8 @@ function Zone({ r, locale, academies, now, selected, onSelect, orientation, big,
           ) : null}
         </div>
       ) : null}
-      <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums text-white/75">
-        <span className="truncate" dir="auto">{line}</span>
+      <div className={cn("flex gap-x-2 text-[11px] leading-snug tabular-nums text-white/75", compact ? "flex-col" : "items-center justify-between")}>
+        <span className={compact ? undefined : "truncate"} dir="auto">{line}</span>
         {r.todayOpenMinutes > 0 ? <span className="shrink-0 text-white/55">{t("pitches.utilization", { pct: util })}</span> : null}
       </div>
       <DayStrip r={r} now={now} />
@@ -280,11 +280,11 @@ export function LivePitchStatus({ resources, academies, locale, selectedResource
             <div className="grid gap-2 rounded-control border border-white/10 p-2">
               <span className="inline-flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-white/70"><SunIcon className="size-3.5 text-brand" aria-hidden />{t("map.outdoor")}</span>
               <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
-                {outdoor.map((r) => <Zone key={r.id} r={r} locale={locale} academies={academies} now={now} selected={selId === r.id} onSelect={select} orientation="portrait" big={big} />)}
+                {outdoor.map((r) => <Zone key={r.id} r={r} locale={locale} academies={academies} now={now} selected={selId === r.id} onSelect={select} orientation="portrait" big={big} compact />)}
               </div>
             </div>
           ) : null}
-          {others.map((r) => <Zone key={r.id} r={r} locale={locale} academies={academies} now={now} selected={selId === r.id} onSelect={select} orientation="none" big={big} />)}
+          {others.map((r) => <Zone key={r.id} r={r} locale={locale} academies={academies} now={now} selected={selId === r.id} onSelect={select} orientation="none" big={big} compact />)}
         </div>
       </div>
 
