@@ -232,3 +232,23 @@
 .driver-popover.alwasl-driver-hidden {
   display: none !important;
 }
+
+/* Printed documents (tax invoices, tickets, member cards) are always black on white paper, whatever the screen theme. */
+@media print {
+  :root,
+  .dark {
+    --background: #ffffff;
+    --foreground: #000000;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --popover: #ffffff;
+    --muted: #f3f3f3;
+    --muted-foreground: #3f3f46;
+    --border: #c8c8cc;
+    color-scheme: light;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

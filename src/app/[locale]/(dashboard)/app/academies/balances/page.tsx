@@ -45,14 +45,15 @@ export default async function BalancesPage({ searchParams }: { searchParams: Pro
               <TH>{t("academy")}</TH><TH className="text-end">{t("invoicedCol")}</TH><TH className="text-end">{t("paid")}</TH>
               <TH className="text-end">{t("outstanding")}</TH><TH className="text-end">{t("aging.current")}</TH><TH className="text-end">{t("aging.d30")}</TH>
               <TH className="text-end">{t("aging.d60")}</TH><TH className="text-end">{t("aging.d90")}</TH><TH className="text-end">{t("aging.d90plus")}</TH>
-              <TH>{t("oldestDue")}</TH><TH><span className="sr-only">{t("actions")}</span></TH>
+              <TH>{t("oldestDue")}</TH>
             </TR></THead>
             <TBody>
               {rows.map((r) => {
                 const late = BigInt(r.d30) + BigInt(r.d60) + BigInt(r.d90) + BigInt(r.d90plus) > 0n;
                 return (
                   <TR key={r.academyId}>
-                    <TD className="font-medium">{academyName(r.nameEn, r.nameAr, locale)}
+                    <TD className="min-w-44 font-medium">
+                      <Link className="underline-offset-2 hover:underline" href={`${inv}?academy=${r.academyId}`} title={t("viewInvoices")}>{academyName(r.nameEn, r.nameAr, locale)}</Link>
                       {BigInt(r.unallocatedMinor) > 0n ? <span className="block text-xs text-muted-foreground">{t("unallocated")}: <Money minor={r.unallocatedMinor} locale={locale} /></span> : null}</TD>
                     <TD className="text-end"><Money minor={r.invoicedMinor} locale={locale} /></TD>
                     <TD className="text-end"><Money minor={r.paidMinor} locale={locale} /></TD>
@@ -63,7 +64,6 @@ export default async function BalancesPage({ searchParams }: { searchParams: Pro
                     <TD className="text-end"><Money minor={r.d90} locale={locale} /></TD>
                     <TD className="text-end"><Money minor={r.d90plus} locale={locale} /></TD>
                     <TD className="whitespace-nowrap">{fmtDay(r.oldestDue, locale)}</TD>
-                    <TD><Link className={smallBtn} href={`${inv}?academy=${r.academyId}`}>{t("viewInvoices")}</Link></TD>
                   </TR>
                 );
               })}
