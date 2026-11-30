@@ -15,14 +15,25 @@ import { AcademyLogo } from "@/components/academies/academy-logo";
 import { shortFacilityLabel } from "@/components/dashboard/executive/labels";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Alert, Badge, Field, Input, Panel, Select } from "@/components/ui/primitives";
+import {
+  Alert,
+  Badge,
+  Field,
+  Input,
+  Panel,
+  Select,
+} from "@/components/ui/primitives";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { formatDateTime } from "@/lib/dates";
 import { formatMoney, isCurrencyCode, money } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { AcademySummary } from "@/modules/academies/server/queries";
 import type { BookingDto } from "@/modules/bookings/server/service";
-import type { AvailabilitySlotDto, CalendarResourceDto, CalendarSnapshot } from "@/modules/dashboard/server/executive";
+import type {
+  AvailabilitySlotDto,
+  CalendarResourceDto,
+  CalendarSnapshot,
+} from "@/modules/dashboard/server/executive";
 
 type CalendarTab = "pitches" | "games" | "events" | "academies";
 
@@ -36,7 +47,8 @@ const KIND_STYLE: Record<string, string> = {
 };
 
 const SLOT_STYLE: Record<AvailabilitySlotDto["status"], string> = {
-  available: "border-status-available/35 bg-status-available/10 text-status-available hover:bg-status-available/20",
+  available:
+    "border-status-available/35 bg-status-available/10 text-status-available hover:bg-status-available/20",
   booked: "border-status-booked/40 bg-status-booked/15 text-foreground",
   closed: "border-border/70 bg-muted/50 text-muted-foreground",
   past: "border-border/50 bg-muted/25 text-muted-foreground/65",
@@ -49,7 +61,10 @@ function addDaysYmd(ymd: string, delta: number): string {
   return dt.toISOString().slice(0, 10);
 }
 
-function matchAcademy(contactName: string | null, academies: readonly AcademySummary[]): AcademySummary | null {
+function matchAcademy(
+  contactName: string | null,
+  academies: readonly AcademySummary[],
+): AcademySummary | null {
   if (!contactName) return null;
   const norm = contactName.trim().toLowerCase();
   return academies.find((a) => norm.includes(a.nameEn.toLowerCase())) ?? null;
@@ -116,7 +131,9 @@ export function LiveBookingCalendar({
   const tc = useTranslations("common");
   const [tab, setTab] = useState<CalendarTab>("pitches");
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [selectedBooking, setSelectedBooking] = useState<BookingDto | null>(null);
+  const [selectedBooking, setSelectedBooking] = useState<BookingDto | null>(
+    null,
+  );
   const [busyAction, setBusyAction] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -127,27 +144,40 @@ export function LiveBookingCalendar({
   const [createError, setCreateError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
-  const timeFmt = (iso: string) => formatDateTime(new Date(iso), locale, undefined, { timeStyle: "short" });
+  const timeFmt = (iso: string) =>
+    formatDateTime(new Date(iso), locale, undefined, { timeStyle: "short" });
   const dtFmt = (iso: string) =>
-    formatDateTime(new Date(iso), locale, undefined, { dateStyle: "medium", timeStyle: "short" });
+    formatDateTime(new Date(iso), locale, undefined, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
   const moneyFmt = (amountMinor: string, currency: string) =>
-    isCurrencyCode(currency) ? formatMoney(money(BigInt(amountMinor), currency), locale) : `${amountMinor} ${currency}`;
+    isCurrencyCode(currency)
+      ? formatMoney(money(BigInt(amountMinor), currency), locale)
+      : `${amountMinor} ${currency}`;
 
   const visibleResources = useMemo(() => {
     const base =
       selectedResourceFilter === "all"
         ? snapshot.resources
         : snapshot.resources.filter((r) => r.id === selectedResourceFilter);
-    return [...base].sort((a, b) => resourceColumnOrder(a) - resourceColumnOrder(b));
+    return [...base].sort(
+      (a, b) => resourceColumnOrder(a) - resourceColumnOrder(b),
+    );
   }, [snapshot.resources, selectedResourceFilter]);
 
   const filteredBookings = useMemo(() => {
     return snapshot.bookings.filter((b) => {
-      if (tab === "games" && b.kind !== "game" && b.kind !== "tournament") return false;
+      if (tab === "games" && b.kind !== "game" && b.kind !== "tournament")
+        return false;
       if (tab === "events" && b.kind !== "event") return false;
       if (tab === "academies" && b.kind !== "academy") return false;
       if (statusFilter !== "all" && b.status !== statusFilter) return false;
-      if (selectedResourceFilter !== "all" && b.resource.id !== selectedResourceFilter) return false;
+      if (
+        selectedResourceFilter !== "all" &&
+        b.resource.id !== selectedResourceFilter
+      )
+        return false;
       return true;
     });
   }, [snapshot.bookings, tab, statusFilter, selectedResourceFilter]);
@@ -160,13 +190,23 @@ export function LiveBookingCalendar({
         if (!map.has(s.start)) map.set(s.start, { start: s.start, end: s.end });
       }
     }
-    return [...map.values()].sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+    return [...map.values()].sort(
+      (a, b) => Date.parse(a.start) - Date.parse(b.start),
+    );
   }, [visibleResources, snapshot.availabilityByResource]);
 
   const slotMapByResource = useMemo(() => {
     const outer = new Map<string, Map<string, AvailabilitySlotDto>>();
     for (const r of visibleResources) {
-      outer.set(r.id, new Map((snapshot.availabilityByResource[r.id] ?? []).map((s) => [s.start, s])));
+      outer.set(
+        r.id,
+        new Map(
+          (snapshot.availabilityByResource[r.id] ?? []).map((s) => [
+            s.start,
+            s,
+          ]),
+        ),
+      );
     }
     return outer;
   }, [visibleResources, snapshot.availabilityByResource]);
@@ -195,9 +235,14 @@ export function LiveBookingCalendar({
           notes: draftNotes.trim() || undefined,
         }),
       });
-      const body = (await res.json().catch(() => null)) as { title?: string; detail?: string } | null;
+      const body = (await res.json().catch(() => null)) as {
+        title?: string;
+        detail?: string;
+      } | null;
       if (!res.ok) {
-        setCreateError(body?.detail ?? body?.title ?? t("calendar.createFailed"));
+        setCreateError(
+          body?.detail ?? body?.title ?? t("calendar.createFailed"),
+        );
         return;
       }
       setDraftContactName("");
@@ -212,18 +257,32 @@ export function LiveBookingCalendar({
     }
   };
 
-  const handleTransition = async (bookingId: string, to: "confirmed" | "checked_in" | "cancelled") => {
+  const handleTransition = async (
+    bookingId: string,
+    to: "confirmed" | "checked_in" | "cancelled",
+  ) => {
     setBusyAction(true);
     setActionError(null);
     try {
-      const res = await fetch(`/api/v1/bookings/${encodeURIComponent(bookingId)}/transition`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ to, reason: "Updated from Executive Dashboard" }),
-      });
-      const body = (await res.json().catch(() => null)) as { title?: string; detail?: string } | null;
+      const res = await fetch(
+        `/api/v1/bookings/${encodeURIComponent(bookingId)}/transition`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            to,
+            reason: "Updated from Executive Dashboard",
+          }),
+        },
+      );
+      const body = (await res.json().catch(() => null)) as {
+        title?: string;
+        detail?: string;
+      } | null;
       if (!res.ok) {
-        setActionError(body?.detail ?? body?.title ?? t("calendar.actionFailed"));
+        setActionError(
+          body?.detail ?? body?.title ?? t("calendar.actionFailed"),
+        );
         return;
       }
       setSelectedBooking(null);
@@ -235,7 +294,10 @@ export function LiveBookingCalendar({
     }
   };
 
-  const openSlotBooking = (resource: CalendarResourceDto, slot: AvailabilitySlotDto) => {
+  const openSlotBooking = (
+    resource: CalendarResourceDto,
+    slot: AvailabilitySlotDto,
+  ) => {
     const slotStartMs = Date.parse(slot.start);
     const slotEndMs = Date.parse(slot.end);
     const match = snapshot.bookings.find(
@@ -252,11 +314,17 @@ export function LiveBookingCalendar({
     }
     if (slot.status === "available" && canCreateBooking) {
       setCreateError(null);
-      onOpenCreateDraft({ resourceId: resource.id, start: slot.start, end: slot.end });
+      onOpenCreateDraft({
+        resourceId: resource.id,
+        start: slot.start,
+        end: slot.end,
+      });
     }
   };
 
-  const draftResource = createDraft ? snapshot.resources.find((r) => r.id === createDraft.resourceId) : null;
+  const draftResource = createDraft
+    ? snapshot.resources.find((r) => r.id === createDraft.resourceId)
+    : null;
 
   return (
     <Panel
@@ -267,11 +335,21 @@ export function LiveBookingCalendar({
       {/* Row 1: Title + Date controls + Full Calendar link */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <CalendarDaysIcon className="size-4 shrink-0 text-brand" aria-hidden />
-          <h2 id="booking-cal-heading" className="text-[15px] font-semibold tracking-tight">
+          <CalendarDaysIcon
+            className="size-4 shrink-0 text-brand"
+            aria-hidden
+          />
+          <h2
+            id="booking-cal-heading"
+            className="text-[15px] font-semibold tracking-tight"
+          >
             {t("calendar.title")}
           </h2>
-          {loading ? <span className="text-[11px] text-muted-foreground">{t("calendar.syncing")}</span> : null}
+          {loading ? (
+            <span className="text-[11px] text-muted-foreground">
+              {t("calendar.syncing")}
+            </span>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -288,26 +366,44 @@ export function LiveBookingCalendar({
             <button
               type="button"
               aria-label={t("calendar.prevDay")}
-              onClick={() => onNavigateDate(addDaysYmd(snapshot.date, snapshot.view === "week" ? -7 : -1), snapshot.view)}
+              onClick={() =>
+                onNavigateDate(
+                  addDaysYmd(snapshot.date, snapshot.view === "week" ? -7 : -1),
+                  snapshot.view,
+                )
+              }
               className="inline-flex h-7 w-6 items-center justify-center hover:bg-muted"
             >
-              <ChevronLeftIcon className="size-3.5 rtl:rotate-180" aria-hidden />
+              <ChevronLeftIcon
+                className="size-3.5 rtl:rotate-180"
+                aria-hidden
+              />
             </button>
             <input
               type="date"
               aria-label={t("calendar.selectDate")}
               value={snapshot.date}
-              onChange={(e) => e.target.value && onNavigateDate(e.target.value, snapshot.view)}
+              onChange={(e) =>
+                e.target.value && onNavigateDate(e.target.value, snapshot.view)
+              }
               className="h-7 w-[112px] bg-transparent px-1.5 font-mono text-[11px] outline-none"
               dir="ltr"
             />
             <button
               type="button"
               aria-label={t("calendar.nextDay")}
-              onClick={() => onNavigateDate(addDaysYmd(snapshot.date, snapshot.view === "week" ? 7 : 1), snapshot.view)}
+              onClick={() =>
+                onNavigateDate(
+                  addDaysYmd(snapshot.date, snapshot.view === "week" ? 7 : 1),
+                  snapshot.view,
+                )
+              }
               className="inline-flex h-7 w-6 items-center justify-center hover:bg-muted"
             >
-              <ChevronRightIcon className="size-3.5 rtl:rotate-180" aria-hidden />
+              <ChevronRightIcon
+                className="size-3.5 rtl:rotate-180"
+                aria-hidden
+              />
             </button>
           </div>
 
@@ -333,7 +429,11 @@ export function LiveBookingCalendar({
 
       {/* Row 2: Tabs + Compact Filters */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
-        <div role="tablist" aria-label={t("calendar.tabsLabel")} className="flex flex-wrap gap-1">
+        <div
+          role="tablist"
+          aria-label={t("calendar.tabsLabel")}
+          className="flex flex-wrap gap-1"
+        >
           {(["pitches", "games", "events", "academies"] as const).map((k) => (
             <button
               key={k}
@@ -376,10 +476,16 @@ export function LiveBookingCalendar({
             className="h-7 w-32 text-xs"
           >
             <option value="all">{t("calendar.allStatuses")}</option>
-            <option value="confirmed">{t("calendar.statuses.confirmed")}</option>
+            <option value="confirmed">
+              {t("calendar.statuses.confirmed")}
+            </option>
             <option value="held">{t("calendar.statuses.held")}</option>
-            <option value="checked_in">{t("calendar.statuses.checked_in")}</option>
-            <option value="completed">{t("calendar.statuses.completed")}</option>
+            <option value="checked_in">
+              {t("calendar.statuses.checked_in")}
+            </option>
+            <option value="completed">
+              {t("calendar.statuses.completed")}
+            </option>
           </Select>
         </div>
       </div>
@@ -395,7 +501,10 @@ export function LiveBookingCalendar({
           ["hold", "bg-status-hold"],
           ["maintenance", "bg-status-maintenance"],
         ].map(([k, dot]) => (
-          <span key={k} className="inline-flex items-center gap-1 whitespace-nowrap">
+          <span
+            key={k}
+            className="inline-flex items-center gap-1 whitespace-nowrap"
+          >
             <span className={cn("size-2 rounded-full", dot)} aria-hidden />
             {t(`calendar.legend.${k}`)}
           </span>
@@ -409,106 +518,136 @@ export function LiveBookingCalendar({
             {t("calendar.noSlots")}
           </p>
         ) : (
-          <div data-tour="calendar-grid" className="alwasl-scroll max-h-[430px] flex-1 overflow-auto rounded-control border">
-            <table
-              className={cn(
-                "border-collapse text-xs",
-                visibleResources.length === 1 ? "w-auto min-w-[280px]" : "w-full min-w-[540px]",
-              )}
+          <div className="relative min-h-0 flex-1 xl:min-h-[430px]">
+            <div
+              data-tour="calendar-grid"
+              className="alwasl-scroll max-h-[430px] overflow-auto rounded-control border xl:absolute xl:inset-0 xl:max-h-none"
             >
-              <thead className="sticky top-0 z-20 border-b bg-surface text-muted-foreground">
-                <tr>
-                  <th className="sticky start-0 z-30 w-[76px] border-e bg-surface px-2.5 py-2 text-start text-[11px] font-semibold uppercase tracking-wider">
-                    {t("calendar.timeCol")}
-                  </th>
-                  {visibleResources.map((r) => (
-                    <th
-                      key={r.id}
-                      title={`${locale === "ar" ? r.nameAr : r.nameEn} (${r.code})`}
-                      className={cn(
-                        "whitespace-nowrap border-e px-2 py-2 text-center text-[11px] font-semibold text-foreground last:border-e-0",
-                        visibleResources.length === 1 ? "w-[180px]" : "min-w-[84px]",
-                      )}
-                    >
-                      {shortFacilityLabel(r.nameEn, r.nameAr, locale)}
+              <table
+                className={cn(
+                  "border-collapse text-xs",
+                  visibleResources.length === 1
+                    ? "w-auto min-w-[280px]"
+                    : "w-full min-w-[540px]",
+                )}
+              >
+                <thead className="sticky top-0 z-20 border-b bg-surface text-muted-foreground">
+                  <tr>
+                    <th className="sticky start-0 z-30 w-[76px] border-e bg-surface px-2.5 py-2 text-start text-[11px] font-semibold uppercase tracking-wider">
+                      {t("calendar.timeCol")}
                     </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/70">
-                {timeRows.map((row) => (
-                  <tr key={row.start} className="h-[38px] bg-surface-raised">
-                    <td
-                      dir="ltr"
-                      className="sticky start-0 z-10 whitespace-nowrap border-e bg-surface px-2.5 py-1 font-mono text-[11px] tabular-nums text-muted-foreground"
-                    >
-                      {timeFmt(row.start)}
-                    </td>
-                    {visibleResources.map((r) => {
-                      const slot = slotMapByResource.get(r.id)?.get(row.start);
-                      if (!slot) {
-                        return <td key={r.id} className="border-e bg-muted/15 p-1 last:border-e-0" />;
-                      }
-                      const sStart = Date.parse(slot.start);
-                      const sEnd = Date.parse(slot.end);
-                      const booking = snapshot.bookings.find(
-                        (b) =>
-                          b.resource.id === r.id &&
-                          b.status !== "cancelled" &&
-                          Date.parse(b.start) < sEnd &&
-                          Date.parse(b.end) > sStart,
-                      );
-                      const matchedAcademy = booking ? matchAcademy(booking.contactName, academies) : null;
-                      const cellClass = booking
-                        ? booking.status === "held" || booking.status === "pending_payment"
-                          ? "border-status-hold/60 bg-status-hold/20 text-foreground"
-                          : KIND_STYLE[booking.kind] ?? SLOT_STYLE.booked
-                        : SLOT_STYLE[slot.status];
-
-                      return (
-                        <td key={r.id} className="border-e p-1 align-middle last:border-e-0">
-                          <button
-                            type="button"
-                            onClick={() => openSlotBooking(r, slot)}
-                            disabled={!booking && (slot.status !== "available" || !canCreateBooking)}
-                            title={
-                              booking
-                                ? `${booking.contactName ?? booking.reference} (${booking.kind}) · ${timeFmt(booking.start)}–${timeFmt(booking.end)}`
-                                : `${shortFacilityLabel(r.nameEn, r.nameAr, locale)} · ${t(`calendar.slotStates.${slot.status}`)}${slot.price ? ` · ${moneyFmt(slot.price.amountMinor, slot.price.currency)}` : ""}`
-                            }
-                            className={cn(
-                              "flex h-[30px] w-full items-center justify-center gap-1 overflow-hidden rounded-[4px] border px-1.5 text-[11px] font-medium whitespace-nowrap transition-colors disabled:cursor-default",
-                              cellClass,
-                            )}
-                          >
-                            {booking ? (
-                              <>
-                                {matchedAcademy ? (
-                                  <AcademyLogo
-                                    academyId={matchedAcademy.id}
-                                    slug={matchedAcademy.slug}
-                                    name={matchedAcademy.nameEn}
-                                    color={matchedAcademy.color}
-                                    logoMode={matchedAcademy.logoMode}
-                                    logoStoragePath={matchedAcademy.logoStoragePath}
-                                    size="calendar"
-                                  />
-                                ) : null}
-                                <span className="truncate font-semibold">
-                                  {booking.contactName ?? booking.reference}
-                                </span>
-                              </>
-                            ) : (
-                              <span className="truncate">{t(`calendar.slotStates.${slot.status}`)}</span>
-                            )}
-                          </button>
-                        </td>
-                      );
-                    })}
+                    {visibleResources.map((r) => (
+                      <th
+                        key={r.id}
+                        title={`${locale === "ar" ? r.nameAr : r.nameEn} (${r.code})`}
+                        className={cn(
+                          "whitespace-nowrap border-e px-2 py-2 text-center text-[11px] font-semibold text-foreground last:border-e-0",
+                          visibleResources.length === 1
+                            ? "w-[180px]"
+                            : "min-w-[84px]",
+                        )}
+                      >
+                        {shortFacilityLabel(r.nameEn, r.nameAr, locale)}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-border/70">
+                  {timeRows.map((row) => (
+                    <tr key={row.start} className="h-[38px] bg-surface-raised">
+                      <td
+                        dir="ltr"
+                        className="sticky start-0 z-10 whitespace-nowrap border-e bg-surface px-2.5 py-1 font-mono text-[11px] tabular-nums text-muted-foreground"
+                      >
+                        {timeFmt(row.start)}
+                      </td>
+                      {visibleResources.map((r) => {
+                        const slot = slotMapByResource
+                          .get(r.id)
+                          ?.get(row.start);
+                        if (!slot) {
+                          return (
+                            <td
+                              key={r.id}
+                              className="border-e bg-muted/15 p-1 last:border-e-0"
+                            />
+                          );
+                        }
+                        const sStart = Date.parse(slot.start);
+                        const sEnd = Date.parse(slot.end);
+                        const booking = snapshot.bookings.find(
+                          (b) =>
+                            b.resource.id === r.id &&
+                            b.status !== "cancelled" &&
+                            Date.parse(b.start) < sEnd &&
+                            Date.parse(b.end) > sStart,
+                        );
+                        const matchedAcademy = booking
+                          ? matchAcademy(booking.contactName, academies)
+                          : null;
+                        const cellClass = booking
+                          ? booking.status === "held" ||
+                            booking.status === "pending_payment"
+                            ? "border-status-hold/60 bg-status-hold/20 text-foreground"
+                            : (KIND_STYLE[booking.kind] ?? SLOT_STYLE.booked)
+                          : SLOT_STYLE[slot.status];
+
+                        return (
+                          <td
+                            key={r.id}
+                            className="border-e p-1 align-middle last:border-e-0"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => openSlotBooking(r, slot)}
+                              disabled={
+                                !booking &&
+                                (slot.status !== "available" ||
+                                  !canCreateBooking)
+                              }
+                              title={
+                                booking
+                                  ? `${booking.contactName ?? booking.reference} (${booking.kind}) · ${timeFmt(booking.start)}–${timeFmt(booking.end)}`
+                                  : `${shortFacilityLabel(r.nameEn, r.nameAr, locale)} · ${t(`calendar.slotStates.${slot.status}`)}${slot.price ? ` · ${moneyFmt(slot.price.amountMinor, slot.price.currency)}` : ""}`
+                              }
+                              className={cn(
+                                "flex h-[30px] w-full items-center justify-center gap-1 overflow-hidden rounded-[4px] border px-1.5 text-[11px] font-medium whitespace-nowrap transition-colors disabled:cursor-default",
+                                cellClass,
+                              )}
+                            >
+                              {booking ? (
+                                <>
+                                  {matchedAcademy ? (
+                                    <AcademyLogo
+                                      academyId={matchedAcademy.id}
+                                      slug={matchedAcademy.slug}
+                                      name={matchedAcademy.nameEn}
+                                      color={matchedAcademy.color}
+                                      logoMode={matchedAcademy.logoMode}
+                                      logoStoragePath={
+                                        matchedAcademy.logoStoragePath
+                                      }
+                                      size="calendar"
+                                    />
+                                  ) : null}
+                                  <span className="truncate font-semibold">
+                                    {booking.contactName ?? booking.reference}
+                                  </span>
+                                </>
+                              ) : (
+                                <span className="truncate">
+                                  {t(`calendar.slotStates.${slot.status}`)}
+                                </span>
+                              )}
+                            </button>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )
       ) : filteredBookings.length === 0 ? (
@@ -516,7 +655,7 @@ export function LiveBookingCalendar({
           {t("calendar.noMatchingBookings")}
         </p>
       ) : (
-        <ul className="grid max-h-[410px] gap-2 overflow-y-auto">
+        <ul className="grid max-h-[410px] content-start gap-2 overflow-y-auto xl:max-h-none xl:min-h-0 xl:flex-1 xl:basis-0">
           {filteredBookings.map((b) => {
             const matchedAcademy = matchAcademy(b.contactName, academies);
             return (
@@ -546,7 +685,12 @@ export function LiveBookingCalendar({
                     ) : null}
                     <div className="grid min-w-0 gap-0.5">
                       <span className="truncate font-semibold">
-                        {b.contactName ?? b.reference} · {shortFacilityLabel(b.resource.nameEn, b.resource.nameAr, locale)}
+                        {b.contactName ?? b.reference} ·{" "}
+                        {shortFacilityLabel(
+                          b.resource.nameEn,
+                          b.resource.nameAr,
+                          locale,
+                        )}
                       </span>
                       <span className="text-muted-foreground" dir="ltr">
                         {dtFmt(b.start)} – {timeFmt(b.end)}
@@ -554,10 +698,20 @@ export function LiveBookingCalendar({
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-semibold tabular-nums" dir="ltr">
+                    <span
+                      className="font-mono font-semibold tabular-nums"
+                      dir="ltr"
+                    >
                       {moneyFmt(b.price.amountMinor, b.price.currency)}
                     </span>
-                    <Badge dot tone={b.status === "confirmed" || b.status === "checked_in" ? "success" : "warning"}>
+                    <Badge
+                      dot
+                      tone={
+                        b.status === "confirmed" || b.status === "checked_in"
+                          ? "success"
+                          : "warning"
+                      }
+                    >
                       {b.status}
                     </Badge>
                   </div>
@@ -579,7 +733,10 @@ export function LiveBookingCalendar({
           <div className="flex h-full w-full max-w-md flex-col gap-4 overflow-y-auto border-s bg-popover p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-3 border-b pb-3">
               <div className="grid gap-0.5">
-                <span className="font-mono text-xs text-muted-foreground" dir="ltr">
+                <span
+                  className="font-mono text-xs text-muted-foreground"
+                  dir="ltr"
+                >
                   {selectedBooking.reference}
                 </span>
                 <h3 className="text-lg font-semibold">
@@ -599,53 +756,94 @@ export function LiveBookingCalendar({
             {actionError ? <Alert tone="danger">{actionError}</Alert> : null}
 
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-sm">
-              <dt className="text-muted-foreground">{t("calendar.facilityCol")}</dt>
+              <dt className="text-muted-foreground">
+                {t("calendar.facilityCol")}
+              </dt>
               <dd className="font-medium">
-                {locale === "ar" ? selectedBooking.resource.nameAr : selectedBooking.resource.nameEn}
+                {locale === "ar"
+                  ? selectedBooking.resource.nameAr
+                  : selectedBooking.resource.nameEn}
               </dd>
 
-              <dt className="text-muted-foreground">{t("calendar.dateAndTime")}</dt>
-              <dd dir="ltr">{dtFmt(selectedBooking.start)} – {timeFmt(selectedBooking.end)}</dd>
+              <dt className="text-muted-foreground">
+                {t("calendar.dateAndTime")}
+              </dt>
+              <dd dir="ltr">
+                {dtFmt(selectedBooking.start)} – {timeFmt(selectedBooking.end)}
+              </dd>
 
-              <dt className="text-muted-foreground">{t("calendar.duration")}</dt>
+              <dt className="text-muted-foreground">
+                {t("calendar.duration")}
+              </dt>
               <dd className="tabular-nums">
-                {Math.round((Date.parse(selectedBooking.end) - Date.parse(selectedBooking.start)) / 60_000)} min
+                {Math.round(
+                  (Date.parse(selectedBooking.end) -
+                    Date.parse(selectedBooking.start)) /
+                    60_000,
+                )}{" "}
+                min
               </dd>
 
-              <dt className="text-muted-foreground">{t("calendar.bookingValue")}</dt>
+              <dt className="text-muted-foreground">
+                {t("calendar.bookingValue")}
+              </dt>
               <dd className="font-mono font-semibold tabular-nums" dir="ltr">
-                {moneyFmt(selectedBooking.price.amountMinor, selectedBooking.price.currency)}
+                {moneyFmt(
+                  selectedBooking.price.amountMinor,
+                  selectedBooking.price.currency,
+                )}
               </dd>
 
-              <dt className="text-muted-foreground">{t("calendar.bookingStatus")}</dt>
+              <dt className="text-muted-foreground">
+                {t("calendar.bookingStatus")}
+              </dt>
               <dd>
-                <Badge dot tone={selectedBooking.status === "confirmed" ? "success" : "warning"}>
+                <Badge
+                  dot
+                  tone={
+                    selectedBooking.status === "confirmed"
+                      ? "success"
+                      : "warning"
+                  }
+                >
                   {selectedBooking.status}
                 </Badge>
               </dd>
 
-              <dt className="text-muted-foreground">{t("calendar.bookingSource")}</dt>
+              <dt className="text-muted-foreground">
+                {t("calendar.bookingSource")}
+              </dt>
               <dd>{selectedBooking.channel}</dd>
 
               {selectedBooking.contactPhone ? (
                 <>
-                  <dt className="text-muted-foreground">{t("calendar.phone")}</dt>
+                  <dt className="text-muted-foreground">
+                    {t("calendar.phone")}
+                  </dt>
                   <dd dir="ltr">{selectedBooking.contactPhone}</dd>
                 </>
               ) : null}
 
-              <dt className="text-muted-foreground">{t("calendar.paymentStatus")}</dt>
-              <dd className="text-muted-foreground">— ({t("readiness.financePhase")})</dd>
+              <dt className="text-muted-foreground">
+                {t("calendar.paymentStatus")}
+              </dt>
+              <dd className="text-muted-foreground">
+                — ({t("readiness.financePhase")})
+              </dd>
             </dl>
 
             <div className="mt-auto flex flex-wrap gap-2 border-t pt-4">
-              {canModifyBooking && (selectedBooking.status === "held" || selectedBooking.status === "pending_payment") ? (
+              {canModifyBooking &&
+              (selectedBooking.status === "held" ||
+                selectedBooking.status === "pending_payment") ? (
                 <Button
                   type="button"
                   variant="brand"
                   size="sm"
                   disabled={busyAction}
-                  onClick={() => handleTransition(selectedBooking.id, "confirmed")}
+                  onClick={() =>
+                    handleTransition(selectedBooking.id, "confirmed")
+                  }
                 >
                   {t("calendar.confirmBooking")}
                 </Button>
@@ -656,18 +854,24 @@ export function LiveBookingCalendar({
                   variant="brand"
                   size="sm"
                   disabled={busyAction}
-                  onClick={() => handleTransition(selectedBooking.id, "checked_in")}
+                  onClick={() =>
+                    handleTransition(selectedBooking.id, "checked_in")
+                  }
                 >
                   {t("calendar.checkIn")}
                 </Button>
               ) : null}
-              {canCancelBooking && selectedBooking.status !== "cancelled" && selectedBooking.status !== "completed" ? (
+              {canCancelBooking &&
+              selectedBooking.status !== "cancelled" &&
+              selectedBooking.status !== "completed" ? (
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   disabled={busyAction}
-                  onClick={() => handleTransition(selectedBooking.id, "cancelled")}
+                  onClick={() =>
+                    handleTransition(selectedBooking.id, "cancelled")
+                  }
                 >
                   {t("calendar.cancelBooking")}
                 </Button>
@@ -678,15 +882,27 @@ export function LiveBookingCalendar({
       ) : null}
 
       {/* Create Booking Modal */}
-      <Dialog open={Boolean(createDraft)} onOpenChange={(open) => !open && onOpenCreateDraft(null)}>
-        <DialogContent title={t("calendar.createTitle")} closeLabel={tc("close")}>
+      <Dialog
+        open={Boolean(createDraft)}
+        onOpenChange={(open) => !open && onOpenCreateDraft(null)}
+      >
+        <DialogContent
+          title={t("calendar.createTitle")}
+          closeLabel={tc("close")}
+        >
           {createDraft ? (
             <form onSubmit={handleCreateSubmit} className="grid gap-4">
               {createError ? <Alert tone="danger">{createError}</Alert> : null}
 
               <div className="rounded-control border bg-surface px-3 py-2 text-xs">
                 <div className="font-semibold">
-                  {draftResource ? shortFacilityLabel(draftResource.nameEn, draftResource.nameAr, locale) : createDraft.resourceId}
+                  {draftResource
+                    ? shortFacilityLabel(
+                        draftResource.nameEn,
+                        draftResource.nameAr,
+                        locale,
+                      )
+                    : createDraft.resourceId}
                 </div>
                 <div className="text-muted-foreground" dir="ltr">
                   {dtFmt(createDraft.start)} – {timeFmt(createDraft.end)}
@@ -694,9 +910,17 @@ export function LiveBookingCalendar({
               </div>
 
               <Field label={t("calendar.bookingKind")} htmlFor="cb-kind">
-                <Select id="cb-kind" value={draftKind} onChange={(e) => setDraftKind(e.target.value)}>
-                  <option value="customer">{t("calendar.legend.private")}</option>
-                  <option value="academy">{t("calendar.legend.academy")}</option>
+                <Select
+                  id="cb-kind"
+                  value={draftKind}
+                  onChange={(e) => setDraftKind(e.target.value)}
+                >
+                  <option value="customer">
+                    {t("calendar.legend.private")}
+                  </option>
+                  <option value="academy">
+                    {t("calendar.legend.academy")}
+                  </option>
                   <option value="game">{t("calendar.legend.game")}</option>
                   <option value="event">{t("calendar.legend.event")}</option>
                 </Select>
@@ -723,14 +947,29 @@ export function LiveBookingCalendar({
               </Field>
 
               <Field label={t("calendar.notes")} htmlFor="cb-notes">
-                <Input id="cb-notes" value={draftNotes} onChange={(e) => setDraftNotes(e.target.value)} />
+                <Input
+                  id="cb-notes"
+                  value={draftNotes}
+                  onChange={(e) => setDraftNotes(e.target.value)}
+                />
               </Field>
 
               <div className="flex justify-end gap-2">
-                <Button type="button" variant="outline" size="sm" onClick={() => onOpenCreateDraft(null)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onOpenCreateDraft(null)}
+                >
                   {tc("close")}
                 </Button>
-                <Button type="submit" variant="brand" size="sm" disabled={creating} className="gap-1.5">
+                <Button
+                  type="submit"
+                  variant="brand"
+                  size="sm"
+                  disabled={creating}
+                  className="gap-1.5"
+                >
                   <PlusIcon className="size-3.5" aria-hidden />
                   {t("calendar.createConfirm")}
                 </Button>
