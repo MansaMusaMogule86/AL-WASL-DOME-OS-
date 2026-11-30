@@ -95,7 +95,7 @@ test("creating bookings: Origin, Idempotency-Key, pricing, conflicts", async ({ 
   const first = await post(req, baseURL!, "/api/v1/bookings", body, { "idempotency-key": key });
   expect(first.status()).toBe(201);
   const booking = (await first.json()).data;
-  expect(booking).toMatchObject({ status: "confirmed", price: { amountMinor: "30000", currency: "AED" }, isDemo: false });
+  expect(booking).toMatchObject({ status: "confirmed", price: { amountMinor: "30000", currency: "AED" }, isDemo: true }); // DEMO organization → every booking is flagged (migration 1900)
   expect(booking.reference).toMatch(/^BK-\d{6}-[A-Z0-9]{5}$/);
 
   const retry = await post(req, baseURL!, "/api/v1/bookings", body, { "idempotency-key": key });

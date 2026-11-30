@@ -244,6 +244,17 @@ function isPrimaryIndoorResource(r: CalendarResourceDto): boolean {
   return (cat.includes("indoor") || cat.includes("football") || cat.includes("pitch")) && !name.includes("outdoor") && !name.includes("party");
 }
 
+/** Previous business day's still-open tail (slots ending after now, its bookings) + today's snapshot. */
+function mergeLateNight(prev: CalendarSnapshot, today: CalendarSnapshot, nowMs: number): CalendarSnapshot {
+  const availabilityByResource: Record<string, AvailabilitySlotDto[]> = {};
+  for (const r of today.resources) {
+    const tail = (prev.availabilityByResource[r.id] ?? []).filter((s) => Date.parse(s.end) > nowMs);
+    availabilityByResource[r.id] = [...tail, ...(today.availabilityByResource[r.id] ?? [])];
+  }
+  const seen = new Set(today.bookings.map((b) => b.id));
+  return { ...today, availabilityByResource, bookings: [...prev.bookings.filter((b) => !seen.has(b.id) && Date.parse(b.end) > nowMs), ...today.bookings] };
+}
+
 type Row = Record<string, unknown>;
 
 export async function getExecutiveDashboardData(
@@ -274,7 +285,11 @@ export async function getExecutiveDashboardData(
 
   const org = actor.organization.organizationId;
 
-  const [calendar, todayCalendar, academies, dbStats] = await Promise.all([
+  // Between midnight and early morning the venue may still be open on the previous business day (e.g. until 02:00):
+  // the live pitch cards then also read that day's remaining slots and bookings.
+  const dubaiHour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Dubai" }).format(now));
+  const yesterday = addDays(today, -1);
+  const [calendar, todayCalendar, academies, dbStats, lateNight] = await Promise.all([
     getCalendarSnapshot(actor, selectedDate, view),
     selectedDate === today ? Promise.resolve(null) : getCalendarSnapshot(actor, today, "day"),
     can(actor, "academies.read") ? listAcademySummaries(actor, 30) : Promise.resolve([]),
@@ -377,10 +392,12 @@ export async function getExecutiveDashboardData(
 
       return { kpiRow: kpiRow ?? {}, unitBookedRow: unitBookedRow ?? {}, trendRows, channels };
     }),
+    dubaiHour < 6 ? getCalendarSnapshot(actor, yesterday, "day") : Promise.resolve(null),
   ]);
 
   const liveSnapshot = todayCalendar ?? calendar;
   const nowMs = now.getTime();
+  const live = lateNight ? mergeLateNight(lateNight, liveSnapshot, nowMs) : liveSnapshot;
 
   // Deduplicated scheduled minutes per physical unit today.
   const scheduledMinutesByUnit = new Map<string, number>();
@@ -399,8 +416,8 @@ export async function getExecutiveDashboardData(
   const bookedUnitMinutes = Math.min(Number(dbStats.unitBookedRow.booked_unit_minutes ?? 0), scheduledUnitMinutes);
 
   // Build resource-to-unit lookup to propagate shared physical resource lockouts (e.g. Full Dome -> Pitch 1/2/3).
-  const unitsByResourceId = new Map(liveSnapshot.resources.map((r) => [r.id, new Set(r.units)]));
-  const activeBookingsToday = liveSnapshot.bookings.filter((b) => {
+  const unitsByResourceId = new Map(live.resources.map((r) => [r.id, new Set(r.units)]));
+  const activeBookingsToday = live.bookings.filter((b) => {
     if (b.status === "confirmed" || b.status === "checked_in" || b.status === "completed") return true;
     if ((b.status === "held" || b.status === "pending_payment") && b.holdExpiresAt) {
       return Date.parse(b.holdExpiresAt) > nowMs;
@@ -408,8 +425,8 @@ export async function getExecutiveDashboardData(
     return false;
   });
 
-  const roles = layoutRoles(liveSnapshot.resources);
-  const liveResources: LiveResourceCardData[] = liveSnapshot.resources.map((r) => {
+  const roles = layoutRoles(live.resources);
+  const liveResources: LiveResourceCardData[] = live.resources.map((r) => {
     const myUnits = new Set(r.units);
     const overlappingBookings = activeBookingsToday.filter((b) => {
       if (b.resource.id === r.id) return true;
@@ -425,7 +442,7 @@ export async function getExecutiveDashboardData(
         .filter((b) => Date.parse(b.start) > nowMs && b.kind !== "maintenance")
         .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0] ?? null;
 
-    const slots = liveSnapshot.availabilityByResource[r.id] ?? [];
+    const slots = live.availabilityByResource[r.id] ?? [];
     const run = nextBookableRun(slots, r.minDurationMinutes, nowMs);
     const nextAvailable = run ? { ...run.first, start: run.start, end: run.end } : null;
     const openNow = slots.some((s) => Date.parse(s.start) <= nowMs && nowMs < Date.parse(s.end) && s.status !== "closed" && s.status !== "unavailable");
