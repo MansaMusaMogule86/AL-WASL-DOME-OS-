@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Amount, BookingNotice, one, type Search } from "@/components/bookings/ops-ui";
 import { EmptyState } from "@/components/shared/states";
 import { dangerBtn, EnumSelect, formGrid, ResourceSelect, SportsForm, SportsStatus, submitBtn, Tabs, TextField, WhenCell } from "@/components/sports/sports-ui";
-import { PageHeader, Panel, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
+import { Field, PageHeader, Panel, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
 import { isLocale } from "@/i18n/config";
 import { authorize, can } from "@/lib/auth/actor";
 import { businessDateOf } from "@/lib/dates";
@@ -51,6 +51,9 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
               <TextField id="g-org" name="organizerName" label={t("fields.organizer")} maxLength={120} />
               <TextField id="g-orgp" name="organizerPhone" type="tel" label={t("fields.phone")} placeholder="+9715…" dir="ltr" />
               <TextField id="g-notes" name="notes" label={t("fields.notes")} className="sm:col-span-2" maxLength={2000} />
+              <Field label={t("fields.membersOnly")} htmlFor="g-members" hint={t("games.membersOnlyHint")}>
+                <input id="g-members" name="membersOnly" type="checkbox" className="size-4 accent-[var(--brand)]" />
+              </Field>
             </div>
             <div><button type="submit" className={submitBtn}>{t("games.create")}</button></div>
           </SportsForm>

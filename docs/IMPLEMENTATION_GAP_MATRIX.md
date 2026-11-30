@@ -105,7 +105,7 @@ the gate must be re-run on Node 22 before sign-off.
 |---|---|---|
 | Customer CRM (profiles, contacts, notes, tags, consents) | **Partial (R1, D-052)** — profiles, notes, marketing consent, history by phone | Tags, segments, bookings linked by id: Planned (03) |
 | Guardians / minors | Planned (03) | Matrix note 4 |
-| Memberships, packages | **Memberships implemented (R1, D-052)** — plans/perks, digital + NFC cards, member desk, perk balances | Packages, discounts (04), Wallet passes (accounts + authorization) |
+| Memberships, packages | **Implemented (R1, D-052/D-053)** — plans/perks, digital + NFC cards, member desk, packages with redemptions, member-only games | Discounts (04), Wallet passes (accounts + authorization), booking-window perk enforcement |
 | Customer credits / wallet | Planned (03 stub, 04 ledger) | D-017 |
 | Loyalty | Planned (10) | |
 

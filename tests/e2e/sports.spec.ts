@@ -214,7 +214,8 @@ test("party: package sets the length; the party area is booked", async () => {
 test("organizer portal: request → staff approval → organizer runs registrations", async ({ browser }) => {
   const org = await (await browser.newContext()).newPage();
   await signIn(org, organizer);
-  await expect(org).toHaveURL(/\/en\/organizer$/);          // non-staff: straight to the portal, never the dashboard
+  await enrolMfa(org, totps, "organizer");                   // organizers need MFA too (D-053)
+  await expect(org).toHaveURL(/\/en\/organizer$/);          // non-staff: to the portal, never the dashboard
   await org.getByLabel("Title").fill("E2E Thursday kickabout");
   await org.getByRole("button", { name: "Send request" }).click();
   await expect(org.getByText("Request sent. Staff will approve or reject it.")).toBeVisible();

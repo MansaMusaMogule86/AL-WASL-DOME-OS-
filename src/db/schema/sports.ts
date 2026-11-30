@@ -63,6 +63,7 @@ export const games = app.table("games", {
   createdAt: ts("created_at").notNull(),
   updatedAt: ts("updated_at").notNull(),
   organizerUserId: uuid("organizer_user_id"),
+  membersOnly: boolean("members_only").notNull(),
 });
 
 export const gameRegistrations = app.table("game_registrations", {

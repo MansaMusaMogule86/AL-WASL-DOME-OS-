@@ -130,7 +130,7 @@ describe("group stage + knockout", () => {
 
 describe("organizer portal", () => {
   const request = (user: string, start: string, end: string, title = "DEMO Organizer game") =>
-    one<string>(sqlAs(user, "aal1", sql`select app.request_game(${V.orgId}::uuid, ${V.resources["PITCH-1"]!}::uuid,
+    one<string>(sqlAs(user, "aal2", sql`select app.request_game(${V.orgId}::uuid, ${V.resources["PITCH-1"]!}::uuid,
       ${at(D, start).toISOString()}::timestamptz, ${at(D, end).toISOString()}::timestamptz, ${title}, '6v6', 'open', 10, 3000, null) as v`));
 
   it("organizers can be invited; other non-staff roles still cannot", async () => {
@@ -142,30 +142,36 @@ describe("organizer portal", () => {
       values (${V.orgId}::uuid, 'cust-invite@test.invalid', ${await systemRoleId("customer")}::uuid, ${t2.hash}, ${owner}::uuid, now() + interval '7 days')`), "22023");
   });
 
+  it("organizers need an MFA session (aal2), like staff (D-053)", async () => {
+    await expectSqlState(sqlAs(org1, "aal1", sql`select app.request_game(${V.orgId}::uuid, ${V.resources["PITCH-2"]!}::uuid,
+      ${at(D, "10:00").toISOString()}::timestamptz, ${at(D, "11:00").toISOString()}::timestamptz, 'DEMO aal1', '6v6', 'open', 10, null, null)`), "42501");
+    expect(await sqlAs(org1, "aal1", sql`select * from app.my_permissions(${V.orgId}::uuid)`)).toEqual([]);
+  });
+
   it("request → staff approval books the pitch and links the game to its organizer", async () => {
     const r = await request(org1, "18:00", "19:00");
     // Each organizer sees only their own requests; staff see all.
-    expect(await sqlAs(org2, "aal1", sql`select id from app.game_requests where id = ${r}::uuid`)).toEqual([]);
+    expect(await sqlAs(org2, "aal2", sql`select id from app.game_requests where id = ${r}::uuid`)).toEqual([]);
     expect(await q(recep, sql`select id from app.game_requests where id = ${r}::uuid`)).toHaveLength(1);
-    await expectSqlState(sqlAs(org1, "aal1", sql`select app.decide_game_request(${r}::uuid, true)`), "42501"); // cannot self-approve
+    await expectSqlState(sqlAs(org1, "aal2", sql`select app.decide_game_request(${r}::uuid, true)`), "42501"); // cannot self-approve
 
     const game = await one<string>(q(recep, sql`select app.decide_game_request(${r}::uuid, true) as v`));
     const [row] = await admin`select g.organizer_user_id, b.kind, b.status from app.games g join app.bookings b on b.id = g.booking_id where g.id = ${game}`;
     expect(row).toMatchObject({ organizer_user_id: org1, kind: "game", status: "confirmed" });
     await expectSqlState(book(mgr, { resource: V.resources["FULL-DOME"]!, start: at(D, "18:00"), end: at(D, "19:00") }), "23P01");
 
-    // The organizer runs registrations of their own game (aal1 is enough for non-staff roles)…
-    expect(await one(sqlAs(org1, "aal1", sql`select app.register_game_player(${game}::uuid, 'DEMO Guest', '+971500000099') as v`))).toBe("registered");
-    const regs = await sqlAs<{ player_name: string }>(org1, "aal1", sql`select player_name from app.game_registrations where game_id = ${game}::uuid`);
+    // The organizer runs registrations of their own game (MFA required for organizers too, D-053)…
+    expect(await one(sqlAs(org1, "aal2", sql`select app.register_game_player(${game}::uuid, 'DEMO Guest', '+971500000099') as v`))).toBe("registered");
+    const regs = await sqlAs<{ player_name: string }>(org1, "aal2", sql`select player_name from app.game_registrations where game_id = ${game}::uuid`);
     expect(regs.map((x) => x.player_name)).toEqual(["DEMO Guest"]);
-    await sqlAs(org1, "aal1", sql`select app.transition_game(${game}::uuid, 'closed')`);
+    await sqlAs(org1, "aal2", sql`select app.transition_game(${game}::uuid, 'closed')`);
     // …but cannot cancel it (that releases the pitch), and another organizer cannot touch it.
-    await expectSqlState(sqlAs(org1, "aal1", sql`select app.transition_game(${game}::uuid, 'cancelled', 'DEMO no')`), "42501");
-    await expectSqlState(sqlAs(org2, "aal1", sql`select app.register_game_player(${game}::uuid, 'DEMO X', null)`), "42501");
-    expect(await sqlAs(org2, "aal1", sql`select id from app.games where id = ${game}::uuid`)).toEqual([]);
+    await expectSqlState(sqlAs(org1, "aal2", sql`select app.transition_game(${game}::uuid, 'cancelled', 'DEMO no')`), "42501");
+    await expectSqlState(sqlAs(org2, "aal2", sql`select app.register_game_player(${game}::uuid, 'DEMO X', null)`), "42501");
+    expect(await sqlAs(org2, "aal2", sql`select id from app.games where id = ${game}::uuid`)).toEqual([]);
     // Organizers never see bookings, prices or other people's games.
-    expect(await sqlAs(org1, "aal1", sql`select id from app.bookings`)).toEqual([]);
-    expect(await sqlAs(org1, "aal1", sql`select id from app.pricing_rules`)).toEqual([]);
+    expect(await sqlAs(org1, "aal2", sql`select id from app.bookings`)).toEqual([]);
+    expect(await sqlAs(org1, "aal2", sql`select id from app.pricing_rules`)).toEqual([]);
   });
 
   it("a conflicting approval changes nothing; rejection needs a reason; withdrawal only while pending", async () => {
@@ -174,11 +180,11 @@ describe("organizer portal", () => {
     expect((await admin`select status from app.game_requests where id = ${clash}`)[0]!.status).toBe("pending");
     await expectSqlState(q(mgr, sql`select app.decide_game_request(${clash}::uuid, false, ' ')`), "AW024");
     await q(mgr, sql`select app.decide_game_request(${clash}::uuid, false, 'DEMO pitch taken, try 20:00')`);
-    await expectSqlState(sqlAs(org2, "aal1", sql`select app.withdraw_game_request(${clash}::uuid)`), "AW020");
+    await expectSqlState(sqlAs(org2, "aal2", sql`select app.withdraw_game_request(${clash}::uuid)`), "AW020");
     const later = await request(org2, "20:00", "21:00");
-    await sqlAs(org2, "aal1", sql`select app.withdraw_game_request(${later}::uuid)`);
-    await expectSqlState(sqlAs(org1, "aal1", sql`select app.withdraw_game_request(${later}::uuid)`), "AW023");
-    await expectSqlState(sqlAs(org1, "aal1", sql`select app.request_game(${V.orgId}::uuid, ${V.resources["PITCH-2"]!}::uuid,
+    await sqlAs(org2, "aal2", sql`select app.withdraw_game_request(${later}::uuid)`);
+    await expectSqlState(sqlAs(org1, "aal2", sql`select app.withdraw_game_request(${later}::uuid)`), "AW023");
+    await expectSqlState(sqlAs(org1, "aal2", sql`select app.request_game(${V.orgId}::uuid, ${V.resources["PITCH-2"]!}::uuid,
       now() - interval '1 hour', now(), 'DEMO past', '6v6', 'open', 10, null, null)`), "AW013");
     expect(await statusOf(await one<string>(admin`select booking_id as v from app.games where organizer_user_id = ${org1} limit 1`))).toBe("confirmed");
     void addDays;

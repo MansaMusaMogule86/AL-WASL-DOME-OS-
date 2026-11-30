@@ -31,8 +31,8 @@ const small = (max: number) => z.coerce.number().int().min(0).max(max);
 
 type Ctx = { actor: StaffActor; orgId: string };
 type Row = Record<string, unknown> | undefined;
-type Op = { permission: Permission; schema: z.ZodType; run: (c: Ctx, d: unknown) => SQL; ok: string; to: (r: Row, d: unknown) => string };
-const op = <S extends z.ZodType>(o: { permission: Permission; schema: S; run: (c: Ctx, d: z.output<S>) => SQL; ok: string; to: (r: Row, d: z.output<S>) => string }): Op =>
+type Op = { permission: Permission; schema: z.ZodType; run: (c: Ctx, d: unknown) => SQL; ok: string; to: (r: Row, d: unknown) => string; emptyError?: string };
+const op = <S extends z.ZodType>(o: { permission: Permission; schema: S; run: (c: Ctx, d: z.output<S>) => SQL; ok: string; to: (r: Row, d: z.output<S>) => string; emptyError?: string }): Op =>
   o as unknown as Op;
 
 const customerFields = { fullName: z.string().trim().min(2).max(120), phone, email, dob: optDate, notes: optText(2000), consent: checkbox };
@@ -107,9 +107,62 @@ const OPS: Record<string, Op> = {
     run: (_c, d) => sql`select app.void_membership_usage(${d.usageId}::uuid, ${d.reason})`,
     ok: "saved", to: (_r, d) => `app/customers/${d.customerId}`,
   }),
+
+  "product.create": op({
+    permission: "memberships.manage",
+    schema: z.object({ nameEn: z.string().trim().min(2).max(80), nameAr: optText(80),
+      kind: z.enum(["pitch_hours", "game_entries", "party", "other"]), sessions: z.coerce.number().int().min(1).max(200),
+      validDays: z.coerce.number().int().min(1).max(730), price: optMoney }),
+    run: (c, d) => sql`insert into app.package_products (organization_id, name_en, name_ar, kind, sessions, valid_days, price_minor)
+      values (${c.orgId}::uuid, ${d.nameEn}, ${d.nameAr}, ${d.kind}, ${d.sessions}, ${d.validDays}, ${d.price}::bigint) returning id`,
+    ok: "packageProductCreated", to: () => "app/packages",
+  }),
+  "product.active": op({
+    permission: "memberships.manage", schema: z.object({ productId: uuid, active: z.enum(["0", "1"]) }),
+    run: (c, d) => sql`update app.package_products set active = ${d.active === "1"} where id = ${d.productId}::uuid and organization_id = ${c.orgId}::uuid returning id`,
+    ok: "saved", to: () => "app/packages",
+  }),
+  "package.sell": op({
+    permission: "memberships.manage", schema: z.object({ customerId: uuid, productId: uuid, startsOn: date }),
+    run: (_c, d) => sql`select app.sell_package(${d.customerId}::uuid, ${d.productId}::uuid, ${d.startsOn}::date) as id`,
+    ok: "packageSold", to: (_r, d) => `app/customers/${d.customerId}`,
+  }),
+  "package.redeem": op({
+    permission: "memberships.manage",
+    schema: z.object({ customerId: uuid, packageId: uuid, quantity: z.coerce.number().int().min(1).max(20), note: optText(300) }),
+    run: (_c, d) => sql`select app.redeem_package(${d.packageId}::uuid, ${d.quantity}, ${d.note}) as left`,
+    ok: "packageRedeemed", to: (_r, d) => `app/customers/${d.customerId}`,
+  }),
+  "package.void": op({
+    permission: "memberships.manage", schema: z.object({ customerId: uuid, redemptionId: uuid, reason }),
+    run: (_c, d) => sql`select app.void_package_redemption(${d.redemptionId}::uuid, ${d.reason})`,
+    ok: "saved", to: (_r, d) => `app/customers/${d.customerId}`,
+  }),
+  "package.cancel": op({
+    permission: "memberships.manage", schema: z.object({ customerId: uuid, packageId: uuid, reason }),
+    run: (_c, d) => sql`select app.cancel_package(${d.packageId}::uuid, ${d.reason})`,
+    ok: "saved", to: (_r, d) => `app/customers/${d.customerId}`,
+  }),
+  "guardian.add": op({
+    permission: "customers.manage",
+    schema: z.object({ customerId: uuid, role: z.enum(["guardian", "dependent"]), otherPhone: phone.refine((v) => v !== null),
+      relation: z.enum(["parent", "guardian", "other"]), canPickUp: checkbox }),
+    run: (c, d) => sql`insert into app.customer_guardians (organization_id, guardian_id, dependent_id, relation, can_pick_up, created_by)
+      select ${c.orgId}::uuid,
+             ${d.role === "dependent" ? sql`${d.customerId}::uuid` : sql`o.id`},
+             ${d.role === "dependent" ? sql`o.id` : sql`${d.customerId}::uuid`},
+             ${d.relation}, ${d.canPickUp}, ${c.actor.userId}::uuid
+        from app.customers o where o.organization_id = ${c.orgId}::uuid and o.phone = ${d.otherPhone} returning id`,
+    ok: "familyLinked", to: (_r, d) => `app/customers/${d.customerId}`, emptyError: "familyPhoneNotFound",
+  }),
+  "guardian.active": op({
+    permission: "customers.manage", schema: z.object({ customerId: uuid, linkId: uuid, active: z.enum(["0", "1"]) }),
+    run: (c, d) => sql`update app.customer_guardians set active = ${d.active === "1"} where id = ${d.linkId}::uuid and organization_id = ${c.orgId}::uuid returning id`,
+    ok: "saved", to: (_r, d) => `app/customers/${d.customerId}`,
+  }),
 };
 
-const SAFE = /^app\/(customers|memberships)(\/[0-9a-f-]{36}|\/card\/[0-9a-f-]{36})?$/;
+const SAFE = /^app\/(customers|memberships|packages|guardians)(\/[0-9a-f-]{36}|\/card\/[0-9a-f-]{36})?$/;
 
 function back(locale: string, target: string, status: Record<string, string>): never {
   const [path, query = ""] = target.split("?");
@@ -134,7 +187,7 @@ export async function customersAction(form: FormData) {
   let status: Record<string, string> = { ok: def!.ok };
   try {
     const rows = (await asCurrentUser(actor.claims, (tx) => tx.execute(def!.run({ actor, orgId: actor.organization.organizationId }, parsed.data)))) as unknown as Record<string, unknown>[];
-    if (Array.isArray(rows) && rows.length === 0) status = { error: "sportsNotAllowed" };
+    if (Array.isArray(rows) && rows.length === 0) status = { error: def!.emptyError ?? "sportsNotAllowed" };
     else target = def!.to(rows[0], parsed.data);
   } catch (e) {
     status = { error: errorKey(e) };

@@ -37,6 +37,17 @@ export async function getCustomer(actor: StaffActor, id: string) {
     where m.customer_id = ${id}::uuid order by k.issued_at desc`);
   const usage = await run(actor, sql`select u.* from app.membership_usage u join app.memberships m on m.id = u.membership_id
     where m.customer_id = ${id}::uuid order by u.created_at desc limit 50`);
+  const packages = await run(actor, sql`select cp.*, pr.name_en, pr.name_ar, app.package_remaining(cp.id) as remaining
+    from app.customer_packages cp join app.package_products pr on pr.id = cp.product_id
+    where cp.customer_id = ${id}::uuid order by cp.created_at desc`);
+  const redemptions = await run(actor, sql`select r.* from app.package_redemptions r join app.customer_packages cp on cp.id = r.customer_package_id
+    where cp.customer_id = ${id}::uuid order by r.created_at desc limit 50`);
+  const family = await run(actor, sql`
+    select g.id, g.relation, g.can_pick_up, g.active, 'dependent' as side, d.id as other_id, d.full_name, d.phone
+      from app.customer_guardians g join app.customers d on d.id = g.dependent_id where g.guardian_id = ${id}::uuid
+    union all
+    select g.id, g.relation, g.can_pick_up, g.active, 'guardian', p.id, p.full_name, p.phone
+      from app.customer_guardians g join app.customers p on p.id = g.guardian_id where g.dependent_id = ${id}::uuid`);
   const phone = str(c.phone);
   // History by phone number (bookings, games, parties, tickets carry name + phone until they link customer ids).
   const history = phone ? await run(actor, sql`
@@ -65,6 +76,13 @@ export async function getCustomer(actor: StaffActor, id: string) {
       reason: str(k.blocked_reason), issuedAt: iso(k.issued_at)! })),
     usage: usage.map((u) => ({ id: String(u.id), membershipId: String(u.membership_id), kind: String(u.kind), quantity: Number(u.quantity),
       usedOn: String(u.used_on), note: str(u.note), voided: u.voided_at != null })),
+    packages: packages.map((p) => ({ id: String(p.id), nameEn: String(p.name_en), nameAr: str(p.name_ar), total: Number(p.sessions_total),
+      remaining: Number(p.remaining ?? 0), startsOn: String(p.starts_on), expiresOn: String(p.expires_on), status: String(p.status),
+      cancelReason: str(p.cancel_reason) })),
+    redemptions: redemptions.map((r) => ({ id: String(r.id), packageId: String(r.customer_package_id), quantity: Number(r.quantity),
+      on: String(r.redeemed_on), note: str(r.note), voided: r.voided_at != null })),
+    family: family.map((f) => ({ id: String(f.id), relation: String(f.relation), canPickUp: Boolean(f.can_pick_up), active: Boolean(f.active),
+      side: String(f.side) as "dependent" | "guardian", otherId: String(f.other_id), name: String(f.full_name), phone: str(f.phone) })),
     history: history.map((h) => ({ kind: String(h.kind), label: String(h.label), at: iso(h.at)!, status: String(h.status), refId: String(h.ref_id) })),
   };
 }
@@ -100,4 +118,24 @@ export async function getMembershipCard(actor: StaffActor, id: string) {
   return { id: String(m.id), cardNumber: String(m.card_number), startsOn: String(m.starts_on), endsOn: String(m.ends_on),
     status: String(m.status), name: String(m.full_name), customerId: String(m.customer_id), planEn: String(m.name_en),
     planAr: str(m.name_ar), color: str(m.color) };
+}
+
+export async function listPackageProducts(actor: StaffActor) {
+  const rows = await run(actor, sql`select p.*,
+      (select count(*) from app.customer_packages cp where cp.product_id = p.id and cp.status = 'active'
+         and app_private.dubai_today() between cp.starts_on and cp.expires_on)::int as active_count
+    from app.package_products p where p.organization_id = ${org(actor)} order by p.active desc, p.name_en`);
+  return rows.map((p) => ({ id: String(p.id), nameEn: String(p.name_en), nameAr: str(p.name_ar), kind: String(p.kind),
+    sessions: Number(p.sessions), validDays: Number(p.valid_days), priceMinor: str(p.price_minor), currency: String(p.currency),
+    active: Boolean(p.active), activeCount: Number(p.active_count) }));
+}
+
+export async function listGuardianLinks(actor: StaffActor) {
+  const rows = await run(actor, sql`select g.id, g.relation, g.can_pick_up, g.active, p.id as gid, p.full_name as gname, p.phone as gphone,
+      d.id as did, d.full_name as dname, d.date_of_birth
+    from app.customer_guardians g join app.customers p on p.id = g.guardian_id join app.customers d on d.id = g.dependent_id
+    where g.organization_id = ${org(actor)} order by g.active desc, lower(p.full_name), lower(d.full_name) limit 300`);
+  return rows.map((r) => ({ id: String(r.id), relation: String(r.relation), canPickUp: Boolean(r.can_pick_up), active: Boolean(r.active),
+    guardianId: String(r.gid), guardian: String(r.gname), guardianPhone: str(r.gphone), dependentId: String(r.did),
+    dependent: String(r.dname), dob: str(r.date_of_birth) }));
 }

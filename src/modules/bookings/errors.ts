@@ -36,6 +36,7 @@ const MAP: Record<string, ApiError> = {
   // Customers & memberships (migration 1700)
   AW060: { status: 409, code: "MEMBERSHIP_NOT_VALID", title: "The membership is not active or not valid today." },
   AW061: { status: 409, code: "MEMBERSHIP_OVERLAP", title: "The customer already has a membership for these dates." },
+  AW062: { status: 409, code: "MEMBERS_ONLY", title: "This game is for members only." },
   "22023": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
   "22P02": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
 };

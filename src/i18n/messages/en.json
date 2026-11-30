@@ -1799,7 +1799,11 @@
       "planCreated": "Plan created.",
       "membershipIssued": "Membership issued — open the digital card to share it.",
       "cardLinked": "NFC card linked.",
-      "perkUsed": "Perk recorded."
+      "perkUsed": "Perk recorded.",
+      "packageProductCreated": "Package created.",
+      "packageSold": "Package added to the customer.",
+      "packageRedeemed": "Sessions used.",
+      "familyLinked": "Family link added."
     },
     "errors": {
       "generic": "Something went wrong. Nothing was changed.",
@@ -1832,7 +1836,9 @@
       "ticketInvalid": "Unknown ticket, already used, or void.",
       "resultLocked": "The next round has already been played; this result can no longer change.",
       "membershipNotValid": "The membership is not active or not valid today.",
-      "membershipOverlap": "This customer already has a membership for these dates."
+      "membershipOverlap": "This customer already has a membership for these dates.",
+      "membersOnly": "This game is for members only.",
+      "familyPhoneNotFound": "No customer has that phone number. Create them first."
     },
     "reservations": {
       "title": "Reservations",
@@ -2275,7 +2281,8 @@
       "complimentary": "Complimentary",
       "held": "Held",
       "pending_payment": "Awaiting payment",
-      "expired": "Expired"
+      "expired": "Expired",
+      "members_only": "Members only"
     },
     "format": {
       "5v5": "5-a-side",
@@ -2386,7 +2393,8 @@
       "player": "Player",
       "playerNameIfNotListed": "Name (if not listed)",
       "eventKind": "Event",
-      "minute": "Minute"
+      "minute": "Minute",
+      "membersOnly": "Members only"
     },
     "games": {
       "title": "Games",
@@ -2406,7 +2414,10 @@
       "close": "Close registration",
       "reopen": "Reopen registration",
       "complete": "Mark completed",
-      "cancel": "Cancel game and release pitch"
+      "cancel": "Cancel game and release pitch",
+      "membersOnlyHint": "Only customers with a valid membership that includes member-only games can register (matched by phone).",
+      "openToAll": "Open to everyone",
+      "makeMembersOnly": "Make members only"
     },
     "teams": {
       "title": "Teams",
@@ -2675,6 +2686,55 @@
     "createPlan": "Create plan",
     "cardTitle": "Al Wasl Dome member",
     "print": "Print",
-    "qrAlt": "QR code for member card {code}"
+    "qrAlt": "QR code for member card {code}",
+    "packages": "Packages",
+    "noPackages": "No packages.",
+    "sessionsLeft": "{left} of {total} left",
+    "redeem": "Use sessions",
+    "cancelPackage": "Cancel package",
+    "package": "Package",
+    "sessionsCount": "{n, plural, one {# session} other {# sessions}}",
+    "sellPackage": "Add package",
+    "family": "Family",
+    "noFamily": "No family links yet.",
+    "familyChild": "Child",
+    "relation": {
+      "parent": "Parent",
+      "guardian": "Guardian",
+      "other": "Other"
+    },
+    "canPickUp": "Can pick up",
+    "unlink": "Unlink",
+    "relink": "Link again",
+    "thisCustomerIs": "This customer is the",
+    "roleGuardianOf": "parent / guardian of…",
+    "roleChildOf": "child of…",
+    "otherPhone": "Other person's phone (existing customer)",
+    "relationLabel": "Relation",
+    "addFamily": "Add family link",
+    "packagesTitle": "Packages",
+    "packagesSubtitle": "Prepaid bundles such as “10 pitch hours”. Prices are recorded only — payment is taken as today until Phase 04.",
+    "noProducts": "No packages yet.",
+    "kindLabel": "Type",
+    "sessionsCol": "Sessions",
+    "validFor": "Valid for",
+    "activeHolders": "Active holders",
+    "packageKind": {
+      "pitch_hours": "Pitch hours",
+      "game_entries": "Game entries",
+      "party": "Party",
+      "other": "Other"
+    },
+    "days": "{n} days",
+    "newPackage": "New package",
+    "validDaysLabel": "Valid for (days)",
+    "createPackage": "Create package",
+    "packagesHint": "Add a package to a customer from their profile; each use is recorded and can be undone.",
+    "guardiansTitle": "Guardians",
+    "guardiansSubtitle": "Parents and guardians linked to children (academies, parties, pick-up).",
+    "guardiansHint": "Add links from a customer's profile, in the Family section.",
+    "guardianCol": "Parent / guardian",
+    "childCol": "Child",
+    "yes": "Yes"
   }
 }

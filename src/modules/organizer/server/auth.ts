@@ -15,6 +15,8 @@ export interface OrganizerActor { claims: VerifiedClaims; userId: string; organi
 export const requireOrganizer = cache(async (locale: string): Promise<OrganizerActor> => {
   const claims = await getVerifiedClaims();
   if (!claims) redirect(`/${locale}/sign-in`);
+  // Organizers must verify with an authenticator app like staff (D-053); the database enforces the same rule.
+  if (claims.aal !== "aal2") redirect(`/${locale}/mfa`);
   const memberships = await getMemberships(claims);
   const organizer = memberships.filter((m) => m.roleKey === "organizer");
   if (organizer.length === 0) redirect(memberships.some((m) => m.isStaff) ? `/${locale}/app` : `/${locale}/no-access`);

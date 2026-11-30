@@ -54,6 +54,7 @@ export async function getGame(actor: StaffActor, id: string) {
     start: iso(g.starts_at)!, end: iso(g.ends_at)!, capacity: Number(g.capacity), feeMinor: str(g.fee_minor),
     currency: String(g.currency), organizerName: str(g.organizer_name), organizerPhone: str(g.organizer_phone),
     notes: str(g.notes), cancellationReason: str(g.cancellation_reason), bookingId: String(g.booking_id),
+    membersOnly: Boolean(g.members_only),
     reference: String(g.reference), resourceEn: String(g.name_en), resourceAr: String(g.name_ar),
     registrations: regs.map((r) => ({
       id: String(r.id), name: String(r.player_name), phone: str(r.phone), side: str(r.side), status: String(r.status),

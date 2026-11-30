@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-11-30 (customers & memberships, D-052; Phase 02 awaiting B-02)_
+_Last updated: 2026-11-30 (D-053: organizer MFA, member-only games, packages, guardians; Phase 02 awaiting B-02)_
 
 | Phase | Status |
 |---|---|
@@ -14,8 +14,19 @@ _Last updated: 2026-11-30 (customers & memberships, D-052; Phase 02 awaiting B-0
 | Sports & events (games, teams, leagues, tournaments, events, ticketing, parties) | **IMPLEMENTED on the DEMO layout (2026-11-29)** — D-050, migration 1500. Prices recorded, never collected (Phase 04); paid sales and organizer/customer portals not built |
 | Sports & events part 2 — match stats, group stage + knockout, ticket QR + camera check-in, organizer portal | **IMPLEMENTED on the DEMO layout (2026-11-29)** — D-051, migration 1600. Also tightened facility/pricing read access to staff |
 | Customers (CRM foundation) & memberships — plans/perks, digital card (QR, save/share/print), NFC cards, member desk | **IMPLEMENTED on the DEMO layout (2026-11-30)** — D-052, migration 1700. Prices recorded only; discounts and Wallet passes later |
+| D-053 — organizer MFA, member-only games, packages, guardians, migration-1300 record, driver.js pin | **IMPLEMENTED (2026-11-30)** — migration 1800 |
 | In-app notification centre | **IMPLEMENTED (2026-11-29)** — D-049, migration 1400. Bell + `/app/notifications` + preferences + REST. Email/WhatsApp delivery not built (provider authorization, Phase 07) |
 | 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
+
+## D-053 clean-up + packages & guardians (2026-11-30) — evidence
+Migration `20261130001800_mfa_organizers_packages_guardians.sql`.
+- DB (plain PostgreSQL 17): **240/240** incl. new `packages-guardians` **4/4** (sell, redeem to the balance, 10-way
+  concurrent redemption → exactly 3, void, cancel, expired/future refused; guardian links, no self/circular/duplicate,
+  read-only refused; member-only game admits only qualifying members) and `sports-2` updated: organizers at aal1 are
+  refused and have no permissions; their portal journey runs at aal2.
+- Unit **251/251**, typecheck, lint (0 errors), i18n 2 222 keys parity.
+- E2E: `memberships` **4/4** (adds package → use 3 → "7 of 10 left", family link by phone → guardians list; axe on
+  packages and guardians in en/ar) and `sports` **8/8** (organizer now enrols MFA before reaching the portal).
 
 ## Customers & memberships (2026-11-30) — evidence
 **Full gate `pnpm verify` PASS on `5adb1f2`** (unit 251, DB 231 × plain PG / real Supabase / pooler, E2E 39, gitleaks clean).

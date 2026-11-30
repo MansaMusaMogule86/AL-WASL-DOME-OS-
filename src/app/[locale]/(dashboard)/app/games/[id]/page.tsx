@@ -49,7 +49,7 @@ export default async function GamePage({ params, searchParams }: { params: Promi
   return (
     <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
       <PageHeader title={g.title} subtitle={<><Link href={`/${locale}/app/games`} className="underline-offset-4 hover:underline">{t("games.title")}</Link> · <span dir="ltr">{g.reference}</span></>}
-        actions={<SportsStatus value={g.status} />} />
+        actions={<div className="flex items-center gap-2">{g.membersOnly ? <SportsStatus value="members_only" /> : null}<SportsStatus value={g.status} /></div>} />
       <BookingNotice sp={sp} />
       <Panel className="grid gap-2 p-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <p><span className="block text-xs text-muted-foreground">{t("fields.when")}</span><WhenCell start={g.start} end={g.end} locale={locale} /></p>
@@ -104,6 +104,10 @@ export default async function GamePage({ params, searchParams }: { params: Promi
 
       {manage ? (
         <Panel className="flex flex-wrap items-end gap-4 p-4">
+          <SportsForm op="game.membersOnly" back={back} locale={locale}>
+            <input type="hidden" name="gameId" value={g.id} /><input type="hidden" name="membersOnly" value={g.membersOnly ? "0" : "1"} />
+            <button type="submit" className={smallBtn}>{g.membersOnly ? t("games.openToAll") : t("games.makeMembersOnly")}</button>
+          </SportsForm>
           {g.status === "open" ? gameAction("closed", t("games.close")) : null}
           {g.status === "closed" ? gameAction("open", t("games.reopen")) : null}
           {gameAction("completed", t("games.complete"))}

@@ -457,3 +457,25 @@ later) with "Go" on 2026-11-30 — an exception to the Phase 03 gate like D-046/
   browser. A tap is a lookup, not identity proof: the desk tells staff to confirm the person.
 - Not built: Apple/Google Wallet passes (need Al Wasl developer/issuer accounts + written authorization), member photos
   (need storage + consent), customer self-service, discounts.
+
+### D-053 Clean-up and the rest of Phase 03 customer scope (2026-11-30)
+**Context:** owner instruction "proceed and fix everything and move to the next step that's not built" (2026-11-30).
+**Decision:**
+1. **Migration 1300 (booking operations) — retroactive record.** Check-in reversal (`checked_in → confirmed`, needs
+   `bookings.override` and a reason) and `app.cancel_recurring_series` (cancels not-yet-started occurrences, needs
+   `bookings.recurring` and a reason), both through `transition_booking`, were shipped on 2026-11-29 without a decision
+   record. Covered by `tests/db/booking-ops.test.ts`; accepted as built.
+2. **Organizers must use MFA** (migration 1800): `is_member`, `has_permission` and `my_permissions` now require aal2
+   for staff roles **and** the organizer role (`app_private.mfa_required`). The portal redirects aal1 organizers to the
+   existing enrol/verify page. Closes the open item from D-051.
+3. **Member-only games enforced:** `games.members_only`; `register_game_player` admits only phones of active customers
+   whose membership is valid on the game day and whose plan grants member-only games (AW062).
+4. **Packages** (`package_products`, `customer_packages`, `package_redemptions`): prepaid session bundles, price recorded
+   only (Phase 04 collects), validity window, redemption serialised per package (row lock; 10 concurrent requests for 3
+   remaining sessions → exactly 3), void and cancel with reasons, no DELETE.
+5. **Guardians** (`customer_guardians`): parent/guardian ↔ child links between customers, pick-up permission, no self or
+   circular links; added by phone on the profile, listed on `/app/guardians`.
+6. **`driver.js` pinned exactly** to 1.14.0 (was `^`, against the exact-version rule).
+Still not enforced: the plan "book N days ahead" perk (bookings are not yet linked to customer ids). Loyalty (Phase 10)
+and customer credits/wallet (Phase 04 ledger) remain planned; finance, communications, affiliates and AI stay gated on
+D-010 / provider authorization / B-07.

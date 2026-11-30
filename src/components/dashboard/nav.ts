@@ -113,10 +113,10 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       // D-052: customers + memberships live (Phase 03 scope, owner-authorized exception).
       live("crm", "customers", "/app/customers", "customers.read"),
       live("memberships", "memberships", "/app/memberships", "customers.read"),
-      planned("packages", "packages", "03"),
+      live("packages", "packages", "/app/packages", "customers.read"),
       planned("loyalty", "loyalty", "10"),
       planned("credits", "credits", "04"),
-      planned("guardians", "guardians", "03"),
+      live("guardians", "guardians", "/app/guardians", "customers.read"),
     ],
   },
   {

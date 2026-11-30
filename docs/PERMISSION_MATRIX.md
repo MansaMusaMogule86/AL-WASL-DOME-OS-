@@ -110,7 +110,7 @@ Organizer (GO) and customer portals from the main matrix row are not built yet.
 
 | Permission | GO (organizer) |
 |---|---|
-| organizer.portal — request games; register / check in / side / remove players and open/close registration of **own** games | ✔ (no MFA requirement; non-staff) |
+| organizer.portal — request games; register / check in / side / remove players and open/close registration of **own** games | ✔ MFA (aal2, D-053) |
 
 Organizers cannot approve their own requests, cancel or complete games, or read bookings, prices, facility configuration,
 other organizers' data or any staff page. Facility/pricing tables now require `dashboard.access` (staff only).
@@ -124,3 +124,6 @@ other organizers' data or any staff page. Facility/pricing tables now require `d
 | memberships.manage (plans, issue/cancel, link/block NFC cards, use/void perks) | ✔ | ✔ | — | ✔ | — | — | — |
 
 ⁷ Marketing receives segment-level, consented data only (a later reporting feature), never individual profiles.
+
+Packages and guardians (D-053) use the same permissions as memberships: read with `customers.read`; sell/redeem/void/cancel
+packages and manage package products with `memberships.manage`; add/unlink guardians with `customers.manage`.

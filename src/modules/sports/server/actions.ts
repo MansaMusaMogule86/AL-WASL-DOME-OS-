@@ -51,11 +51,13 @@ const OPS: Record<string, Op> = {
   "game.create": op({
     schema: z.object({ resourceId: uuid, date, startTime: hhmm, endTime: hhmm, title: text(2, 120),
       format: z.enum(["5v5", "6v6", "7v7", "9v9", "other"]), skill: z.enum(["open", "beginner", "intermediate", "advanced"]),
-      capacity: int(2, 40), fee: optMoney, organizerName: optText(120), organizerPhone: phone, notes: optText(2000) })
+      capacity: int(2, 40), fee: optMoney, organizerName: optText(120), organizerPhone: phone, notes: optText(2000),
+      membersOnly: checkbox })
       .refine((d) => d.endTime > d.startTime),
-    run: (_c, d) => sql`select app.create_game(${d.resourceId}::uuid, ${instant(d.date, d.startTime)}::timestamptz,
+    run: (_c, d) => sql`select g.id from (select app.create_game(${d.resourceId}::uuid, ${instant(d.date, d.startTime)}::timestamptz,
       ${instant(d.date, d.endTime)}::timestamptz, ${d.title}, ${d.format}, ${d.skill}, ${d.capacity}, ${d.fee}::bigint,
-      ${d.organizerName}, ${d.organizerPhone}, ${d.notes}) as id`,
+      ${d.organizerName}, ${d.organizerPhone}, ${d.notes}) as id) g
+      cross join lateral (select app.set_game_members_only(g.id, ${d.membersOnly})) s`,
     ok: "gameCreated", to: (r) => `app/games/${String(r?.id)}`,
   }),
   "game.register": op({
@@ -67,6 +69,11 @@ const OPS: Record<string, Op> = {
     schema: z.object({ gameId: uuid, registrationId: uuid, to: z.enum(["cancelled", "checked_in", "no_show", "registered", "side"]),
       side: z.enum(["", "A", "B"]).optional() }),
     run: (_c, d) => sql`select app.set_game_registration(${d.registrationId}::uuid, ${d.to}, ${d.side || null})`,
+    ok: "saved", to: (_r, d) => `app/games/${d.gameId}`,
+  }),
+  "game.membersOnly": op({
+    schema: z.object({ gameId: uuid, membersOnly: z.enum(["0", "1"]) }),
+    run: (_c, d) => sql`select app.set_game_members_only(${d.gameId}::uuid, ${d.membersOnly === "1"})`,
     ok: "saved", to: (_r, d) => `app/games/${d.gameId}`,
   }),
   "game.transition": op({
@@ -279,7 +286,7 @@ export async function sportsAction(form: FormData) {
 
   const input = Object.fromEntries([...form.entries()].filter(([k]) => !["locale", "back", "op"].includes(k) && !k.startsWith("$")));
   // Unchecked checkboxes are absent from FormData.
-  for (const k of ["doubleRound", "ticketed"]) if (!(k in input)) input[k] = "";
+  for (const k of ["doubleRound", "ticketed", "membersOnly"]) if (!(k in input) && form.get("op") !== "game.membersOnly") input[k] = "";
   const parsed = op!.schema.safeParse(input);
   if (!parsed.success) back(locale, ret, { error: "validation" });
 

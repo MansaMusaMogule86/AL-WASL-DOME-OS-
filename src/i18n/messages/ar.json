@@ -1799,7 +1799,11 @@
       "planCreated": "تم إنشاء الخطة.",
       "membershipIssued": "تم إصدار العضوية — افتح البطاقة الرقمية لمشاركتها.",
       "cardLinked": "تم ربط بطاقة NFC.",
-      "perkUsed": "تم تسجيل الميزة."
+      "perkUsed": "تم تسجيل الميزة.",
+      "packageProductCreated": "تم إنشاء الباقة.",
+      "packageSold": "تمت إضافة الباقة للعميل.",
+      "packageRedeemed": "تم استخدام الجلسات.",
+      "familyLinked": "تمت إضافة الرابط العائلي."
     },
     "errors": {
       "generic": "حدث خطأ ما. لم يتم تغيير أي شيء.",
@@ -1832,7 +1836,9 @@
       "ticketInvalid": "تذكرة غير معروفة أو مستخدمة أو ملغاة.",
       "resultLocked": "لُعبت الجولة التالية بالفعل؛ لا يمكن تغيير هذه النتيجة.",
       "membershipNotValid": "العضوية غير نشطة أو غير سارية اليوم.",
-      "membershipOverlap": "لدى هذا العميل عضوية لهذه التواريخ بالفعل."
+      "membershipOverlap": "لدى هذا العميل عضوية لهذه التواريخ بالفعل.",
+      "membersOnly": "هذه المباراة للأعضاء فقط.",
+      "familyPhoneNotFound": "لا يوجد عميل بهذا الرقم. أنشئه أولًا."
     },
     "reservations": {
       "title": "الحجوزات",
@@ -2275,7 +2281,8 @@
       "complimentary": "مجانية",
       "held": "محجوز مؤقتًا",
       "pending_payment": "بانتظار الدفع",
-      "expired": "منتهي"
+      "expired": "منتهي",
+      "members_only": "للأعضاء فقط"
     },
     "format": {
       "5v5": "خماسي",
@@ -2386,7 +2393,8 @@
       "player": "اللاعب",
       "playerNameIfNotListed": "الاسم (إن لم يكن في القائمة)",
       "eventKind": "الحدث",
-      "minute": "الدقيقة"
+      "minute": "الدقيقة",
+      "membersOnly": "للأعضاء فقط"
     },
     "games": {
       "title": "المباريات",
@@ -2406,7 +2414,10 @@
       "close": "إغلاق التسجيل",
       "reopen": "إعادة فتح التسجيل",
       "complete": "تعليم كمكتملة",
-      "cancel": "إلغاء المباراة وتحرير الملعب"
+      "cancel": "إلغاء المباراة وتحرير الملعب",
+      "membersOnlyHint": "يمكن التسجيل فقط للعملاء ذوي عضوية سارية تشمل مباريات الأعضاء (المطابقة برقم الهاتف).",
+      "openToAll": "مفتوحة للجميع",
+      "makeMembersOnly": "جعلها للأعضاء فقط"
     },
     "teams": {
       "title": "الفرق",
@@ -2675,6 +2686,55 @@
     "createPlan": "إنشاء الخطة",
     "cardTitle": "عضو الوصل دوم",
     "print": "طباعة",
-    "qrAlt": "رمز QR لبطاقة العضو {code}"
+    "qrAlt": "رمز QR لبطاقة العضو {code}",
+    "packages": "الباقات",
+    "noPackages": "لا توجد باقات.",
+    "sessionsLeft": "متبقٍ {left} من {total}",
+    "redeem": "استخدام جلسات",
+    "cancelPackage": "إلغاء الباقة",
+    "package": "الباقة",
+    "sessionsCount": "{n, plural, zero {# جلسة} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}",
+    "sellPackage": "إضافة باقة",
+    "family": "العائلة",
+    "noFamily": "لا توجد روابط عائلية بعد.",
+    "familyChild": "الابن/الابنة",
+    "relation": {
+      "parent": "ولي الأمر",
+      "guardian": "الوصي",
+      "other": "أخرى"
+    },
+    "canPickUp": "مسموح بالاستلام",
+    "unlink": "إلغاء الربط",
+    "relink": "إعادة الربط",
+    "thisCustomerIs": "هذا العميل هو",
+    "roleGuardianOf": "ولي أمر / وصي على…",
+    "roleChildOf": "ابن/ابنة…",
+    "otherPhone": "هاتف الشخص الآخر (عميل موجود)",
+    "relationLabel": "صلة القرابة",
+    "addFamily": "إضافة رابط عائلي",
+    "packagesTitle": "الباقات",
+    "packagesSubtitle": "باقات مدفوعة مسبقًا مثل «10 ساعات ملعب». الأسعار مسجلة فقط — يُستلم الدفع كالمعتاد حتى المرحلة 04.",
+    "noProducts": "لا توجد باقات بعد.",
+    "kindLabel": "النوع",
+    "sessionsCol": "الجلسات",
+    "validFor": "الصلاحية",
+    "activeHolders": "الحاملون النشطون",
+    "packageKind": {
+      "pitch_hours": "ساعات ملعب",
+      "game_entries": "دخول مباريات",
+      "party": "حفلة",
+      "other": "أخرى"
+    },
+    "days": "{n} يومًا",
+    "newPackage": "باقة جديدة",
+    "validDaysLabel": "الصلاحية (أيام)",
+    "createPackage": "إنشاء الباقة",
+    "packagesHint": "أضف باقة إلى عميل من ملفه؛ يُسجل كل استخدام ويمكن التراجع عنه.",
+    "guardiansTitle": "أولياء الأمور",
+    "guardiansSubtitle": "أولياء الأمور والأوصياء المرتبطون بالأطفال (الأكاديميات والحفلات والاستلام).",
+    "guardiansHint": "أضف الروابط من ملف العميل في قسم العائلة.",
+    "guardianCol": "ولي الأمر / الوصي",
+    "childCol": "الطفل",
+    "yes": "نعم"
   }
 }

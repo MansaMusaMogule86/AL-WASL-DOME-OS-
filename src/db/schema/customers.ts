@@ -87,3 +87,62 @@ export const membershipUsage = app.table("membership_usage", {
   createdBy: uuid("created_by"),
   createdAt: ts("created_at").notNull(),
 });
+
+// ---- migration 1800 (D-053)
+export const packageProducts = app.table("package_products", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  nameEn: text("name_en").notNull(),
+  nameAr: text("name_ar"),
+  kind: text("kind").notNull(),
+  sessions: smallint("sessions").notNull(),
+  validDays: smallint("valid_days").notNull(),
+  priceMinor: bigint("price_minor", { mode: "bigint" }),
+  currency: char("currency", { length: 3 }).notNull(),
+  active: boolean("active").notNull(),
+  isDemo: boolean("is_demo").notNull(),
+  createdAt: ts("created_at").notNull(),
+  updatedAt: ts("updated_at").notNull(),
+});
+
+export const customerPackages = app.table("customer_packages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  customerId: uuid("customer_id").notNull(),
+  productId: uuid("product_id").notNull(),
+  sessionsTotal: smallint("sessions_total").notNull(),
+  startsOn: date("starts_on").notNull(),
+  expiresOn: date("expires_on").notNull(),
+  status: text("status").notNull(),
+  cancelReason: text("cancel_reason"),
+  isDemo: boolean("is_demo").notNull(),
+  createdBy: uuid("created_by"),
+  createdAt: ts("created_at").notNull(),
+  updatedAt: ts("updated_at").notNull(),
+});
+
+export const packageRedemptions = app.table("package_redemptions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  customerPackageId: uuid("customer_package_id").notNull(),
+  quantity: smallint("quantity").notNull(),
+  note: text("note"),
+  redeemedOn: date("redeemed_on").notNull(),
+  voidedAt: ts("voided_at"),
+  voidReason: text("void_reason"),
+  createdBy: uuid("created_by"),
+  createdAt: ts("created_at").notNull(),
+});
+
+export const customerGuardians = app.table("customer_guardians", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  guardianId: uuid("guardian_id").notNull(),
+  dependentId: uuid("dependent_id").notNull(),
+  relation: text("relation").notNull(),
+  canPickUp: boolean("can_pick_up").notNull(),
+  active: boolean("active").notNull(),
+  createdBy: uuid("created_by"),
+  createdAt: ts("created_at").notNull(),
+  updatedAt: ts("updated_at").notNull(),
+});

@@ -56,7 +56,7 @@ describe("navigation registry (D-041)", () => {
   // Sports & events (D-050): sports.read — every staff role except none (PERMISSION_MATRIX: F or R for all staff roles).
   const SPORTS_LIVE = ["events", "games", "leagues", "parties", "teams", "ticketing", "tournaments"];
   // Customers & memberships (D-052): customers.read — not marketing (segment-level only).
-  const CUSTOMERS_LIVE = ["crm", "memberships"];
+  const CUSTOMERS_LIVE = ["crm", "guardians", "memberships", "packages"];
 
   it("receptionist sees only permitted live modules and no planned items", () => {
     const nav = visibleNav(grants("receptionist"));

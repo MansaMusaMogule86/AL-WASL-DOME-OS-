@@ -98,9 +98,44 @@ test("NFC card: link, tap at the desk, use a guest pass, cancel blocks the card"
   await ok("Card not recognised, or blocked.");
 });
 
+test("packages: create, add to the customer, use sessions; family link by phone", async () => {
+  await page.goto("/en/app/packages");
+  const form = page.getByRole("form", { name: "New package" });
+  await form.getByLabel("Name (English)").fill("E2E 10 hours");
+  await form.getByLabel("Sessions").fill("10");
+  await form.getByRole("button", { name: "Create package" }).click();
+  await ok("Package created.");
+
+  await page.goto(customerUrl);
+  await page.getByRole("form", { name: "Add package" }).getByRole("button", { name: "Add package" }).click();
+  await ok("Package added to the customer.");
+  const use = page.getByRole("form", { name: "Use sessions" });
+  await use.getByLabel("Qty").fill("3");
+  await use.getByRole("button", { name: "Use sessions" }).click();
+  await ok("Sessions used.");
+  await expect(page.getByText("7 of 10 left")).toBeVisible();
+
+  // Family: create a child, then link from the parent's profile by the child's phone.
+  await page.goto("/en/app/customers");
+  await page.getByLabel("Full name").fill("E2E Kid Member");
+  await page.getByLabel("Phone").fill("+971 50 765 4321");
+  await page.getByRole("button", { name: "Create customer" }).click();
+  await ok("Customer created.");
+  await page.goto(customerUrl);
+  const fam = page.getByRole("form", { name: "Add family link" });
+  await fam.getByLabel("Other person's phone (existing customer)").fill("+971507654321");
+  await fam.getByRole("button", { name: "Add family link" }).click();
+  await ok("Family link added.");
+  await expect(page.getByRole("link", { name: "E2E Kid Member" })).toBeVisible();
+  await page.goto("/en/app/guardians");
+  await expect(page.getByRole("row", { name: /E2E Sara Member.*E2E Kid Member/ })).toBeVisible();
+  await page.goto(customerUrl);
+  await page.screenshot({ path: "test-results/members-packages-family.png", fullPage: true });
+});
+
 test("customer pages pass axe in English and Arabic (RTL)", async () => {
   for (const locale of ["en", "ar"]) {
-    for (const p of ["/app/customers", "/app/memberships", customerUrl.replace(/^.*\/(en|ar)/, "")]) {
+    for (const p of ["/app/customers", "/app/memberships", "/app/packages", "/app/guardians", customerUrl.replace(/^.*\/(en|ar)/, "")]) {
       await page.goto(`/${locale}${p}`);
       const res = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
       const blocking = res.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
