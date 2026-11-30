@@ -1,6 +1,7 @@
 /** D-058: affiliates & commissions (migrations 2300+). */
 import { sql } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
+import { at, book, bookingOrg, futureDate } from "./booking-fixtures";
 import { admin, expectSqlState, orgWithRoles, sqlAs } from "./helpers";
 
 let O: Awaited<ReturnType<typeof orgWithRoles>>;
@@ -67,5 +68,49 @@ describe("commission rules", () => {
     await expectSqlState(save(acct, null, { name: "DEMO bad", scope: "global", kind: "percentage", rate: null, amount: 100, from: "2026-01-01" }), "23514");
     expect(await q(ops, sql`select id from app.commission_rules where organization_id = ${O.orgId}::uuid`)).toHaveLength(0);
     expect(await q(O2.owner.id, sql`select * from app.preview_commission(${A}::uuid, 31500)`).catch((e: { cause?: { code?: string } }) => e.cause?.code)).toBe("42501");
+  });
+});
+
+describe("referral codes and booking referrals", () => {
+  it("codes are upper-cased and unique; only active codes of active affiliates record; one referral per booking; removal needs a reason", async () => {
+    const B = await bookingOrg(["manager", "receptionist", "marketing", "operations"]);
+    const mk = B.members.marketing!.id, rc = B.members.receptionist!.id, mg = B.members.manager!.id, op = B.members.operations!.id;
+    const [aff] = await q(mk, sql`insert into app.affiliates (organization_id, display_name, category, created_by)
+      values (${B.orgId}::uuid, 'DEMO Ref Coach', 'coach', ${mk}::uuid) returning id`);
+    const addCode = (u: string, c: string) => q(u, sql`insert into app.affiliate_links (organization_id, affiliate_id, code, created_by)
+      values (${B.orgId}::uuid, ${aff!.id as string}::uuid, ${c}, ${u}::uuid) returning id, code`);
+    const [link] = await addCode(mk, " karim10 ");
+    expect(link!.code).toBe("KARIM10");
+    await expectSqlState(addCode(mk, "KARIM10"), "23505");
+    await expectSqlState(addCode(rc, "RECEP1"), "42501");
+    await expectSqlState(addCode(mk, "x"), "23514");
+    const d = futureDate(18);
+    const b1 = await book(rc, { resource: B.resources["PITCH-1"]!, start: at(d, "18:00"), end: at(d, "19:00") });
+    const b2 = await book(rc, { resource: B.resources["PITCH-2"]!, start: at(d, "18:00"), end: at(d, "19:00") });
+    const ref = async (id: string) => String((await admin`select reference from app.bookings where id = ${id}`)[0]!.reference);
+    const rec = (u: string, r: string, c: string) => q<{ id: string }>(u, sql`select app.record_booking_referral(${B.orgId}::uuid, ${r}, ${c}, null) as id`);
+    const [r1] = await rec(rc, (await ref(b1)).toLowerCase(), "karim10");
+    await expectSqlState(rec(rc, await ref(b1), "KARIM10"), "23505");          // one per booking
+    await expectSqlState(rec(rc, await ref(b2), "NOPE99"), "AW092");           // unknown code
+    await expectSqlState(rec(op, await ref(b2), "KARIM10"), "42501");          // operations may not record
+    await expectSqlState(rec(rc, "BK-000000-AAAAA", "KARIM10"), "AW023");
+    await q(mk, sql`update app.affiliate_links set active = false where id = ${link!.id as string}::uuid`);
+    await expectSqlState(rec(rc, await ref(b2), "KARIM10"), "AW092");           // inactive code
+    await q(mk, sql`update app.affiliate_links set active = true where id = ${link!.id as string}::uuid`);
+    await q(mk, sql`update app.affiliates set status = 'suspended' where id = ${aff!.id as string}::uuid`);
+    await expectSqlState(rec(rc, await ref(b2), "KARIM10"), "AW092");           // suspended affiliate
+    await q(mk, sql`update app.affiliates set status = 'active' where id = ${aff!.id as string}::uuid`);
+    await admin`select set_config('app.audit_reason', 'test', false)`;
+    await q(mg, sql`select app.cancel_booking(${b2}::uuid, 'DEMO customer cancelled') as id`).catch(async () => {
+      await admin`update app.bookings set status = 'cancelled', cancelled_at = now(), cancelled_by = ${mg}::uuid, cancellation_reason = 'DEMO test' where id = ${b2}`;
+    });
+    await expectSqlState(rec(rc, await ref(b2), "KARIM10"), "AW091");           // cancelled booking
+    await expectSqlState(q(mg, sql`select app.remove_booking_referral(${r1!.id}::uuid, '')`), "AW024");
+    await expectSqlState(q(rc, sql`select app.remove_booking_referral(${r1!.id}::uuid, 'DEMO wrong code')`), "42501");
+    await q(mg, sql`select app.remove_booking_referral(${r1!.id}::uuid, 'DEMO wrong code')`);
+    expect(await admin`select id from app.booking_referrals where id = ${r1!.id}`).toHaveLength(0);
+    const [r1b] = await rec(rc, await ref(b1), "KARIM10");
+    expect(await q(op, sql`select id from app.booking_referrals where id = ${r1b!.id}::uuid`)).toHaveLength(0);
+    expect(await q(mg, sql`select id from app.booking_referrals where id = ${r1b!.id}::uuid`)).toHaveLength(1);
   });
 });

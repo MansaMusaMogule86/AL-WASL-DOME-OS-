@@ -59,3 +59,29 @@ export const commissionRuleVersions = app.table("commission_rule_versions", {
   createdBy: uuid("created_by"),
   createdAt: ts("created_at").notNull(),
 });
+
+export const affiliateLinks = app.table("affiliate_links", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  affiliateId: uuid("affiliate_id").notNull(),
+  code: text("code").notNull(),
+  campaign: text("campaign"),
+  active: boolean("active").notNull(),
+  expiresOn: date("expires_on"),
+  isDemo: boolean("is_demo").notNull(),
+  createdBy: uuid("created_by"),
+  createdAt: ts("created_at").notNull(),
+  updatedAt: ts("updated_at").notNull(),
+});
+
+export const bookingReferrals = app.table("booking_referrals", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  bookingId: uuid("booking_id").notNull(),
+  affiliateId: uuid("affiliate_id").notNull(),
+  linkId: uuid("link_id").notNull(),
+  note: text("note"),
+  isDemo: boolean("is_demo").notNull(),
+  recordedBy: uuid("recorded_by"),
+  recordedAt: ts("recorded_at").notNull(),
+});

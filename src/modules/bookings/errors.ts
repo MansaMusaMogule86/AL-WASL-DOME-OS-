@@ -46,6 +46,8 @@ const MAP: Record<string, ApiError> = {
   AW080: { status: 409, code: "LOYALTY_DISABLED", title: "The loyalty programme is switched off." },
   // Affiliates & commissions (migrations 2300+)
   AW090: { status: 409, code: "VERSION_DATE", title: "A new rule version must start after the latest one." },
+  AW091: { status: 409, code: "BOOKING_CANCELLED", title: "The booking is cancelled." },
+  AW092: { status: 422, code: "REFERRAL_CODE_INVALID", title: "The referral code is unknown or not active." },
   "22023": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
   "22P02": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
 };

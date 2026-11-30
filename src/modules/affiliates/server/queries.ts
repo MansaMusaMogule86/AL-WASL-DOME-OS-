@@ -81,3 +81,35 @@ export async function previewCommission(actor: StaffActor, affiliateId: string, 
     join app.commission_rule_versions v on v.id = p.version_id join app.commission_rules r on r.id = v.rule_id`);
   return r ? { ruleName: String(r.name), baseMinor: String(r.base_minor), amountMinor: String(r.amount_minor) } : null;
 }
+
+// ---------------------------------------------------------------- referral codes
+export async function listReferralCodes(actor: StaffActor) {
+  const rows = await run(actor, sql`
+    select l.*, a.display_name, a.status as affiliate_status,
+           (select count(*)::int from app.booking_referrals r where r.link_id = l.id) as uses,
+           (select max(r.recorded_at) from app.booking_referrals r where r.link_id = l.id) as last_used
+      from app.affiliate_links l join app.affiliates a on a.id = l.affiliate_id
+     where l.organization_id = ${org(actor)}
+     order by l.active desc, lower(a.display_name), l.code`);
+  return rows.map((r) => ({
+    id: String(r.id), affiliateId: String(r.affiliate_id), affiliateName: String(r.display_name), affiliateStatus: String(r.affiliate_status),
+    code: String(r.code), campaign: str(r.campaign), active: Boolean(r.active), expiresOn: r.expires_on ? String(r.expires_on).slice(0, 10) : null,
+    uses: Number(r.uses), lastUsed: r.last_used ? new Date(String(r.last_used)).toISOString() : null,
+  }));
+}
+
+export async function listBookingReferrals(actor: StaffActor, limit = 50) {
+  const rows = await run(actor, sql`
+    select r.id, r.recorded_at, r.note, a.display_name, l.code, b.reference, b.status, b.price_total_minor, b.currency,
+           lower(b.period) as starts_at, fr.name_en as resource_en, fr.name_ar as resource_ar, p.full_name as staff_name
+      from app.booking_referrals r join app.affiliates a on a.id = r.affiliate_id join app.affiliate_links l on l.id = r.link_id
+      join app.bookings b on b.id = r.booking_id join app.facility_resources fr on fr.id = b.resource_id
+      left join app.profiles p on p.id = r.recorded_by
+     where r.organization_id = ${org(actor)} order by r.recorded_at desc limit ${limit}`);
+  return rows.map((r) => ({
+    id: String(r.id), recordedAt: new Date(String(r.recorded_at)).toISOString(), note: str(r.note), affiliateName: String(r.display_name),
+    code: String(r.code), reference: String(r.reference), status: String(r.status), priceMinor: String(r.price_total_minor ?? "0"),
+    currency: String(r.currency ?? "AED"), startsAt: new Date(String(r.starts_at)).toISOString(), resourceEn: String(r.resource_en),
+    resourceAr: str(r.resource_ar), staffName: str(r.staff_name),
+  }));
+}

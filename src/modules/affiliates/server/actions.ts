@@ -63,7 +63,33 @@ const DIR = "app/affiliates/directory";
 const RULES = "app/affiliates/rules";
 const optUuid = z.preprocess((v) => v ?? "", z.union([z.literal(""), z.uuid()])).transform((v) => (v === "" ? null : v));
 
+const REF = "app/affiliates/referrals";
+const code = z.preprocess((v) => String(v ?? "").trim().toUpperCase(), z.string().regex(/^[A-Z0-9][A-Z0-9-]{2,19}$/));
+const optDate = z.preprocess((v) => v ?? "", z.union([z.literal(""), date])).transform((v) => (v === "" ? null : v));
+
 const OPS: Record<string, Op> = {
+  "link.create": op({
+    permission: "affiliates.manage", schema: z.object({ affiliateId: uuid, code, campaign: optText(80), expiresOn: optDate }),
+    run: (c, d) => sql`insert into app.affiliate_links (organization_id, affiliate_id, code, campaign, expires_on, created_by)
+      values (${c.orgId}::uuid, ${d.affiliateId}::uuid, ${d.code}, ${d.campaign}, ${d.expiresOn}::date, ${c.actor.userId}::uuid) returning id`,
+    ok: "codeCreated", to: () => REF,
+  }),
+  "link.active": op({
+    permission: "affiliates.manage", schema: z.object({ linkId: uuid, active: z.enum(["0", "1"]) }),
+    run: (c, d) => sql`update app.affiliate_links set active = ${d.active === "1"} where id = ${d.linkId}::uuid and organization_id = ${c.orgId}::uuid returning id`,
+    ok: "saved", to: () => REF,
+  }),
+  "referral.record": op({
+    permission: "referrals.record",
+    schema: z.object({ reference: z.preprocess((v) => String(v ?? "").trim().toUpperCase(), z.string().regex(/^BK-[0-9]{6}-[A-Z0-9]{5}$/)), code, note: optText(300) }),
+    run: (c, d) => sql`select app.record_booking_referral(${c.orgId}::uuid, ${d.reference}, ${d.code}, ${d.note}) as id`,
+    ok: "referralRecorded", to: () => REF,
+  }),
+  "referral.remove": op({
+    permission: "affiliates.manage", schema: z.object({ referralId: uuid, reason: z.string().trim().min(3).max(500) }),
+    run: (_c, d) => sql`select app.remove_booking_referral(${d.referralId}::uuid, ${d.reason}) as id`,
+    ok: "referralRemoved", to: () => REF,
+  }),
   "rule.create": op({
     permission: "commissions.approve",
     schema: z.object({ name: z.string().trim().min(2).max(80), scope: z.enum(["global", "category", "affiliate"]), affiliateId: optUuid,

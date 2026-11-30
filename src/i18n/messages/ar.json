@@ -1857,7 +1857,10 @@
       "creditReversed": "تم عكس القيد.",
       "affiliateCreated": "تمت إضافة المسوّق بالعمولة.",
       "ruleSaved": "تم إنشاء قاعدة العمولة.",
-      "ruleVersioned": "تم حفظ الإصدار الجديد — يُطبَّق من تاريخ سريانه."
+      "ruleVersioned": "تم حفظ الإصدار الجديد — يُطبَّق من تاريخ سريانه.",
+      "codeCreated": "تم إنشاء رمز الإحالة.",
+      "referralRecorded": "تم تسجيل الإحالة لهذا الحجز.",
+      "referralRemoved": "تمت إزالة الإحالة."
     },
     "errors": {
       "generic": "حدث خطأ ما. لم يتم تغيير أي شيء.",
@@ -1898,7 +1901,9 @@
       "academyMismatch": "هذه الدفعة تخص أكاديمية أخرى.",
       "amountInvalid": "المبلغ غير صالح هنا (قد يتجاوز المستحق أو المتبقي).",
       "loyaltyDisabled": "برنامج الولاء متوقف.",
-      "versionDate": "يجب أن يبدأ الإصدار الجديد بعد آخر إصدار."
+      "versionDate": "يجب أن يبدأ الإصدار الجديد بعد آخر إصدار.",
+      "bookingCancelled": "الحجز ملغى.",
+      "referralCodeInvalid": "رمز الإحالة غير معروف أو غير نشط."
     },
     "reservations": {
       "title": "الحجوزات",
@@ -3175,6 +3180,50 @@
       "global": "الجميع",
       "category": "فئة",
       "affiliate": "مسوّق واحد"
+    },
+    "referralsTitle": "روابط الإحالة",
+    "referralsSubtitle": "رموز الإحالة لكل مسوّق، والحجوزات التي جاءت عن طريقها.",
+    "recordReferral": "تسجيل إحالة",
+    "recordHint": "عندما يذكر العميل رمزاً (أو يعرض رمز QR الخاص به)، أدخل رقم الحجز والرمز. إحالة واحدة لكل حجز.",
+    "bookingReference": "رقم الحجز",
+    "referralCode": "رمز الإحالة",
+    "recordButton": "تسجيل الإحالة",
+    "codes": "رموز الإحالة",
+    "noCodes": "لا توجد رموز إحالة بعد.",
+    "campaign": "الحملة",
+    "uses": "الحجوزات",
+    "lastUsed": "آخر استخدام",
+    "codeActive": "نشط",
+    "codeInactive": "غير نشط",
+    "codeExpired": "منتهي",
+    "affiliateNotActive": "المسوّق غير نشط",
+    "expiresOn": "حتى {date}",
+    "showQr": "QR",
+    "qrAlt": "رمز QR لرمز الإحالة {code}",
+    "addAffiliateFirst": "أضف مسوّقاً نشطاً في الدليل أولاً.",
+    "newCode": "رمز إحالة جديد",
+    "codeHint": "من 3 إلى 20 حرفاً أو رقماً أو شرطة",
+    "expires": "ينتهي في",
+    "createCode": "إنشاء الرمز",
+    "recentReferrals": "الحجوزات عن طريق الإحالة",
+    "noReferrals": "لا توجد حجوزات عن طريق الإحالة بعد.",
+    "booking": "الحجز",
+    "bookingValue": "قيمة الحجز",
+    "bookingStatus": "حالة الحجز",
+    "recorded": "تاريخ التسجيل",
+    "remove": "إزالة",
+    "reason": "السبب",
+    "removeConfirm": "إزالة الإحالة",
+    "referralsFootnote": "الروابط الإلكترونية التي تحسب النقرات تأتي مع الحجز الإلكتروني. حتى ذلك الحين يذكر العملاء الرموز ويسجلها الموظفون.",
+    "bookingStatuses": {
+      "held": "محجوز مؤقتاً",
+      "pending_payment": "بانتظار الدفع",
+      "confirmed": "مؤكد",
+      "checked_in": "تم تسجيل الحضور",
+      "completed": "تم اللعب",
+      "cancelled": "ملغى",
+      "no_show": "لم يحضر",
+      "expired": "منتهي"
     }
   }
 }
