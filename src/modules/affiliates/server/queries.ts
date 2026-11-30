@@ -113,3 +113,56 @@ export async function listBookingReferrals(actor: StaffActor, limit = 50) {
     resourceAr: str(r.resource_ar), staffName: str(r.staff_name),
   }));
 }
+
+// ---------------------------------------------------------------- commission ledger
+export interface CommissionRow {
+  id: string; affiliateId: string; affiliateName: string; reference: string; resourceEn: string; resourceAr: string | null; startsAt: string;
+  bookingMinor: string; baseMinor: string; amountMinor: string; adjustmentsMinor: string; effectiveMinor: string; currency: string;
+  status: string; earnedOn: string; ruleName: string; ruleKind: string; rateBps: number | null; code: string | null;
+  decidedBy: string | null; decidedAt: string | null; rejectedReason: string | null;
+}
+
+export async function listCommissions(actor: StaffActor, f: { status?: string; affiliateId?: string; month?: string } = {}) {
+  const rows = await run(actor, sql`
+    select c.*, a.display_name, b.reference, lower(b.period) as starts_at, b.price_total_minor, fr.name_en as resource_en, fr.name_ar as resource_ar,
+           r.name as rule_name, v.kind as rule_kind, v.rate_bps, l.code, p.full_name as decided_name
+      from app.commission_ledger c join app.affiliates a on a.id = c.affiliate_id join app.bookings b on b.id = c.booking_id
+      join app.facility_resources fr on fr.id = b.resource_id
+      join app.commission_rule_versions v on v.id = c.rule_version_id join app.commission_rules r on r.id = v.rule_id
+      left join app.affiliate_links l on l.id = c.link_id left join app.profiles p on p.id = c.decided_by
+     where c.organization_id = ${org(actor)}
+       ${f.status ? sql`and c.status = ${f.status}` : sql``}
+       ${f.affiliateId ? sql`and c.affiliate_id = ${f.affiliateId}::uuid` : sql``}
+       ${f.month ? sql`and to_char(c.earned_on, 'YYYY-MM') = ${f.month}` : sql``}
+     order by c.earned_on desc, c.created_at desc limit 300`);
+  return rows.map((r): CommissionRow => ({
+    id: String(r.id), affiliateId: String(r.affiliate_id), affiliateName: String(r.display_name), reference: String(r.reference),
+    resourceEn: String(r.resource_en), resourceAr: str(r.resource_ar), startsAt: new Date(String(r.starts_at)).toISOString(),
+    bookingMinor: String(r.price_total_minor), baseMinor: String(r.base_minor), amountMinor: String(r.amount_minor),
+    adjustmentsMinor: String(r.adjustments_minor), effectiveMinor: String(r.effective_minor), currency: String(r.currency),
+    status: String(r.status), earnedOn: String(r.earned_on).slice(0, 10), ruleName: String(r.rule_name), ruleKind: String(r.rule_kind),
+    rateBps: r.rate_bps == null ? null : Number(r.rate_bps), code: str(r.code), decidedBy: str(r.decided_name),
+    decidedAt: r.decided_at ? new Date(String(r.decided_at)).toISOString() : null, rejectedReason: str(r.rejected_reason),
+  }));
+}
+
+export async function commissionTotals(actor: StaffActor) {
+  const rows = await run(actor, sql`select status, count(*)::int as n, coalesce(sum(effective_minor), 0)::bigint as total
+    from app.commission_ledger where organization_id = ${org(actor)} group by status`);
+  const by = (s: string) => rows.find((r) => r.status === s);
+  const t = (s: string) => ({ count: Number(by(s)?.n ?? 0), minor: String(by(s)?.total ?? "0") });
+  return { pending: t("pending"), approved: t("approved"), paid: t("paid"), rejected: t("rejected") };
+}
+
+export async function expectedCommissions(actor: StaffActor) {
+  const rows = await run(actor, sql`select * from app.expected_commissions(${org(actor)})`);
+  return rows.map((r) => ({
+    bookingId: String(r.booking_id), reference: String(r.reference), startsAt: new Date(String(r.starts_at)).toISOString(), status: String(r.status),
+    priceMinor: String(r.price_minor), affiliateName: String(r.affiliate_name), code: String(r.code), expectedMinor: String(r.expected_minor),
+  }));
+}
+
+export async function commissionMonths(actor: StaffActor) {
+  const rows = await run(actor, sql`select distinct to_char(earned_on, 'YYYY-MM') as m from app.commissions where organization_id = ${org(actor)} order by 1 desc`);
+  return rows.map((r) => String(r.m));
+}

@@ -114,3 +114,69 @@ describe("referral codes and booking referrals", () => {
     expect(await q(mg, sql`select id from app.booking_referrals where id = ${r1b!.id}::uuid`)).toHaveLength(1);
   });
 });
+
+describe("commission ledger", () => {
+  it("accrues once when a referred booking is played, at the rule in force; approve / reject / adjust; locked once approved", async () => {
+    const B = await bookingOrg(["manager", "receptionist", "marketing", "accountant"]);
+    const mk = B.members.marketing!.id, rc = B.members.receptionist!.id, mg = B.members.manager!.id, ac = B.members.accountant!.id;
+    const [aff] = await q(mk, sql`insert into app.affiliates (organization_id, display_name, category, created_by)
+      values (${B.orgId}::uuid, 'DEMO Ledger Coach', 'coach', ${mk}::uuid) returning id`);
+    await q(mk, sql`insert into app.affiliate_links (organization_id, affiliate_id, code, created_by) values (${B.orgId}::uuid, ${aff!.id as string}::uuid, 'LEDGER1', ${mk}::uuid)`);
+    await q(ac, sql`select app.save_commission_rule(${B.orgId}::uuid, null, 'DEMO 5%', 'global', null, null, 'percentage', 500, null, 'every_booking', null, null, '2026-01-01', null)`);
+    const d = futureDate(19);
+    const mkBooking = async (res: string, from: string) => {
+      const id = await book(rc, { resource: B.resources[res]!, start: at(d, from), end: at(d, `${String(Number(from.slice(0, 2)) + 1).padStart(2, "0")}:00`) });
+      const ref = String((await admin`select reference from app.bookings where id = ${id}`)[0]!.reference);
+      return { id, ref };
+    };
+    const refer = (r: string) => q(rc, sql`select app.record_booking_referral(${B.orgId}::uuid, ${r}, 'LEDGER1', null)`);
+    const play = (id: string) => admin`update app.bookings set status = 'completed' where id = ${id}`;
+    const comm = async (bid: string) => (await admin`select * from app.commission_ledger where booking_id = ${bid} order by created_at`);
+
+    // referral first, then played → commission (peak 2 slots × 150 = 300 incl. VAT → 285.71 → 14.29)
+    const b1 = await mkBooking("PITCH-1", "18:00");
+    await refer(b1.ref);
+    expect(await comm(b1.id)).toHaveLength(0);
+    await play(b1.id);
+    const [c1] = await comm(b1.id);
+    expect(c1).toMatchObject({ status: "pending", amount_minor: "1429", base_minor: "28571" });
+    await admin`update app.bookings set status = 'completed' where id = ${b1.id}`; // re-trigger: no duplicate
+    expect(await comm(b1.id)).toHaveLength(1);
+    // played first, referral recorded afterwards → commission too
+    const b2 = await mkBooking("PITCH-2", "18:00");
+    await play(b2.id);
+    await refer(b2.ref);
+    expect(await comm(b2.id)).toHaveLength(1);
+    // no referral → nothing
+    const b3 = await mkBooking("PITCH-3", "18:00");
+    await play(b3.id);
+    expect(await comm(b3.id)).toHaveLength(0);
+
+    // immutability and permissions
+    await expectSqlState(admin`update app.commissions set amount_minor = 1 where id = ${c1!.id as string}`, "AW070");
+    await expectSqlState(admin`delete from app.commissions where id = ${c1!.id as string}`, "AW070");
+    await expectSqlState(q(rc, sql`select app.decide_commission(${c1!.id as string}::uuid, true, null)`), "42501");
+    // adjust (never below zero), approve, then locked for referral removal
+    await q(ac, sql`select app.adjust_commission(${c1!.id as string}::uuid, -429, 'DEMO discount given')`);
+    await expectSqlState(q(ac, sql`select app.adjust_commission(${c1!.id as string}::uuid, -5000, 'DEMO too much')`), "AW073");
+    expect((await comm(b1.id))[0]!.effective_minor).toBe("1000");
+    await q(ac, sql`select app.decide_commission(${c1!.id as string}::uuid, true, null)`);
+    await expectSqlState(q(ac, sql`select app.decide_commission(${c1!.id as string}::uuid, true, null)`), "AW020");
+    const [ref1] = await admin`select id from app.booking_referrals where booking_id = ${b1.id}`;
+    await expectSqlState(q(mg, sql`select app.remove_booking_referral(${ref1!.id as string}::uuid, 'DEMO wrong')`), "AW093");
+    // removing a referral with a pending commission rejects that commission
+    const [ref2] = await admin`select id from app.booking_referrals where booking_id = ${b2.id}`;
+    await q(mg, sql`select app.remove_booking_referral(${ref2!.id as string}::uuid, 'DEMO wrong code')`);
+    expect((await comm(b2.id))[0]).toMatchObject({ status: "rejected" });
+    // bulk approve ignores other orgs' ids; reject needs a reason
+    const b4 = await mkBooking("OUTDOOR-5", "10:00");
+    await refer(b4.ref); await play(b4.id);
+    const [c4] = await comm(b4.id);
+    await expectSqlState(q(ac, sql`select app.decide_commission(${c4!.id as string}::uuid, false, '')`), "AW024");
+    const [n] = await q<{ n: number }>(ac, sql`select app.approve_commissions(${B.orgId}::uuid, ${`{${c4!.id as string}}`}::uuid[]) as n`);
+    expect(n!.n).toBe(1);
+    expect(await q(O2.owner.id, sql`select id from app.commissions where id = ${c4!.id as string}::uuid`)).toHaveLength(0);
+    const exp = await q(rc, sql`select * from app.expected_commissions(${B.orgId}::uuid)`);
+    expect(exp).toHaveLength(0);
+  });
+});

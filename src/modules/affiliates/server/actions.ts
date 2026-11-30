@@ -67,7 +67,37 @@ const REF = "app/affiliates/referrals";
 const code = z.preprocess((v) => String(v ?? "").trim().toUpperCase(), z.string().regex(/^[A-Z0-9][A-Z0-9-]{2,19}$/));
 const optDate = z.preprocess((v) => v ?? "", z.union([z.literal(""), date])).transform((v) => (v === "" ? null : v));
 
+const signedMoney = z.preprocess((v) => String(v ?? "").trim(), z.string()).transform((v, ctx) => {
+  const neg = v.startsWith("-");
+  try {
+    const m = parseMajor(neg ? v.slice(1) : v.replace(/^\+/, ""), "AED").amountMinor;
+    if (m <= 0n) throw new Error("zero");
+    return (neg ? -m : m).toString();
+  } catch { ctx.addIssue({ code: "custom", message: "money" }); return z.NEVER; }
+});
+
 const OPS: Record<string, Op> = {
+  "commission.approve": op({
+    permission: "commissions.approve", schema: z.object({ commissionId: uuid }),
+    run: (_c, d) => sql`select app.decide_commission(${d.commissionId}::uuid, true, null) as id`,
+    ok: "commissionApproved", to: (_r, _d, back) => back,
+  }),
+  "commission.reject": op({
+    permission: "commissions.approve", schema: z.object({ commissionId: uuid, reason: z.string().trim().min(3).max(500) }),
+    run: (_c, d) => sql`select app.decide_commission(${d.commissionId}::uuid, false, ${d.reason}) as id`,
+    ok: "commissionRejected", to: (_r, _d, back) => back,
+  }),
+  "commission.approveAll": op({
+    permission: "commissions.approve",
+    schema: z.object({ ids: z.preprocess((v) => String(v ?? "").split(",").filter(Boolean), z.array(z.uuid()).min(1).max(300)) }),
+    run: (c, d) => sql`select app.approve_commissions(${c.orgId}::uuid, ${`{${d.ids.join(",")}}`}::uuid[]) as id`,
+    ok: "commissionsApproved", to: (_r, _d, back) => back,
+  }),
+  "commission.adjust": op({
+    permission: "commissions.approve", schema: z.object({ commissionId: uuid, amount: signedMoney, reason: z.string().trim().min(3).max(500) }),
+    run: (_c, d) => sql`select app.adjust_commission(${d.commissionId}::uuid, ${d.amount}::bigint, ${d.reason}) as id`,
+    ok: "commissionAdjusted", to: (_r, _d, back) => back,
+  }),
   "link.create": op({
     permission: "affiliates.manage", schema: z.object({ affiliateId: uuid, code, campaign: optText(80), expiresOn: optDate }),
     run: (c, d) => sql`insert into app.affiliate_links (organization_id, affiliate_id, code, campaign, expires_on, created_by)

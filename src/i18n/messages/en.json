@@ -1860,7 +1860,11 @@
       "ruleVersioned": "New version saved — it applies from its effective date.",
       "codeCreated": "Referral code created.",
       "referralRecorded": "Referral recorded for this booking.",
-      "referralRemoved": "Referral removed."
+      "referralRemoved": "Referral removed.",
+      "commissionApproved": "Commission approved.",
+      "commissionRejected": "Commission rejected.",
+      "commissionsApproved": "Commissions approved.",
+      "commissionAdjusted": "Adjustment saved."
     },
     "errors": {
       "generic": "Something went wrong. Nothing was changed.",
@@ -1903,7 +1907,8 @@
       "loyaltyDisabled": "The loyalty programme is switched off.",
       "versionDate": "A new version must start after the latest one.",
       "bookingCancelled": "The booking is cancelled.",
-      "referralCodeInvalid": "This referral code is unknown or not active."
+      "referralCodeInvalid": "This referral code is unknown or not active.",
+      "commissionLocked": "This commission is already approved or paid."
     },
     "reservations": {
       "title": "Reservations",
@@ -3224,6 +3229,40 @@
       "cancelled": "Cancelled",
       "no_show": "No-show",
       "expired": "Expired"
+    },
+    "ledgerTitle": "Commission ledger",
+    "ledgerSubtitle": "Commissions are created automatically when a referred booking is played. Approve them here; approved commissions go into the monthly payout.",
+    "totPending": "Waiting for approval ({n})",
+    "totApproved": "Approved, not paid ({n})",
+    "totPaid": "Paid ({n})",
+    "totExpected": "Expected from upcoming bookings ({n})",
+    "allAffiliates": "All affiliates",
+    "month": "Month",
+    "allMonths": "All months",
+    "approveAll": "Approve all shown",
+    "pendingShown": "{n} pending commissions shown · {total}",
+    "noMatchingCommissions": "No commissions match these filters.",
+    "noCommissions": "No commissions yet. They appear here when a referred booking is played.",
+    "earned": "Earned",
+    "commission": "Commission",
+    "exVat": "{amount} excl. VAT",
+    "adjustedFrom": "was {amount}",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rejectConfirm": "Reject commission",
+    "adjust": "Adjust",
+    "adjustAmount": "Change (AED)",
+    "adjustHint": "Use a minus for a reduction, e.g. -5.00",
+    "adjustConfirm": "Save adjustment",
+    "expectedTitle": "Referred bookings not played yet",
+    "noExpected": "No upcoming referred bookings.",
+    "expected": "Expected commission",
+    "expectedNote": "These earn their commission automatically once the booking is marked as played. Cancelled or no-show bookings earn nothing.",
+    "commissionStatuses": {
+      "pending": "Waiting for approval",
+      "approved": "Approved",
+      "paid": "Paid",
+      "rejected": "Rejected"
     }
   }
 }

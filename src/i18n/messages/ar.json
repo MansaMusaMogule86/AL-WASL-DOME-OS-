@@ -1860,7 +1860,11 @@
       "ruleVersioned": "تم حفظ الإصدار الجديد — يُطبَّق من تاريخ سريانه.",
       "codeCreated": "تم إنشاء رمز الإحالة.",
       "referralRecorded": "تم تسجيل الإحالة لهذا الحجز.",
-      "referralRemoved": "تمت إزالة الإحالة."
+      "referralRemoved": "تمت إزالة الإحالة.",
+      "commissionApproved": "تم اعتماد العمولة.",
+      "commissionRejected": "تم رفض العمولة.",
+      "commissionsApproved": "تم اعتماد العمولات.",
+      "commissionAdjusted": "تم حفظ التعديل."
     },
     "errors": {
       "generic": "حدث خطأ ما. لم يتم تغيير أي شيء.",
@@ -1903,7 +1907,8 @@
       "loyaltyDisabled": "برنامج الولاء متوقف.",
       "versionDate": "يجب أن يبدأ الإصدار الجديد بعد آخر إصدار.",
       "bookingCancelled": "الحجز ملغى.",
-      "referralCodeInvalid": "رمز الإحالة غير معروف أو غير نشط."
+      "referralCodeInvalid": "رمز الإحالة غير معروف أو غير نشط.",
+      "commissionLocked": "هذه العمولة معتمدة أو مدفوعة بالفعل."
     },
     "reservations": {
       "title": "الحجوزات",
@@ -3224,6 +3229,40 @@
       "cancelled": "ملغى",
       "no_show": "لم يحضر",
       "expired": "منتهي"
+    },
+    "ledgerTitle": "سجل العمولات",
+    "ledgerSubtitle": "تُنشأ العمولات تلقائياً عندما يتم لعب حجز جاء عن طريق إحالة. اعتمدها هنا؛ وتدخل العمولات المعتمدة في الدفعة الشهرية.",
+    "totPending": "بانتظار الاعتماد ({n})",
+    "totApproved": "معتمدة وغير مدفوعة ({n})",
+    "totPaid": "مدفوعة ({n})",
+    "totExpected": "متوقعة من حجوزات قادمة ({n})",
+    "allAffiliates": "كل المسوّقين",
+    "month": "الشهر",
+    "allMonths": "كل الأشهر",
+    "approveAll": "اعتماد كل المعروض",
+    "pendingShown": "{n} عمولات بانتظار الاعتماد معروضة · {total}",
+    "noMatchingCommissions": "لا توجد عمولات مطابقة لهذه التصفية.",
+    "noCommissions": "لا توجد عمولات بعد. تظهر هنا عندما يتم لعب حجز جاء عن طريق إحالة.",
+    "earned": "تاريخ الاستحقاق",
+    "commission": "العمولة",
+    "exVat": "{amount} دون الضريبة",
+    "adjustedFrom": "كانت {amount}",
+    "approve": "اعتماد",
+    "reject": "رفض",
+    "rejectConfirm": "رفض العمولة",
+    "adjust": "تعديل",
+    "adjustAmount": "التغيير (درهم)",
+    "adjustHint": "استخدم علامة الطرح للتخفيض، مثل ‎-5.00",
+    "adjustConfirm": "حفظ التعديل",
+    "expectedTitle": "حجوزات عن طريق الإحالة لم تُلعب بعد",
+    "noExpected": "لا توجد حجوزات قادمة عن طريق الإحالة.",
+    "expected": "العمولة المتوقعة",
+    "expectedNote": "تُستحق عمولة هذه الحجوزات تلقائياً بعد تسجيل الحجز كـ«تم اللعب». الحجوزات الملغاة أو التي لم يحضر أصحابها لا تستحق شيئاً.",
+    "commissionStatuses": {
+      "pending": "بانتظار الاعتماد",
+      "approved": "معتمدة",
+      "paid": "مدفوعة",
+      "rejected": "مرفوضة"
     }
   }
 }

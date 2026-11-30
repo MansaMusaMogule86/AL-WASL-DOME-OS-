@@ -25,3 +25,5 @@ export const pct = (bps: number) => {
   const w = Math.trunc(bps / 100), f = bps % 100;
   return `${w}${f ? `.${String(f).padStart(2, "0").replace(/0$/, "")}` : ""}%`;
 };
+
+export const COMMISSION_TONE: Record<string, StatusTone> = { pending: "warning", approved: "info", paid: "success", rejected: "neutral" };

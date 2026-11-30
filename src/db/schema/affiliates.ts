@@ -85,3 +85,34 @@ export const bookingReferrals = app.table("booking_referrals", {
   recordedBy: uuid("recorded_by"),
   recordedAt: ts("recorded_at").notNull(),
 });
+
+export const commissions = app.table("commissions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  affiliateId: uuid("affiliate_id").notNull(),
+  bookingId: uuid("booking_id").notNull(),
+  linkId: uuid("link_id"),
+  ruleVersionId: uuid("rule_version_id").notNull(),
+  baseMinor: bigint("base_minor", { mode: "bigint" }).notNull(),
+  amountMinor: bigint("amount_minor", { mode: "bigint" }).notNull(),
+  currency: char("currency", { length: 3 }).notNull(),
+  status: text("status").notNull(),
+  earnedOn: date("earned_on").notNull(),
+  decidedBy: uuid("decided_by"),
+  decidedAt: ts("decided_at"),
+  rejectedReason: text("rejected_reason"),
+  isDemo: boolean("is_demo").notNull(),
+  createdAt: ts("created_at").notNull(),
+  updatedAt: ts("updated_at").notNull(),
+});
+
+export const commissionAdjustments = app.table("commission_adjustments", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  commissionId: uuid("commission_id").notNull(),
+  amountMinor: bigint("amount_minor", { mode: "bigint" }).notNull(),
+  reason: text("reason").notNull(),
+  isDemo: boolean("is_demo").notNull(),
+  createdBy: uuid("created_by"),
+  createdAt: ts("created_at").notNull(),
+});
