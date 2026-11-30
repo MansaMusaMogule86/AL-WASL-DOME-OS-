@@ -7,3 +7,4 @@ export * from "./sports";
 export * from "./customers";
 export * from "./billing";
 export * from "./engagement";
+export * from "./affiliates";

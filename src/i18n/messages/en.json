@@ -1854,7 +1854,8 @@
       "rewardCreated": "Reward added.",
       "creditAdded": "Credit added.",
       "creditUsed": "Credit used.",
-      "creditReversed": "Entry reversed."
+      "creditReversed": "Entry reversed.",
+      "affiliateCreated": "Affiliate added."
     },
     "errors": {
       "generic": "Something went wrong. Nothing was changed.",
@@ -3058,5 +3059,62 @@
       "reversal": "Reversal"
     },
     "pointsLabel": "Points"
+  },
+  "affiliates": {
+    "directoryTitle": "Affiliate directory",
+    "directorySubtitle": "Everyone who refers business to the venue — coaches, influencers, hotels, schools, companies.",
+    "statTotal": "Affiliates",
+    "statActive": "Active",
+    "statSuspended": "Suspended",
+    "filter": "Filter affiliates",
+    "search": "Search",
+    "status": "Status",
+    "category": "Category",
+    "allStatuses": "All statuses",
+    "allCategories": "All categories",
+    "apply": "Apply",
+    "noMatches": "No affiliates match these filters.",
+    "noAffiliates": "No affiliates yet — add the first one below.",
+    "name": "Name",
+    "contact": "Contact",
+    "joined": "Joined",
+    "newAffiliate": "New affiliate",
+    "contactName": "Contact person",
+    "phone": "Phone",
+    "email": "Email",
+    "payoutMethod": "Payout method",
+    "notes": "Notes",
+    "noBankDetails": "Bank details are not stored in the app — payouts are recorded after a transfer you make yourself.",
+    "addAffiliate": "Add affiliate",
+    "backToDirectory": "Back to directory",
+    "edit": "Edit details",
+    "save": "Save",
+    "changeStatus": "Status:",
+    "statuses": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "terminated": "Terminated"
+    },
+    "setStatus": {
+      "active": "Reactivate",
+      "suspended": "Suspend",
+      "terminated": "Terminate"
+    },
+    "categories": {
+      "individual": "Individual",
+      "influencer": "Influencer",
+      "football_organizer": "Football organizer",
+      "coach": "Coach",
+      "academy": "Academy",
+      "hotel": "Hotel",
+      "school": "School",
+      "corporate": "Corporate",
+      "agency": "Agency"
+    },
+    "payoutMethods": {
+      "bank_transfer": "Bank transfer",
+      "cash": "Cash",
+      "other": "Other"
+    }
   }
 }

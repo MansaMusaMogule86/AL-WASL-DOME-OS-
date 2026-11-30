@@ -1854,7 +1854,8 @@
       "rewardCreated": "تمت إضافة المكافأة.",
       "creditAdded": "تمت إضافة الرصيد.",
       "creditUsed": "تم استخدام الرصيد.",
-      "creditReversed": "تم عكس القيد."
+      "creditReversed": "تم عكس القيد.",
+      "affiliateCreated": "تمت إضافة المسوّق بالعمولة."
     },
     "errors": {
       "generic": "حدث خطأ ما. لم يتم تغيير أي شيء.",
@@ -3058,5 +3059,62 @@
       "reversal": "عكس"
     },
     "pointsLabel": "النقاط"
+  },
+  "affiliates": {
+    "directoryTitle": "دليل المسوّقين بالعمولة",
+    "directorySubtitle": "كل من يجلب أعمالاً إلى المرفق — مدربون ومؤثرون وفنادق ومدارس وشركات.",
+    "statTotal": "المسوّقون",
+    "statActive": "نشط",
+    "statSuspended": "موقوف",
+    "filter": "تصفية المسوّقين",
+    "search": "بحث",
+    "status": "الحالة",
+    "category": "الفئة",
+    "allStatuses": "كل الحالات",
+    "allCategories": "كل الفئات",
+    "apply": "تطبيق",
+    "noMatches": "لا يوجد مسوّقون مطابقون لهذه التصفية.",
+    "noAffiliates": "لا يوجد مسوّقون بعد — أضف الأول أدناه.",
+    "name": "الاسم",
+    "contact": "جهة الاتصال",
+    "joined": "تاريخ الانضمام",
+    "newAffiliate": "مسوّق جديد",
+    "contactName": "الشخص المسؤول",
+    "phone": "الهاتف",
+    "email": "البريد الإلكتروني",
+    "payoutMethod": "طريقة الدفع",
+    "notes": "ملاحظات",
+    "noBankDetails": "لا تُحفظ البيانات البنكية في التطبيق — تُسجَّل المدفوعات بعد تحويل تقوم به بنفسك.",
+    "addAffiliate": "إضافة مسوّق",
+    "backToDirectory": "العودة إلى الدليل",
+    "edit": "تعديل البيانات",
+    "save": "حفظ",
+    "changeStatus": "الحالة:",
+    "statuses": {
+      "active": "نشط",
+      "suspended": "موقوف",
+      "terminated": "منتهٍ"
+    },
+    "setStatus": {
+      "active": "إعادة التفعيل",
+      "suspended": "إيقاف",
+      "terminated": "إنهاء"
+    },
+    "categories": {
+      "individual": "فرد",
+      "influencer": "مؤثر",
+      "football_organizer": "منظم مباريات",
+      "coach": "مدرب",
+      "academy": "أكاديمية",
+      "hotel": "فندق",
+      "school": "مدرسة",
+      "corporate": "شركة",
+      "agency": "وكالة"
+    },
+    "payoutMethods": {
+      "bank_transfer": "تحويل بنكي",
+      "cash": "نقداً",
+      "other": "أخرى"
+    }
   }
 }
