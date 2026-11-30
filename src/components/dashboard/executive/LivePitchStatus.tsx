@@ -157,7 +157,6 @@ function PitchCard({ r, locale, academies, now, selected, canCreateBooking, big,
         selected ? "border-brand ring-1 ring-brand" : meta.border)}>
       <div className="grid gap-1 text-center">
         <h3 className="flex items-center justify-center gap-1.5 text-[13px] font-semibold leading-tight text-foreground">
-          {orientation === "none" ? <PartyPopperIcon className="size-3.5 shrink-0 text-brand" aria-hidden /> : null}
           <span className="truncate">{name}</span>
         </h3>
         <span className={cn("inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-[10px] font-semibold uppercase leading-none tracking-wide", meta.labelColor)}>
@@ -195,7 +194,7 @@ function PitchCard({ r, locale, academies, now, selected, canCreateBooking, big,
           <Button type="button" variant={r.state === "available" ? "brand" : "outline"} size="sm"
             className="h-7 w-full gap-1 whitespace-nowrap px-2 text-[11px] font-semibold"
             onClick={() => onBookResource(r.id, r.nextAvailableSlot?.start, r.nextAvailableSlot?.end)}>
-            <CalendarPlusIcon className="size-3 shrink-0" aria-hidden />
+            {orientation !== "none" ? <CalendarPlusIcon className="size-3 shrink-0" aria-hidden /> : null}
             {r.state === "available" ? t("pitches.bookNow") : t("pitches.bookNext")}
           </Button>
         ) : (
@@ -307,7 +306,7 @@ export function LivePitchStatus({ resources, academies, locale, selectedResource
       {/* Below the dome: Outdoor 1 — party area — Outdoor 2 (as on the site) */}
       {outdoor.length || party ? (
         <section data-tour="secondary-facilities" aria-label={t("map.outdoor")}
-          className={cn("grid gap-2.5", outdoor.length >= 2 && party ? "sm:grid-cols-[minmax(0,1fr)_minmax(0,0.62fr)_minmax(0,1fr)]" : "sm:grid-cols-2")}>
+          className={cn("grid gap-2.5", outdoor.length >= 2 && party ? "sm:grid-cols-[minmax(0,1fr)_minmax(0,0.78fr)_minmax(0,1fr)]" : "sm:grid-cols-2")}>
           {outdoor[0] ? <PitchCard r={outdoor[0]} {...cardProps} selected={selId === outdoor[0].id} orientation="landscape" /> : null}
           {party ? <PitchCard r={party} {...cardProps} selected={selId === party.id} orientation="none" /> : null}
           {outdoor.slice(1).map((r) => <PitchCard key={r.id} r={r} {...cardProps} selected={selId === r.id} orientation="landscape" />)}
