@@ -1,5 +1,5 @@
 {
-  "_README": "TEMPLATE — NOT CONFIRMED (B-02). Prices below were given by Al Wasl over WhatsApp on 2026-11-29 and are per hour (confirmed by Al Wasl 2026-11-29); ASSUMED VAT-inclusive, same every day; the app prices per 30-minute slot, so pricePerSlotMinor = hourly price / 2 in fils (550 AED/h -> 27500). Still to confirm: VAT, weekend/late-night prices, the 08:00 vs 09:00 opening, the party-area price basis, outdoor pitch count. Then set confirmedBy/confirmedOn. Every \"TBC\" is a placeholder to confirm with Al Wasl; the importer rejects TBC/nulls and missing sign-off. Validate with: pnpm facilities:import -- --file <file> --dry-run",
+  "_README": "TEMPLATE — NOT CONFIRMED (B-02). Prices below were given by Al Wasl over WhatsApp on 2026-11-29 and are per hour (confirmed by Al Wasl 2026-11-29); ASSUMED VAT-inclusive, same every day; the app prices per 30-minute slot, so pricePerSlotMinor = hourly price / 2 in fils (550 AED/h -> 27500). Still to confirm: VAT, weekend/late-night prices, the 08:00 vs 09:00 opening, the party-area price basis, outdoor pitch count. Then set confirmedBy/confirmedOn. Every \"TBC\" is a placeholder to confirm with Al Wasl; the importer rejects TBC/nulls and missing sign-off. Validate with: pnpm facilities:import -- --file <file> --dry-run Mini pitches PITCH-1A…3C (owner, 2026-11-30: each indoor pitch splits into 3) are listed INACTIVE with no prices: confirm their player size and prices, add pricing rules and set status active before import.",
   "organizationSlug": "al-wasl-dome",
   "isDemo": false,
   "confirmedBy": "TBC",
@@ -23,6 +23,51 @@
       "code": "IN-3",
       "nameEn": "Indoor area 3",
       "nameAr": "المنطقة الداخلية 3"
+    },
+    {
+      "code": "IN-1A",
+      "nameEn": "Indoor area 1A",
+      "nameAr": "المنطقة الداخلية 1A"
+    },
+    {
+      "code": "IN-1B",
+      "nameEn": "Indoor area 1B",
+      "nameAr": "المنطقة الداخلية 1B"
+    },
+    {
+      "code": "IN-1C",
+      "nameEn": "Indoor area 1C",
+      "nameAr": "المنطقة الداخلية 1C"
+    },
+    {
+      "code": "IN-2A",
+      "nameEn": "Indoor area 2A",
+      "nameAr": "المنطقة الداخلية 2A"
+    },
+    {
+      "code": "IN-2B",
+      "nameEn": "Indoor area 2B",
+      "nameAr": "المنطقة الداخلية 2B"
+    },
+    {
+      "code": "IN-2C",
+      "nameEn": "Indoor area 2C",
+      "nameAr": "المنطقة الداخلية 2C"
+    },
+    {
+      "code": "IN-3A",
+      "nameEn": "Indoor area 3A",
+      "nameAr": "المنطقة الداخلية 3A"
+    },
+    {
+      "code": "IN-3B",
+      "nameEn": "Indoor area 3B",
+      "nameAr": "المنطقة الداخلية 3B"
+    },
+    {
+      "code": "IN-3C",
+      "nameEn": "Indoor area 3C",
+      "nameAr": "المنطقة الداخلية 3C"
     },
     {
       "code": "OUT-1",
@@ -52,7 +97,10 @@
           "nameEn": "Pitch 1 (6-a-side)",
           "nameAr": "ملعب 1 (سداسي)",
           "units": [
-            "IN-1"
+            "IN-1",
+            "IN-1A",
+            "IN-1B",
+            "IN-1C"
           ],
           "capacityPlayers": 12
         },
@@ -61,7 +109,10 @@
           "nameEn": "Pitch 2 (6-a-side)",
           "nameAr": "ملعب 2 (سداسي)",
           "units": [
-            "IN-2"
+            "IN-2",
+            "IN-2A",
+            "IN-2B",
+            "IN-2C"
           ],
           "capacityPlayers": 12
         },
@@ -70,18 +121,111 @@
           "nameEn": "Pitch 3 (6-a-side)",
           "nameAr": "ملعب 3 (سداسي)",
           "units": [
-            "IN-3"
+            "IN-3",
+            "IN-3A",
+            "IN-3B",
+            "IN-3C"
           ],
           "capacityPlayers": 12
         },
         {
+          "code": "PITCH-1A",
+          "nameEn": "Pitch 1A (mini)",
+          "nameAr": "ملعب 1A (مصغّر)",
+          "units": [
+            "IN-1A"
+          ],
+          "status": "inactive"
+        },
+        {
+          "code": "PITCH-1B",
+          "nameEn": "Pitch 1B (mini)",
+          "nameAr": "ملعب 1B (مصغّر)",
+          "units": [
+            "IN-1B"
+          ],
+          "status": "inactive"
+        },
+        {
+          "code": "PITCH-1C",
+          "nameEn": "Pitch 1C (mini)",
+          "nameAr": "ملعب 1C (مصغّر)",
+          "units": [
+            "IN-1C"
+          ],
+          "status": "inactive"
+        },
+        {
+          "code": "PITCH-2A",
+          "nameEn": "Pitch 2A (mini)",
+          "nameAr": "ملعب 2A (مصغّر)",
+          "units": [
+            "IN-2A"
+          ],
+          "status": "inactive"
+        },
+        {
+          "code": "PITCH-2B",
+          "nameEn": "Pitch 2B (mini)",
+          "nameAr": "ملعب 2B (مصغّر)",
+          "units": [
+            "IN-2B"
+          ],
+          "status": "inactive"
+        },
+        {
+          "code": "PITCH-2C",
+          "nameEn": "Pitch 2C (mini)",
+          "nameAr": "ملعب 2C (مصغّر)",
+          "units": [
+            "IN-2C"
+          ],
+          "status": "inactive"
+        },
+        {
+          "code": "PITCH-3A",
+          "nameEn": "Pitch 3A (mini)",
+          "nameAr": "ملعب 3A (مصغّر)",
+          "units": [
+            "IN-3A"
+          ],
+          "status": "inactive"
+        },
+        {
+          "code": "PITCH-3B",
+          "nameEn": "Pitch 3B (mini)",
+          "nameAr": "ملعب 3B (مصغّر)",
+          "units": [
+            "IN-3B"
+          ],
+          "status": "inactive"
+        },
+        {
+          "code": "PITCH-3C",
+          "nameEn": "Pitch 3C (mini)",
+          "nameAr": "ملعب 3C (مصغّر)",
+          "units": [
+            "IN-3C"
+          ],
+          "status": "inactive"
+        },
+        {
           "code": "FULL-DOME",
-          "nameEn": "Full Dome (9-a-side)",
-          "nameAr": "القبة كاملة (تساعي)",
+          "nameEn": "Full Dome",
+          "nameAr": "القبة كاملة",
           "units": [
             "IN-1",
+            "IN-1A",
+            "IN-1B",
+            "IN-1C",
             "IN-2",
-            "IN-3"
+            "IN-2A",
+            "IN-2B",
+            "IN-2C",
+            "IN-3",
+            "IN-3A",
+            "IN-3B",
+            "IN-3C"
           ],
           "capacityPlayers": 18
         }

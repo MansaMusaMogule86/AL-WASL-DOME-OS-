@@ -1,4 +1,5 @@
 import "server-only";
+import { nextBookableRun } from "@/modules/dashboard/next-bookable";
 import { type LayoutRole, layoutRoles } from "@/modules/facilities/layout-roles";
 import { sql } from "drizzle-orm";
 import { asCurrentUser, can, type StaffActor } from "@/lib/auth/actor";
@@ -425,8 +426,8 @@ export async function getExecutiveDashboardData(
         .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0] ?? null;
 
     const slots = liveSnapshot.availabilityByResource[r.id] ?? [];
-    const nextAvailable =
-      slots.find((s) => s.status === "available" && Date.parse(s.end) > nowMs) ?? null;
+    const run = nextBookableRun(slots, r.minDurationMinutes, nowMs);
+    const nextAvailable = run ? { ...run.first, start: run.start, end: run.end } : null;
     const openNow = slots.some((s) => Date.parse(s.start) <= nowMs && nowMs < Date.parse(s.end) && s.status !== "closed" && s.status !== "unavailable");
 
     let state: LiveResourceState;
