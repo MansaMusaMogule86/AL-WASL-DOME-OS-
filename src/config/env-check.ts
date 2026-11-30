@@ -41,3 +41,20 @@ export function missingRequiredEnv(env: Record<string, string | undefined> = rea
   const parsed = serverEnvSchema.safeParse(env);
   return parsed.success ? [] : [...new Set(parsed.error.issues.map((i) => String(i.path[0])))];
 }
+
+/**
+ * Supabase's pooler on port 5432 is SESSION mode: each client holds a database connection for its whole life and the
+ * pool is capped (15 on small plans), so a few serverless instances exhaust it and every page waits for the connect
+ * timeout, then fails (seen in production, 2026-11-30). This app requires TRANSACTION mode (port 6543, D-033).
+ */
+export function poolerModeProblem(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (u.hostname.endsWith(".pooler.supabase.com") && (u.port === "" || u.port === "5432")) {
+      return "DATABASE_URL uses the Supabase pooler in SESSION mode (port 5432). Use the TRANSACTION pooler (port 6543) — see D-033.";
+    }
+  } catch {
+    /* not a URL: env validation reports it */
+  }
+  return null;
+}

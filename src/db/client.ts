@@ -1,6 +1,7 @@
 import "server-only";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { poolerModeProblem } from "@/config/env-check";
 import { serverEnv } from "@/config/env.server";
 import * as schema from "./schema";
 import type { Db } from "./rls";
@@ -17,6 +18,8 @@ const globalForDb = globalThis as unknown as { __alwaslDb?: Db };
 
 export function getDb(): Db {
   if (!globalForDb.__alwaslDb) {
+    const problem = poolerModeProblem(serverEnv().DATABASE_URL);
+    if (problem) console.error(`[db] ${problem}`);
     const client = postgres(serverEnv().DATABASE_URL, {
       prepare: false,
       max_pipeline: 1,

@@ -38,6 +38,15 @@ trigger that flags them from the organization (only ever adds the flag; tables w
 `is_demo` — venues, facilities, pricing, academies — keep their rule) and backfills. Applied locally and to the hosted
 project; DB 241/241, `pnpm verify --quick` PASS.
 
+## Production slowness / crashes (2026-11-30) — root cause
+Pooler logs on the hosted project: `(EMAXCONNSESSION) max clients reached in session mode - max clients are limited to
+pool_size: 15`. Vercel's `DATABASE_URL` pointed at the Supabase pooler in **session mode (port 5432)**; each server instance
+opens up to 10 connections, so a second instance exhausted the pool and pages waited for the 10 s connect timeout, then
+failed. Fix: `DATABASE_URL` must use the **transaction pooler (port 6543)** as D-033 requires (owner action in Vercel); the
+app now logs a clear error when it sees the session pooler (`poolerModeProblem`, unit-tested). `vercel.json` pins server
+functions to `hnd1` (Tokyo), next to the hosted database, removing trans-Pacific round trips per query. This is a
+performance placement only; the hosting region decision (D-016, UAE/PDPL) remains open.
+
 ## Layout fix (2026-11-30) — evidence
 Owner report: an empty strip under the sidebar on long pages. **Root cause:** the sidebar menu (~2 000 px of links) had no
 `min-h-0`, and its screen-reader-only labels (`position: absolute`) were positioned against the sticky sidebar, not the

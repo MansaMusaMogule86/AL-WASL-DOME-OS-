@@ -27,3 +27,13 @@ describe("server environment check", () => {
     expect(bad.join(" ")).not.toContain("short");
   });
 });
+
+describe("pooler mode check (D-033)", () => {
+  it("flags the Supabase session-mode pooler and accepts transaction mode", async () => {
+    const { poolerModeProblem } = await import("@/config/env-check");
+    expect(poolerModeProblem("postgresql://app_server.ref:pw@aws-1-ap-northeast-1.pooler.supabase.com:5432/postgres")).toMatch(/SESSION/);
+    expect(poolerModeProblem("postgresql://app_server.ref:pw@aws-1-ap-northeast-1.pooler.supabase.com/postgres")).toMatch(/SESSION/);
+    expect(poolerModeProblem("postgresql://app_server.ref:pw@aws-1-ap-northeast-1.pooler.supabase.com:6543/postgres")).toBeNull();
+    expect(poolerModeProblem("postgresql://app_server:pw@127.0.0.1:5432/postgres")).toBeNull();
+  });
+});
