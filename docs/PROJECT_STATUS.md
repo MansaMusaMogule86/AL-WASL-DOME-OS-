@@ -18,6 +18,7 @@ _Last updated: 2026-11-30 (customers & memberships, D-052; Phase 02 awaiting B-0
 | 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
 
 ## Customers & memberships (2026-11-30) — evidence
+**Full gate `pnpm verify` PASS on `5adb1f2`** (unit 251, DB 231 × plain PG / real Supabase / pooler, E2E 39, gitleaks clean).
 Owner "Go" (D-052). Migration `20261130001700_customers_memberships.sql`.
 - DB (plain PostgreSQL 17): `memberships` **4/4** — phone uniqueness, reception creates / accountant reads / marketing sees
   nothing, demo flag inherited, consent needs a timestamp; monthly validity, overlap refused (AW061), card lookup by
