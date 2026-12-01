@@ -1947,7 +1947,8 @@
       "couponNotValid": "This coupon is not valid today.",
       "couponBelowMinimum": "The booking is below the coupon's minimum value.",
       "couponCustomerLimit": "This customer has already used this coupon.",
-      "promotionNoPrices": "The promotion does not overlap any normal price of the chosen pitches."
+      "promotionNoPrices": "The promotion does not overlap any normal price of the chosen pitches.",
+      "pricingConflict": "Another promotion or price already covers some of these pitches and hours. End it first or pick other times."
     },
     "reservations": {
       "title": "Reservations",
