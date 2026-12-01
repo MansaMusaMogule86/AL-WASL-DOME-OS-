@@ -80,7 +80,7 @@ export default async function BookingInvoicePage({ params, searchParams }: { par
           </Table>
           <dl className="ms-auto grid w-full max-w-xs gap-1 text-sm">
             <div className="flex justify-between"><dt>{tb("subtotal")}</dt><dd className="tabular-nums">{fmt(inv.subtotalMinor)}</dd></div>
-            <div className="flex justify-between"><dt>{tb("vatTotal")}</dt><dd className="tabular-nums">{fmt(inv.vatMinor)}</dd></div>
+            <div className="flex justify-between"><dt>{tb("vatTotal", { pct: (inv.lines[0]?.vatRateBp ?? 0) / 100 })}</dt><dd className="tabular-nums">{fmt(inv.vatMinor)}</dd></div>
             <div className="flex justify-between border-t pt-1 font-semibold"><dt>{tb("total")}</dt><dd className="tabular-nums">{fmt(inv.totalMinor)}</dd></div>
             {!draft ? <>
               <div className="flex justify-between text-muted-foreground"><dt>{tb("paid")}</dt><dd className="tabular-nums">−{fmt(inv.paidMinor)}</dd></div>
