@@ -161,3 +161,39 @@ export async function promotionTargets(actor: StaffActor) {
   return rows.map((r) => ({ id: String(r.id), code: String(r.code), nameEn: String(r.name_en), nameAr: String(r.name_ar), slotMinutes: Number(r.slot_minutes),
     loMinor: String(r.lo), hiMinor: String(r.hi) }));
 }
+
+export type Segment = "all" | "members" | "new" | "regulars" | "lapsed" | "birthdays";
+export const SEGMENTS: Segment[] = ["all", "members", "new", "regulars", "lapsed", "birthdays"];
+export interface CampaignRow {
+  id: string; name: string; channel: "whatsapp" | "email"; segment: Segment; subject: string | null; body: string; couponId: string | null;
+  couponCode: string | null; status: string; closedAt: string | null; createdAt: string; createdBy: string | null;
+  messaged: number; booked: number; bookingsMinor: string; couponUses: number;
+}
+
+/** Campaigns with their results (messages logged, recipients who booked within 14 days, value, coupon uses). */
+export async function listCampaigns(actor: StaffActor, id?: string) {
+  const rows = await run(actor, sql`
+    select k.*, c.code as coupon_code, p.full_name as staff_name, r.messaged, r.booked, r.bookings_minor, r.coupon_uses
+      from app.campaigns k left join app.coupons c on c.id = k.coupon_id left join app.profiles p on p.id = k.created_by
+      left join app.campaign_results(${org(actor)}) r on r.campaign_id = k.id
+     where k.organization_id = ${org(actor)} ${id ? sql`and k.id = ${id}::uuid` : sql``}
+     order by (k.status = 'active') desc, k.created_at desc limit 100`);
+  return rows.map((r): CampaignRow => ({
+    id: String(r.id), name: String(r.name), channel: r.channel as CampaignRow["channel"], segment: r.segment as Segment, subject: str(r.subject),
+    body: String(r.body), couponId: str(r.coupon_id), couponCode: str(r.coupon_code), status: String(r.status), closedAt: r.closed_at ? iso(r.closed_at) : null,
+    createdAt: iso(r.created_at), createdBy: str(r.staff_name), messaged: Number(r.messaged ?? 0), booked: Number(r.booked ?? 0),
+    bookingsMinor: String(r.bookings_minor ?? 0), couponUses: Number(r.coupon_uses ?? 0),
+  }));
+}
+
+export async function segmentSizes(actor: StaffActor, channel: DeskChannel) {
+  const rows = await run(actor, sql`select * from app.segment_sizes(${org(actor)}, ${channel})`);
+  return Object.fromEntries(rows.map((r) => [String(r.segment), Number(r.customers)])) as Record<Segment, number>;
+}
+
+/** Recipients of one campaign (needs marketing.manage: names and numbers of consenting customers). */
+export async function campaignRecipients(actor: StaffActor, id: string) {
+  const rows = await run(actor, sql`select * from app.campaign_recipients(${id}::uuid)`);
+  return rows.map((r) => ({ customerId: String(r.customer_id), name: String(r.full_name), phone: str(r.phone), email: str(r.email),
+    messageId: str(r.message_id), messagedAt: r.messaged_at ? iso(r.messaged_at) : null, body: str(r.message_body), bookedAfter: Boolean(r.booked_after) }));
+}

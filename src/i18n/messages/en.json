@@ -1892,7 +1892,9 @@
       "couponRedeemed": "Coupon applied to the booking.",
       "couponVoided": "Coupon use voided.",
       "promotionCreated": "Promotion created — new bookings get the promo price.",
-      "promotionEnded": "Promotion ended; normal prices are back."
+      "promotionEnded": "Promotion ended; normal prices are back.",
+      "campaignCreated": "Campaign created — work through the recipients below.",
+      "campaignClosed": "Campaign closed."
     },
     "errors": {
       "generic": "Something went wrong. Nothing was changed.",
@@ -1948,7 +1950,8 @@
       "couponBelowMinimum": "The booking is below the coupon's minimum value.",
       "couponCustomerLimit": "This customer has already used this coupon.",
       "promotionNoPrices": "The promotion does not overlap any normal price of the chosen pitches.",
-      "pricingConflict": "Another promotion or price already covers some of these pitches and hours. End it first or pick other times."
+      "pricingConflict": "Another promotion or price already covers some of these pitches and hours. End it first or pick other times.",
+      "notInAudience": "This customer is not in the campaign's audience or has no marketing consent."
     },
     "reservations": {
       "title": "Reservations",
@@ -3693,6 +3696,65 @@
     "pPitches": "Pitches",
     "pNoPitches": "No priced pitches found.",
     "pCreate": "Create promotion",
-    "promosFootnote": "A promotion only lowers or sets prices through the booking engine's price rules. Two promotions cannot overlap on the same pitch and time. Prices are recorded; payment collection starts in Phase 04."
+    "promosFootnote": "A promotion only lowers or sets prices through the booking engine's price rules. Two promotions cannot overlap on the same pitch and time. Prices are recorded; payment collection starts in Phase 04.",
+    "campTitle": "Campaigns",
+    "campSubtitle": "Send one message to a group of customers who agreed to marketing — and see who booked afterwards.",
+    "campNotConnected": "WhatsApp Business / Gmail are not connected yet (needs written authorization and a provider). Each message opens in your own WhatsApp or Gmail and is logged here, so nobody gets it twice.",
+    "campActive": "Active campaigns",
+    "campMessaged": "Messages sent",
+    "campBooked": "Recipients who booked",
+    "campValue": "Bookings value (14 days)",
+    "campAudiences": "Audiences right now",
+    "campSegment": "Audience",
+    "campEmail": "E-mail",
+    "seg": {
+      "all": "Everyone",
+      "members": "Active members",
+      "new": "New customers",
+      "regulars": "Regulars",
+      "lapsed": "Lapsed",
+      "birthdays": "Birthdays this month"
+    },
+    "segHint": {
+      "all": "Every customer who agreed to marketing",
+      "members": "Membership valid today",
+      "new": "Added in the last 30 days",
+      "regulars": "3+ visits in the last 90 days",
+      "lapsed": "Played before, nothing in the last 30 days",
+      "birthdays": "Date of birth in this month"
+    },
+    "segOption": "{name} — WhatsApp {wa} · e-mail {email}",
+    "campConsentNote": "Only customers with marketing consent and a number / address for the channel are counted. Visits are matched by phone number.",
+    "campList": "All campaigns",
+    "campNone": "No campaigns yet.",
+    "campAudience": "Audience",
+    "campMessagedShort": "Sent",
+    "campBookedShort": "Booked",
+    "campValueShort": "Value",
+    "campCouponUses": "Coupon uses",
+    "campStates": {
+      "active": "Active",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "campNew": "New campaign",
+    "campNamePh": "We miss you — 15% off",
+    "campChannel": "Channel",
+    "campCoupon": "Coupon (optional)",
+    "campNoCoupon": "No coupon",
+    "campSubjectHint": "E-mail only",
+    "campPlaceholders": "{first_name}, {name}, {venue} and {code} (the coupon) are filled in for each customer.",
+    "campBodyDefault": "Hi {first_name}, we miss you at {venue}! Book a pitch this week with code {code}.",
+    "campCreate": "Create campaign",
+    "campWithCoupon": "Coupon included:",
+    "campRecipients": "Recipients — {left} of {total} still to message",
+    "campComplete": "Mark completed",
+    "campCancel": "Cancel campaign",
+    "campNoRecipients": "Nobody in this audience right now.",
+    "campSentAt": "Sent {when}",
+    "campBookedBadge": "Booked",
+    "campNotYet": "Not sent yet",
+    "campOpenAgain": "Open again",
+    "campReadOnly": "Recipient names and numbers are visible to marketing staff who run campaigns."
   }
 }

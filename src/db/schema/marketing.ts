@@ -71,3 +71,20 @@ export const promotions = app.table("promotions", {
   createdAt: ts("created_at").notNull(),
   updatedAt: ts("updated_at").notNull(),
 });
+
+export const campaigns = app.table("campaigns", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  name: text("name").notNull(),
+  channel: text("channel").notNull(),
+  segment: text("segment").notNull(),
+  subject: text("subject"),
+  body: text("body").notNull(),
+  couponId: uuid("coupon_id"),
+  status: text("status").notNull(),
+  closedAt: ts("closed_at"),
+  isDemo: boolean("is_demo").notNull(),
+  createdBy: uuid("created_by"),
+  createdAt: ts("created_at").notNull(),
+  updatedAt: ts("updated_at").notNull(),
+});

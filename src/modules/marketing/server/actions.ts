@@ -48,6 +48,7 @@ const withParam = (back: string, k: string, v: string) => `${back}${back.include
 
 const COUPONS = "app/marketing/coupons";
 const PROMOS = "app/marketing/promotions";
+const CAMPAIGNS = "app/marketing/campaigns";
 const time = z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/);
 const list = (v: unknown) => (Array.isArray(v) ? v : v == null || v === "" ? [] : [v]);
 
@@ -97,6 +98,26 @@ const OPS: Record<string, Op> = {
     permission: "pricing.manage", schema: z.object({ promotionId: uuid, reason: z.string().trim().min(3).max(500) }),
     run: (_c, d) => sql`select app.end_promotion(${d.promotionId}::uuid, ${d.reason}) as id`,
     ok: "promotionEnded", to: () => PROMOS,
+  }),
+  "campaign.create": op({
+    permission: "marketing.manage",
+    schema: z.object({ name: z.string().trim().min(2).max(120), channel: z.enum(["whatsapp", "email"]),
+      segment: z.enum(["all", "members", "new", "regulars", "lapsed", "birthdays"]), subject: optText(200), body: z.string().trim().min(2).max(2000),
+      couponId: optUuid }).refine((d) => d.channel === "whatsapp" || d.subject != null),
+    run: (c, d) => sql`insert into app.campaigns (organization_id, name, channel, segment, subject, body, coupon_id, created_by)
+      values (${c.orgId}::uuid, ${d.name}, ${d.channel}, ${d.segment}, ${d.channel === "email" ? d.subject : null}, ${d.body}, ${d.couponId}::uuid,
+              ${c.actor.userId}::uuid) returning id`,
+    ok: "campaignCreated", to: (r) => `${CAMPAIGNS}/${String(r?.id)}`,
+  }),
+  "campaign.send": op({
+    permission: "marketing.manage", schema: z.object({ campaignId: uuid, customerId: uuid }),
+    run: (_c, d) => sql`select app.log_campaign_message(${d.campaignId}::uuid, ${d.customerId}::uuid) as id`,
+    ok: "messageLogged", to: (r, d) => `${CAMPAIGNS}/${d.campaignId}?logged=${String(r?.id)}`,
+  }),
+  "campaign.close": op({
+    permission: "marketing.manage", schema: z.object({ campaignId: uuid, status: z.enum(["completed", "cancelled"]) }),
+    run: (_c, d) => sql`select app.close_campaign(${d.campaignId}::uuid, ${d.status}) as id`,
+    ok: "campaignClosed", to: (_r, d) => `${CAMPAIGNS}/${d.campaignId}`,
   }),
   "msg.log": op({
     permission: "communications.manage",

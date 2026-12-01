@@ -125,3 +125,56 @@ describe("promotions", () => {
       ${d}::date, ${d}::date, ${`{${B.resources["PITCH-1"]!}}`}::uuid[], null)`), "AW023");
   });
 });
+
+describe("campaigns", () => {
+  it("consent-only audiences; one logged message per recipient; filled text; results; closing", async () => {
+    const B = await bookingOrg(["manager", "receptionist", "marketing"]);
+    const mk = B.members.marketing!.id, rc = B.members.receptionist!.id, mg = B.members.manager!.id;
+    const month = Number((await admin`select extract(month from (now() at time zone 'Asia/Dubai'))::int as m`)[0]!.m);
+    const dob = `1990-${String(month).padStart(2, "0")}-15`;
+    const mkc = async (name: string, phone: string | null, email: string | null, consent: boolean, birth: string | null = null) =>
+      (await admin`insert into app.customers (organization_id, full_name, phone, email, marketing_consent, consent_at, date_of_birth, created_by)
+        values (${B.orgId}, ${name}, ${phone}, ${email}, ${consent}, ${consent ? new Date() : null}, ${birth}, ${mg}) returning id`)[0]!.id as string;
+    const yes = await mkc("DEMO Yara Saleh", "+971500000000", "yara.demo@example.com", true, dob);   // phone used by fixture bookings
+    const no = await mkc("DEMO No Consent", "+971501110000", null, false, dob);
+    const mailOnly = await mkc("DEMO Mail Only", null, "mail.demo@example.com", true);
+    const sizes = async (ch: string) => Object.fromEntries((await q<{ segment: string; customers: number }>(rc, sql`select * from app.segment_sizes(${B.orgId}::uuid, ${ch})`))
+      .map((r) => [r.segment, r.customers]));
+    expect(await sizes("whatsapp")).toMatchObject({ all: 1, birthdays: 1, new: 1, members: 0, lapsed: 0, regulars: 0 });
+    expect(await sizes("email")).toMatchObject({ all: 2, birthdays: 1 });
+
+    const [k] = await q<{ id: string }>(mk, sql`insert into app.campaigns (organization_id, name, channel, segment, body, created_by)
+      values (${B.orgId}::uuid, 'DEMO Birthday treat', 'whatsapp', 'birthdays', 'Happy birthday {first_name}! From {venue}', ${mk}::uuid) returning id`);
+    await expectSqlState(q(rc, sql`insert into app.campaigns (organization_id, name, channel, segment, body, created_by)
+      values (${B.orgId}::uuid, 'x', 'whatsapp', 'all', 'hi there', ${rc}::uuid)`), "42501");
+    await expectSqlState(q(rc, sql`select * from app.campaign_recipients(${k!.id}::uuid)`), "42501");   // names/numbers need marketing.manage
+    const rec = await q<{ customer_id: string; message_id: string | null }>(mk, sql`select * from app.campaign_recipients(${k!.id}::uuid)`);
+    expect(rec.map((r) => r.customer_id)).toEqual([yes]);                 // the non-consenting birthday is never listed
+    await expectSqlState(q(mk, sql`select app.log_campaign_message(${k!.id}::uuid, ${no}::uuid)`), "AW105");
+    await expectSqlState(q(mk, sql`select app.log_campaign_message(${k!.id}::uuid, ${mailOnly}::uuid)`), "AW105");
+    const [m] = await q<{ id: string }>(mk, sql`select app.log_campaign_message(${k!.id}::uuid, ${yes}::uuid) as id`);
+    const [msg] = await admin`select body, contact_phone, campaign_id, created_by from app.communications where id = ${m!.id}`;
+    expect(msg!.body).toMatch(/^Happy birthday Yara! From /);
+    expect([msg!.contact_phone, msg!.campaign_id, msg!.created_by]).toEqual(["+971500000000", k!.id, mk]);
+    await expectSqlState(q(mk, sql`select app.log_campaign_message(${k!.id}::uuid, ${yes}::uuid)`), "23505");   // never twice
+
+    // a booking by the recipient after the message counts as a result
+    await book(rc, { resource: B.resources["PITCH-1"]!, start: at(futureDate(24), "10:00"), end: at(futureDate(24), "11:00") });
+    const [r] = await q<{ messaged: number; booked: number; bookings_minor: string }>(rc, sql`select * from app.campaign_results(${B.orgId}::uuid) where campaign_id = ${k!.id}::uuid`);
+    expect([r!.messaged, r!.booked, Number(r!.bookings_minor)]).toEqual([1, 1, 20000]);
+    expect((await q<{ booked_after: boolean }>(mk, sql`select * from app.campaign_recipients(${k!.id}::uuid)`))[0]!.booked_after).toBe(true);
+
+    // lapsed: a visit more than 30 days ago (back-dated with triggers off)
+    const old = await book(rc, { resource: B.resources["PITCH-2"]!, start: at(futureDate(25), "10:00"), end: at(futureDate(25), "11:00") });
+    await admin.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`update app.booking_resource_allocations set period = tstzrange(now() - interval '40 days', now() - interval '40 days' + interval '1 hour') where booking_id = ${old}`;
+      await tx`update app.bookings set period = tstzrange(now() - interval '40 days', now() - interval '40 days' + interval '1 hour'), status = 'completed' where id = ${old}`;
+    });
+    expect((await sizes("whatsapp")).lapsed).toBe(1);
+
+    await expectSqlState(q(mk, sql`select app.close_campaign(${k!.id}::uuid, 'paused')`), "22023");
+    await q(mk, sql`select app.close_campaign(${k!.id}::uuid, 'completed')`);
+    await expectSqlState(q(mk, sql`select app.log_campaign_message(${k!.id}::uuid, ${yes}::uuid)`), "AW020");
+  });
+});
