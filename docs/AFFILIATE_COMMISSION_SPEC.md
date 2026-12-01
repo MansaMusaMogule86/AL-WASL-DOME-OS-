@@ -1,6 +1,6 @@
 # Affiliate & Commission Engine — Specification and Migration Plan
 
-**Status:** specification (D-043). No migration has been written or applied. Execution = batch **E**
+**Status:** implemented as an L0 adaptation (D-058, migrations 2300–2350); this document remains the target design. Execution = batch **E**
 (roadmap Phase 08, pulled ahead of Phases 06–07). ⚖ marks items needing the owner's / accountant's decision before
 the migration is finalised. Reconciled against `DATABASE_SCHEMA.md` §1 and §4, `FINANCIAL_ARCHITECTURE.md`,
 `BUSINESS_RULES.md` BR-70, `PERMISSION_MATRIX.md` and `SECURITY.md`.

@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-11-30 (hosted DB migrated to 1800 + verified; D-053; Phase 02 awaiting B-02)_
+_Last updated: 2026-12-01 (hosted DB migrated to 2350; D-057 mini pitches, D-058 affiliates; Phase 02 awaiting B-02)_
 
 | Phase | Status |
 |---|---|
@@ -16,7 +16,8 @@ _Last updated: 2026-11-30 (hosted DB migrated to 1800 + verified; D-053; Phase 0
 | Customers (CRM foundation) & memberships — plans/perks, digital card (QR, save/share/print), NFC cards, member desk | **IMPLEMENTED on the DEMO layout (2026-11-30)** — D-052, migration 1700. Prices recorded only; discounts and Wallet passes later |
 | D-053 — organizer MFA, member-only games, packages, guardians, migration-1300 record, driver.js pin | **IMPLEMENTED (2026-11-30)** — migration 1800 |
 | In-app notification centre | **IMPLEMENTED (2026-11-29)** — D-049, migration 1400. Bell + `/app/notifications` + preferences + REST. Email/WhatsApp delivery not built (provider authorization, Phase 07) |
-| 03–11 | Otherwise not started. Affiliate engine specified (`AFFILIATE_COMMISSION_SPEC.md`, D-043). Execution order: IMPLEMENTATION_ROADMAP.md |
+| Affiliates & commissions, partners, vouchers | **IMPLEMENTED on the DEMO organization (2026-12-01)** — D-058, migrations 2300–2350, nine pages under `/app/affiliates`; applied to the hosted DB and tested live page by page. Commission base / VAT to be confirmed by the accountant |
+| 03–11 | Otherwise not started. Execution order: IMPLEMENTATION_ROADMAP.md |
 
 ## Hosted database migrations (2026-11-30) — owner-authorized ("APPLY THEM ALL OF THEM")
 Hosted Supabase project `alwaslacademyos` (`ap-northeast-1`; region still open under D-016). Findings before applying:
@@ -46,6 +47,17 @@ on their own physical unit (`OUT-2`, same rules and prices as Outdoor 1); the ho
 B-02 still needs the signed layout, prices and VAT before a real import. The overview's Live Pitch Status is now a site map
 (dome with 3 pitches across | outdoor pitches | party area): live state per zone, countdowns, today's booking timeline with a
 now marker, booked share of today, and insights (pitches free now, Full Dome availability, booking ending soon, next arrival).
+
+## Affiliates & commissions, partners, vouchers (2026-12-01, D-058) — evidence
+- Pages (each built, deployed and tested on the live site before the next): directory, commission rules, referral links,
+  commission ledger, payouts (+ statement), affiliate overview (+ live dashboard widgets), performance analytics, partners,
+  vouchers & partner offers.
+- DB tests (`tests/db/affiliates.test.ts`): permissions and isolation per table; rule precedence, dated immutable versions,
+  VAT-exclusive half-up base; commission created once when a referred booking is played; adjustments never below zero;
+  referral locked once its commission is approved; payouts — minimum, two different approvers, never paid twice, cancel
+  releases, gap-free PAY numbers; vouchers — once per code, limits, validity, paused partner, void with reason.
+- Hosted DEMO data: 5 affiliates, 5 codes, 8 referred bookings, 5 % global rule, commissions (paid / approved / rejected),
+  PAY-2026-00001 paid via the two-person flow (demo.owner + demo.accountant), PAY-2026-00002 draft; 4 partners, 3 offers.
 
 ## Communications desk, loyalty, customer credits (2026-11-30, D-056) — evidence
 Migration 2200. `/app/academies/communications` prepares messages from templates (placeholders incl. the academy's outstanding

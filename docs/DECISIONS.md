@@ -541,3 +541,25 @@ The owner asked to build "Academy communications", "Loyalty" and "Customer credi
   extended to its thirds in the same transaction, guard re-enabled). The Full Dome is no longer labelled "9-a-side".
 - ⚖ Open (B-02): mini-pitch player size and real prices (DEMO uses half the pitch's DEMO price); the UNCONFIRMED Al Wasl
   template does not yet contain minis.
+
+### D-058 Affiliates & commissions, partners and vouchers ahead of Phase 04 (2026-12-01, owner request)
+
+- Built on the owner's request (as D-055 academy billing) before Phase 04 payments, following `AFFILIATE_COMMISSION_SPEC.md`
+  with these L0 adaptations. Migrations 2300 (permissions + directory), 2310 (rules), 2320 (referral codes), 2330
+  (commission ledger), 2340 (payouts), 2350 (partners, offers, voucher redemptions). Nine pages under `/app/affiliates`.
+- **Attribution:** no public booking site exists (D-047), so a referral is a code quoted by the customer and recorded by
+  staff against the booking (one per booking). Click tracking waits for online booking (Phase 05).
+- **When earned (owner, 2026-12-01):** customers pay before they play, so a commission is created automatically when the
+  referred booking is **completed (played)** — no waiting period. Base = booking price **excluding VAT** (vat_bp on the
+  rule version). ⚖ The accountant still confirms the base / VAT treatment (spec §5, B-07); switch to collected payments
+  in Phase 04.
+- **Rules:** versioned and immutable; precedence affiliate > category > global; the 5 % client rate is the DEMO global rule.
+- **Payouts:** monthly bundles of approved commissions; minimum payout (default AED 100) rolls smaller balances over; two
+  different approvers (payouts.approve); the transfer is made outside the app and only recorded (no provider, D-010);
+  a commission can never be in two live payouts; numbered PAY-YYYY-NNNNN.
+- **Partners & vouchers (Phase 08 L0):** partners and offers are entered by staff (no partner API is claimed); a voucher
+  code is redeemed once per offer; offers can record what the partner pays back (partner receivable); discounts are
+  recorded, not applied to prices, until Phase 04.
+- Permissions: affiliates.read, affiliates.manage, referrals.record, commissions.approve, payouts.request,
+  payouts.approve, partners.manage, vouchers.redeem (grants in `catalogue.ts`). A second DEMO login
+  (demo.accountant@example.com, accountant) exists on the hosted DEMO organization so the two-person payout flow can be shown.
