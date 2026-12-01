@@ -27,3 +27,5 @@ export const pct = (bps: number) => {
 };
 
 export const COMMISSION_TONE: Record<string, StatusTone> = { pending: "warning", approved: "info", paid: "success", rejected: "neutral" };
+
+export const PAYOUT_TONE: Record<string, StatusTone> = { draft: "warning", approved: "info", paid: "success", cancelled: "neutral" };

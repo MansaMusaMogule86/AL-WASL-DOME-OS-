@@ -143,7 +143,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       live("affiliateDirectory", "directory", "/app/affiliates/directory", "affiliates.read"),
       live("commissionRules", "rules", "/app/affiliates/rules", "affiliates.read"),
       live("commissionLedger", "ledger", "/app/affiliates/ledger", "affiliates.read"),
-      planned("payouts", "payouts", "08"),
+      live("payouts", "payouts", "/app/affiliates/payouts", "affiliates.read"),
       live("referrals", "referrals", "/app/affiliates/referrals", "affiliates.read"),
       planned("affiliatePerformance", "reports", "09"),
       planned("partners", "partners", "08"),

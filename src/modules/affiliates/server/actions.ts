@@ -76,7 +76,43 @@ const signedMoney = z.preprocess((v) => String(v ?? "").trim(), z.string()).tran
   } catch { ctx.addIssue({ code: "custom", message: "money" }); return z.NEVER; }
 });
 
+const PAYOUTS = "app/affiliates/payouts";
+const pay = (id: string) => `${PAYOUTS}/${id}`;
+
 const OPS: Record<string, Op> = {
+  "payout.create": op({
+    permission: "payouts.request", schema: z.object({ affiliateId: uuid, periodEnd: date }),
+    run: (c, d) => sql`select app.create_affiliate_payout(${c.orgId}::uuid, ${d.affiliateId}::uuid, ${d.periodEnd}::date) as id`,
+    ok: "payoutCreated", to: (r) => pay(String(r?.id)),
+  }),
+  "payout.prepareMonth": op({
+    permission: "payouts.request", schema: z.object({ periodEnd: date }),
+    run: (c, d) => sql`select app.prepare_monthly_payouts(${c.orgId}::uuid, ${d.periodEnd}::date) as id`,
+    ok: "payoutsPrepared", to: () => PAYOUTS,
+  }),
+  "payout.approve": op({
+    permission: "payouts.approve", schema: z.object({ payoutId: uuid }),
+    run: (_c, d) => sql`select app.approve_affiliate_payout(${d.payoutId}::uuid) as id`,
+    ok: "payoutApproved", to: (_r, d) => pay(d.payoutId),
+  }),
+  "payout.paid": op({
+    permission: "payouts.approve",
+    schema: z.object({ payoutId: uuid, method: z.enum(["bank_transfer", "cash", "cheque", "other"]), reference: optText(120), paidOn: date }),
+    run: (_c, d) => sql`select app.mark_affiliate_payout_paid(${d.payoutId}::uuid, ${d.method}, ${d.reference}, ${d.paidOn}::date) as id`,
+    ok: "payoutPaid", to: (_r, d) => pay(d.payoutId),
+  }),
+  "payout.cancel": op({
+    permission: "payouts.request", schema: z.object({ payoutId: uuid, reason: z.string().trim().min(3).max(500) }),
+    run: (_c, d) => sql`select app.cancel_affiliate_payout(${d.payoutId}::uuid, ${d.reason}) as id`,
+    ok: "payoutCancelled", to: (_r, d) => pay(d.payoutId),
+  }),
+  "payout.minimum": op({
+    permission: "payouts.approve", schema: z.object({ minimum: z.preprocess((v) => String(v ?? "").trim() || "0", z.string()).transform((v, ctx) => {
+      try { const m = parseMajor(v, "AED").amountMinor; if (m < 0n) throw new Error("neg"); return m.toString(); } catch { ctx.addIssue({ code: "custom", message: "money" }); return z.NEVER; }
+    }) }),
+    run: (c, d) => sql`select app.set_min_payout(${c.orgId}::uuid, ${d.minimum}::bigint) as id`,
+    ok: "saved", to: () => PAYOUTS,
+  }),
   "commission.approve": op({
     permission: "commissions.approve", schema: z.object({ commissionId: uuid }),
     run: (_c, d) => sql`select app.decide_commission(${d.commissionId}::uuid, true, null) as id`,

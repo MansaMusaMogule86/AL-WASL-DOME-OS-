@@ -116,3 +116,44 @@ export const commissionAdjustments = app.table("commission_adjustments", {
   createdBy: uuid("created_by"),
   createdAt: ts("created_at").notNull(),
 });
+
+export const affiliateSettings = app.table("affiliate_settings", {
+  organizationId: uuid("organization_id").primaryKey(),
+  minPayoutMinor: bigint("min_payout_minor", { mode: "bigint" }).notNull(),
+  updatedAt: ts("updated_at").notNull(),
+});
+
+export const affiliatePayouts = app.table("affiliate_payouts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  number: text("number").notNull(),
+  affiliateId: uuid("affiliate_id").notNull(),
+  periodEnd: date("period_end").notNull(),
+  totalMinor: bigint("total_minor", { mode: "bigint" }).notNull(),
+  currency: char("currency", { length: 3 }).notNull(),
+  status: text("status").notNull(),
+  createdBy: uuid("created_by").notNull(),
+  firstApprovedBy: uuid("first_approved_by"),
+  firstApprovedAt: ts("first_approved_at"),
+  secondApprovedBy: uuid("second_approved_by"),
+  secondApprovedAt: ts("second_approved_at"),
+  paidOn: date("paid_on"),
+  paidMethod: text("paid_method"),
+  paidReference: text("paid_reference"),
+  paidBy: uuid("paid_by"),
+  cancelledReason: text("cancelled_reason"),
+  isDemo: boolean("is_demo").notNull(),
+  createdAt: ts("created_at").notNull(),
+  updatedAt: ts("updated_at").notNull(),
+});
+
+export const affiliatePayoutItems = app.table("affiliate_payout_items", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  payoutId: uuid("payout_id").notNull(),
+  commissionId: uuid("commission_id").notNull(),
+  amountMinor: bigint("amount_minor", { mode: "bigint" }).notNull(),
+  active: boolean("active").notNull(),
+  isDemo: boolean("is_demo").notNull(),
+  createdAt: ts("created_at").notNull(),
+});

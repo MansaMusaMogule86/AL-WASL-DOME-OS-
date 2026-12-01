@@ -49,6 +49,10 @@ const MAP: Record<string, ApiError> = {
   AW091: { status: 409, code: "BOOKING_CANCELLED", title: "The booking is cancelled." },
   AW092: { status: 422, code: "REFERRAL_CODE_INVALID", title: "The referral code is unknown or not active." },
   AW093: { status: 409, code: "COMMISSION_LOCKED", title: "The commission is already approved or paid." },
+  AW094: { status: 409, code: "NOTHING_TO_PAY", title: "There are no approved commissions to pay." },
+  AW095: { status: 409, code: "BELOW_MINIMUM_PAYOUT", title: "The balance is below the minimum payout." },
+  AW096: { status: 409, code: "SECOND_APPROVER_REQUIRED", title: "A second, different person must approve." },
+  AW097: { status: 409, code: "COMMISSION_IN_PAYOUT", title: "The commission is in a payout." },
   "22023": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
   "22P02": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
 };

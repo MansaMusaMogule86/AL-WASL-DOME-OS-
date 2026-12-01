@@ -180,3 +180,74 @@ describe("commission ledger", () => {
     expect(exp).toHaveLength(0);
   });
 });
+
+describe("affiliate payouts", () => {
+  it("bundles approved commissions; two different approvers; paid once; minimum rolls over; cancel releases", async () => {
+    const B = await bookingOrg(["manager", "receptionist", "marketing", "accountant"]);
+    const mk = B.members.marketing!.id, rc = B.members.receptionist!.id, mg = B.members.manager!.id, ac = B.members.accountant!.id, ow = B.owner.id;
+    const [aff] = await q(mk, sql`insert into app.affiliates (organization_id, display_name, category, created_by)
+      values (${B.orgId}::uuid, 'DEMO Payout Coach', 'coach', ${mk}::uuid) returning id`);
+    const A = aff!.id as string;
+    await q(mk, sql`insert into app.affiliate_links (organization_id, affiliate_id, code, created_by) values (${B.orgId}::uuid, ${A}::uuid, 'PAYME', ${mk}::uuid)`);
+    await q(ac, sql`select app.save_commission_rule(${B.orgId}::uuid, null, 'DEMO 10%', 'global', null, null, 'percentage', 1000, null, 'every_booking', null, null, '2026-01-01', null)`);
+    const d = futureDate(20);
+    const ids: string[] = [];
+    for (const [res, h] of [["PITCH-1", "18"], ["PITCH-2", "18"], ["PITCH-3", "18"]] as const) {
+      const id = await book(rc, { resource: B.resources[res]!, start: at(d, `${h}:00`), end: at(d, `${Number(h) + 1}:00`) });
+      const ref = String((await admin`select reference from app.bookings where id = ${id}`)[0]!.reference);
+      await q(rc, sql`select app.record_booking_referral(${B.orgId}::uuid, ${ref}, 'PAYME', null)`);
+      await admin`update app.bookings set status = 'completed' where id = ${id}`;
+      ids.push(String((await admin`select id from app.commissions where booking_id = ${id}`)[0]!.id));
+    }
+    // each: 300 incl VAT → 285.71 → 10% = 28.57; total of 3 = 85.71 < AED 100 minimum
+    const today = String((await admin`select (now() at time zone 'Asia/Dubai')::date::text as d`)[0]!.d);
+    // Test bookings lie in the future; real commissions are earned on a played (past) booking. Back-date them.
+    const backdate = (cs: string[]) => admin.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`update app.commissions set earned_on = ${today}::date where id = any(${cs}::uuid[])`;
+    });
+    await backdate(ids);
+    await expectSqlState(q(ac, sql`select app.create_affiliate_payout(${B.orgId}::uuid, ${A}::uuid, ${today}::date)`), "AW094"); // nothing approved
+    await q(ac, sql`select app.approve_commissions(${B.orgId}::uuid, ${`{${ids.join(",")}}`}::uuid[])`);
+    await expectSqlState(q(ac, sql`select app.create_affiliate_payout(${B.orgId}::uuid, ${A}::uuid, ${today}::date)`), "AW095"); // below minimum
+    expect((await q<{ id: number }>(ac, sql`select app.prepare_monthly_payouts(${B.orgId}::uuid, ${today}::date) as id`))[0]!.id).toBe(0);
+    await expectSqlState(q(rc, sql`select app.set_min_payout(${B.orgId}::uuid, 5000)`), "42501");
+    await q(ow, sql`select app.set_min_payout(${B.orgId}::uuid, 5000)`);
+    await expectSqlState(q(rc, sql`select app.create_affiliate_payout(${B.orgId}::uuid, ${A}::uuid, ${today}::date)`), "42501");
+    const [p] = await q<{ id: string }>(ac, sql`select app.create_affiliate_payout(${B.orgId}::uuid, ${A}::uuid, ${today}::date) as id`);
+    const pay = await admin`select number, total_minor, status from app.affiliate_payouts where id = ${p!.id}`;
+    expect(pay[0]).toMatchObject({ total_minor: "8571", status: "draft" });
+    expect(String(pay[0]!.number)).toMatch(/^PAY-\d{4}-00001$/);
+    // never twice: no second payout with the same commissions; commissions in a payout are frozen
+    await expectSqlState(q(ac, sql`select app.create_affiliate_payout(${B.orgId}::uuid, ${A}::uuid, ${today}::date)`), "AW094");
+    await expectSqlState(q(ac, sql`select app.adjust_commission(${ids[0]}::uuid, -100, 'DEMO late change')`), "AW097");
+    await expectSqlState(q(ac, sql`select app.decide_commission(${ids[0]}::uuid, false, 'DEMO late change')`), "AW097");
+    await expectSqlState(admin`insert into app.affiliate_payout_items (organization_id, payout_id, commission_id, amount_minor)
+      select organization_id, id, ${ids[0]}::uuid, 1 from app.affiliate_payouts where id = ${p!.id}`, "23505");
+    // two different approvers; cannot pay before both
+    await expectSqlState(q(ac, sql`select app.mark_affiliate_payout_paid(${p!.id}::uuid, 'bank_transfer', 'X', ${today}::date)`), "AW020");
+    expect((await q<{ id: string }>(ac, sql`select app.approve_affiliate_payout(${p!.id}::uuid) as id`))[0]!.id).toBe("first");
+    await expectSqlState(q(ac, sql`select app.approve_affiliate_payout(${p!.id}::uuid)`), "AW096");
+    await expectSqlState(q(mk, sql`select app.approve_affiliate_payout(${p!.id}::uuid)`), "42501");
+    expect((await q<{ id: string }>(mg, sql`select app.approve_affiliate_payout(${p!.id}::uuid) as id`))[0]!.id).toBe("approved");
+    await q(ow, sql`select app.mark_affiliate_payout_paid(${p!.id}::uuid, 'bank_transfer', 'DEMO-TRF-1', ${today}::date)`);
+    expect((await admin`select count(*)::int as n from app.commissions where id = any(${ids}::uuid[]) and status = 'paid'`)[0]!.n).toBe(3);
+    await expectSqlState(q(ac, sql`select app.cancel_affiliate_payout(${p!.id}::uuid, 'DEMO too late')`), "AW020");
+    await expectSqlState(admin`update app.affiliate_payouts set total_minor = 1 where id = ${p!.id}`, "AW070");
+
+    // cancel releases the commissions for a new payout
+    const id4 = await book(rc, { resource: B.resources["PITCH-1"]!, start: at(d, "20:00"), end: at(d, "22:00") });
+    const ref4 = String((await admin`select reference from app.bookings where id = ${id4}`)[0]!.reference);
+    await q(rc, sql`select app.record_booking_referral(${B.orgId}::uuid, ${ref4}, 'PAYME', null)`);
+    await admin`update app.bookings set status = 'completed' where id = ${id4}`;
+    const c4 = String((await admin`select id from app.commissions where booking_id = ${id4}`)[0]!.id);
+    await backdate([c4]);
+    await q(ac, sql`select app.decide_commission(${c4}::uuid, true, null)`);
+    const [p2] = await q<{ id: string }>(ac, sql`select app.create_affiliate_payout(${B.orgId}::uuid, ${A}::uuid, ${today}::date) as id`);
+    await expectSqlState(q(ac, sql`select app.cancel_affiliate_payout(${p2!.id}::uuid, '')`), "AW024");
+    await q(ac, sql`select app.cancel_affiliate_payout(${p2!.id}::uuid, 'DEMO wrong month')`);
+    const [p3] = await q<{ id: string }>(ac, sql`select app.create_affiliate_payout(${B.orgId}::uuid, ${A}::uuid, ${today}::date) as id`);
+    expect(String((await admin`select number from app.affiliate_payouts where id = ${p3!.id}`)[0]!.number)).toMatch(/-00003$/);
+    expect(await q(O2.owner.id, sql`select id from app.affiliate_payouts where id = ${p3!.id}::uuid`)).toHaveLength(0);
+  });
+});

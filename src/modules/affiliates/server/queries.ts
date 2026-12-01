@@ -166,3 +166,67 @@ export async function commissionMonths(actor: StaffActor) {
   const rows = await run(actor, sql`select distinct to_char(earned_on, 'YYYY-MM') as m from app.commissions where organization_id = ${org(actor)} order by 1 desc`);
   return rows.map((r) => String(r.m));
 }
+
+// ---------------------------------------------------------------- payouts
+export interface PayoutRow {
+  id: string; number: string; affiliateId: string; affiliateName: string; payoutMethodPref: string; periodEnd: string; totalMinor: string;
+  currency: string; status: string; items: number; createdBy: string | null; createdAt: string;
+  firstApprovedBy: string | null; firstApprovedById: string | null; firstApprovedAt: string | null;
+  secondApprovedBy: string | null; secondApprovedAt: string | null;
+  paidOn: string | null; paidMethod: string | null; paidReference: string | null; cancelledReason: string | null;
+}
+const toPayout = (r: Row): PayoutRow => ({
+  id: String(r.id), number: String(r.number), affiliateId: String(r.affiliate_id), affiliateName: String(r.display_name),
+  payoutMethodPref: String(r.payout_method), periodEnd: String(r.period_end).slice(0, 10), totalMinor: String(r.total_minor),
+  currency: String(r.currency), status: String(r.status), items: Number(r.items ?? 0), createdBy: str(r.created_name),
+  createdAt: new Date(String(r.created_at)).toISOString(), firstApprovedBy: str(r.first_name), firstApprovedById: str(r.first_approved_by),
+  firstApprovedAt: r.first_approved_at ? new Date(String(r.first_approved_at)).toISOString() : null,
+  secondApprovedBy: str(r.second_name), secondApprovedAt: r.second_approved_at ? new Date(String(r.second_approved_at)).toISOString() : null,
+  paidOn: r.paid_on ? String(r.paid_on).slice(0, 10) : null, paidMethod: str(r.paid_method), paidReference: str(r.paid_reference),
+  cancelledReason: str(r.cancelled_reason),
+});
+const payoutSelect = sql`select p.*, a.display_name, a.payout_method,
+    (select count(*)::int from app.affiliate_payout_items i where i.payout_id = p.id and (i.active or p.status = 'cancelled')) as items,
+    pc.full_name as created_name, p1.full_name as first_name, p2.full_name as second_name
+  from app.affiliate_payouts p join app.affiliates a on a.id = p.affiliate_id
+  left join app.profiles pc on pc.id = p.created_by left join app.profiles p1 on p1.id = p.first_approved_by
+  left join app.profiles p2 on p2.id = p.second_approved_by`;
+
+export async function listPayouts(actor: StaffActor, status?: string) {
+  const rows = await run(actor, sql`${payoutSelect} where p.organization_id = ${org(actor)} ${status ? sql`and p.status = ${status}` : sql``}
+    order by case p.status when 'draft' then 0 when 'approved' then 1 when 'paid' then 2 else 3 end, p.created_at desc limit 200`);
+  return rows.map(toPayout);
+}
+
+export async function getPayout(actor: StaffActor, id: string) {
+  const [r] = await run(actor, sql`${payoutSelect} where p.id = ${id}::uuid and p.organization_id = ${org(actor)}`);
+  if (!r) return null;
+  const items = await run(actor, sql`
+    select i.amount_minor, i.active, c.earned_on, c.base_minor, b.reference, lower(b.period) as starts_at, fr.name_en, fr.name_ar, r.name as rule_name
+      from app.affiliate_payout_items i join app.commissions c on c.id = i.commission_id join app.bookings b on b.id = c.booking_id
+      join app.facility_resources fr on fr.id = b.resource_id
+      join app.commission_rule_versions v on v.id = c.rule_version_id join app.commission_rules r on r.id = v.rule_id
+     where i.payout_id = ${id}::uuid order by c.earned_on, b.reference`);
+  return {
+    payout: toPayout(r),
+    items: items.map((i) => ({ amountMinor: String(i.amount_minor), active: Boolean(i.active), earnedOn: String(i.earned_on).slice(0, 10),
+      baseMinor: String(i.base_minor), reference: String(i.reference), startsAt: new Date(String(i.starts_at)).toISOString(),
+      resourceEn: String(i.name_en), resourceAr: str(i.name_ar), ruleName: String(i.rule_name) })),
+  };
+}
+
+/** Approved commissions not yet in a live payout, per affiliate (what the next payout run would include). */
+export async function payableBalances(actor: StaffActor) {
+  const rows = await run(actor, sql`
+    select a.id, a.display_name, a.status, a.payout_method, count(*)::int as n, sum(l.effective_minor)::bigint as total, max(l.earned_on) as last_earned
+      from app.commission_ledger l join app.affiliates a on a.id = l.affiliate_id
+     where l.organization_id = ${org(actor)} and l.status = 'approved'
+       and not exists (select 1 from app.affiliate_payout_items i where i.commission_id = l.id and i.active)
+     group by a.id, a.display_name, a.status, a.payout_method order by sum(l.effective_minor) desc`);
+  const [s] = await run(actor, sql`select min_payout_minor from app.affiliate_settings where organization_id = ${org(actor)}`);
+  return {
+    minPayoutMinor: String(s?.min_payout_minor ?? "10000"),
+    balances: rows.map((r) => ({ affiliateId: String(r.id), name: String(r.display_name), status: String(r.status), payoutMethod: String(r.payout_method),
+      count: Number(r.n), totalMinor: String(r.total), lastEarned: String(r.last_earned).slice(0, 10) })),
+  };
+}
