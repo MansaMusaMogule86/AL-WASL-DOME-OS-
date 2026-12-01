@@ -1895,7 +1895,9 @@
       "promotionEnded": "Promotion ended; normal prices are back.",
       "campaignCreated": "Campaign created — work through the recipients below.",
       "campaignClosed": "Campaign closed.",
-      "automationSkipped": "Skipped — it won't come due again."
+      "automationSkipped": "Skipped — it won't come due again.",
+      "invoiceDraftCreated": "Draft invoice created — check it and issue it.",
+      "creditNoteIssued": "Credit note issued."
     },
     "errors": {
       "generic": "Something went wrong. Nothing was changed.",
@@ -3887,6 +3889,32 @@
     "collectRest": "Take the remaining {amount}",
     "amountReceived": "Amount received",
     "reversedBecause": "Reversed {when}: {reason}",
-    "receiptNote": "Recorded by {who} on {when}."
+    "receiptNote": "Recorded by {who} on {when}.",
+    "invTitle": "Invoices",
+    "invSubtitle": "Customer tax invoices for bookings and academy invoices — issued, paid and outstanding.",
+    "invMonth": "Invoiced this month",
+    "vatMonth": "VAT this month",
+    "outstanding": "Outstanding",
+    "overdue": "Overdue",
+    "invBooking": "Invoice a booking",
+    "invBookingHint": "Creates a draft tax invoice from the booking price (VAT included). Payments already taken are applied when you issue it.",
+    "billTo": "Bill to",
+    "billToHint": "Company or person (default: the customer)",
+    "billToTrn": "Customer TRN",
+    "billToTrnHint": "15 digits, for companies (optional)",
+    "createDraft": "Create draft invoice",
+    "allInvoices": "All invoices",
+    "draftsCount": "{n} draft(s)",
+    "invSearchPh": "Number, booking or name",
+    "open": "Open",
+    "allKinds": "All types",
+    "kindBooking": "Bookings",
+    "noInvoices": "No invoices match.",
+    "invFootnote": "Invoices are numbered without gaps and never changed after issuing; corrections are credit notes. ⚖ VAT treatment and tax-invoice fields must be confirmed by your accountant before real use.",
+    "taxInvoice": "Tax invoice",
+    "net": "Net",
+    "vatIncluded": "Price includes VAT {rate}",
+    "issueCredit": "Issue credit note",
+    "creditHint": "A credit note reduces what is owed (e.g. goodwill). To give money back, use Refunds."
   }
 }

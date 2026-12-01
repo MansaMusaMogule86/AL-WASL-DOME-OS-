@@ -89,3 +89,69 @@ export async function bookingBalance(actor: StaffActor, reference: string) {
     start: iso(r.starts_at), resource: String(r.code), resourceEn: String(r.name_en), resourceAr: String(r.name_ar), priceMinor: minor(r.price_total_minor),
     paidMinor: minor(r.paid_minor), balanceMinor: minor(r.balance_minor), paymentStatus: String(r.payment_status) };
 }
+
+export interface FinInvoiceRow {
+  id: string; number: string | null; kind: "booking" | "academy"; party: string | null; bookingReference: string | null; status: string;
+  issueDate: string | null; dueDate: string; totalMinor: string; vatMinor: string; paidMinor: string; creditedMinor: string; outstandingMinor: string;
+  academyId: string | null;
+}
+
+/** Every invoice (academies and bookings), drafts first, then newest. */
+export async function listAllInvoices(actor: StaffActor, f: { status?: string; kind?: string; q?: string } = {}) {
+  const rows = await run(actor, sql`
+    select s.*, ac.name_en as academy_name, b.reference as booking_reference
+      from app.invoice_summary s left join app.academies ac on ac.id = s.academy_id left join app.bookings b on b.id = s.booking_id
+     where s.organization_id = ${org(actor)}
+       ${f.kind === "booking" ? sql`and s.booking_id is not null` : f.kind === "academy" ? sql`and s.academy_id is not null` : sql``}
+       ${f.status === "open" ? sql`and s.status = 'issued' and s.outstanding_minor > 0` : f.status ? sql`and s.display_status = ${f.status}` : sql``}
+       ${f.q ? sql`and (coalesce(s.number, '') ilike ${"%" + f.q + "%"} or coalesce(b.reference, '') ilike ${"%" + f.q + "%"}
+                   or coalesce(s.bill_to_name, ac.name_en, '') ilike ${"%" + f.q + "%"})` : sql``}
+     order by (s.status = 'draft') desc, s.issue_date desc nulls first, s.number desc nulls last, s.created_at desc limit 300`);
+  return rows.map((r): FinInvoiceRow => ({
+    id: String(r.id), number: str(r.number), kind: r.booking_id ? "booking" : "academy", party: str(r.bill_to_name) ?? str(r.academy_name),
+    bookingReference: str(r.booking_reference), status: String(r.display_status), issueDate: day(r.issue_date), dueDate: String(day(r.due_date)),
+    totalMinor: minor(r.total_minor), vatMinor: minor(r.vat_minor), paidMinor: minor(r.paid_minor), creditedMinor: minor(r.credited_minor),
+    outstandingMinor: minor(r.outstanding_minor), academyId: str(r.academy_id),
+  }));
+}
+
+export async function invoiceTotals(actor: StaffActor) {
+  const [r] = await run(actor, sql`
+    select coalesce(sum(total_minor) filter (where status = 'issued' and date_trunc('month', issue_date) = date_trunc('month', (now() at time zone 'Asia/Dubai')::date)), 0)::bigint as month,
+           coalesce(sum(vat_minor) filter (where status = 'issued' and date_trunc('month', issue_date) = date_trunc('month', (now() at time zone 'Asia/Dubai')::date)), 0)::bigint as vat_month,
+           coalesce(sum(outstanding_minor) filter (where status = 'issued'), 0)::bigint as outstanding,
+           coalesce(sum(outstanding_minor) filter (where display_status = 'overdue'), 0)::bigint as overdue,
+           count(*) filter (where status = 'draft')::int as drafts
+      from app.invoice_summary where organization_id = ${org(actor)}`);
+  return { monthMinor: minor(r?.month), vatMonthMinor: minor(r?.vat_month), outstandingMinor: minor(r?.outstanding), overdueMinor: minor(r?.overdue),
+    drafts: Number(r?.drafts ?? 0) };
+}
+
+/** A booking invoice with lines, applied payments and credit notes (academy invoices have their own page). */
+export async function getBookingInvoice(actor: StaffActor, id: string) {
+  const [r] = await run(actor, sql`
+    select s.*, i.notes, i.bill_to_trn, i.supplier_trn, i.issued_at, b.reference as booking_reference, b.contact_phone, o.legal_name, o.display_name_en,
+           o.display_name_ar, o.trn as org_trn
+      from app.invoice_summary s join app.invoices i on i.id = s.id join app.bookings b on b.id = s.booking_id join app.organizations o on o.id = s.organization_id
+     where s.id = ${id}::uuid and s.organization_id = ${org(actor)}`);
+  if (!r) return null;
+  const [lines, allocations, credits] = await Promise.all([
+    run(actor, sql`select * from app.invoice_lines where invoice_id = ${id}::uuid order by position, created_at`),
+    run(actor, sql`select a.amount_minor, p.id as payment_id, p.receipt_number, p.method, p.received_on, p.status from app.payment_allocations a
+      join app.payments p on p.id = a.payment_id where a.invoice_id = ${id}::uuid order by p.received_on, a.created_at`),
+    run(actor, sql`select * from app.credit_notes where invoice_id = ${id}::uuid order by created_at`),
+  ]);
+  return {
+    id: String(r.id), number: str(r.number), status: String(r.status), displayStatus: String(r.display_status), issueDate: day(r.issue_date),
+    dueDate: String(day(r.due_date)), serviceDate: day(r.period_start), billToName: str(r.bill_to_name), billToTrn: str(r.bill_to_trn),
+    bookingId: String(r.booking_id), bookingReference: String(r.booking_reference), phone: str(r.contact_phone), notes: str(r.notes),
+    supplierName: str(r.legal_name) ?? String(r.display_name_en), supplierNameAr: str(r.display_name_ar), supplierTrn: str(r.supplier_trn) ?? str(r.org_trn),
+    subtotalMinor: minor(r.subtotal_minor), vatMinor: minor(r.vat_minor), totalMinor: minor(r.total_minor), paidMinor: minor(r.paid_minor),
+    creditedMinor: minor(r.credited_minor), outstandingMinor: minor(r.outstanding_minor),
+    lines: lines.map((l) => ({ id: String(l.id), description: String(l.description), quantity: Number(l.quantity), unitPriceMinor: minor(l.unit_price_minor),
+      vatRateBp: Number(l.vat_rate_bp), vatInclusive: Boolean(l.vat_inclusive), netMinor: minor(l.net_minor), vatMinor: minor(l.vat_minor), totalMinor: minor(l.total_minor) })),
+    allocations: allocations.map((a) => ({ amountMinor: minor(a.amount_minor), paymentId: String(a.payment_id), receiptNumber: String(a.receipt_number),
+      method: String(a.method), receivedOn: String(day(a.received_on)), status: String(a.status) })),
+    credits: credits.map((c) => ({ id: String(c.id), number: String(c.number), issueDate: String(day(c.issue_date)), reason: String(c.reason), totalMinor: minor(c.total_minor) })),
+  };
+}

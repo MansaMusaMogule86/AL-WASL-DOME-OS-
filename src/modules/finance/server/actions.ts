@@ -30,6 +30,7 @@ const op = <S extends z.ZodType>(o: { permission: Permission; schema: S; run: (c
   o as unknown as Op;
 
 const PAYMENTS = "app/finance/payments";
+const INVOICES = "app/finance/invoices";
 
 const OPS: Record<string, Op> = {
   "pay.booking": op({
@@ -38,6 +39,29 @@ const OPS: Record<string, Op> = {
     run: (c, d) => sql`select app.record_booking_payment(${c.orgId}::uuid, ${d.reference}, ${d.method}, ${d.amount}::bigint, ${d.receivedOn}::date,
       ${d.paymentRef}, ${d.notes}) as id`,
     ok: "paymentRecorded", to: (r) => `${PAYMENTS}/${String(r?.id)}`,
+  }),
+  "inv.booking": op({
+    permission: "invoices.issue",
+    schema: z.object({ reference: bookingRef, billTo: optText(160),
+      billToTrn: z.preprocess((v) => String(v ?? "").replace(/\s/g, ""), z.union([z.literal(""), z.string().regex(/^[0-9]{15}$/)])).transform((v) => (v === "" ? null : v)),
+      notes: optText(2000) }),
+    run: (c, d) => sql`select app.create_booking_invoice(${c.orgId}::uuid, ${d.reference}, ${d.billTo}, ${d.billToTrn}, ${d.notes}) as id`,
+    ok: "invoiceDraftCreated", to: (r) => `${INVOICES}/${String(r?.id)}`,
+  }),
+  "inv.issue": op({
+    permission: "invoices.issue", schema: z.object({ invoiceId: uuid }),
+    run: (_c, d) => sql`select app.issue_invoice(${d.invoiceId}::uuid) as id`,
+    ok: "invoiceIssued", to: (_r, d) => `${INVOICES}/${d.invoiceId}`,
+  }),
+  "inv.discard": op({
+    permission: "invoices.issue", schema: z.object({ invoiceId: uuid }),
+    run: (_c, d) => sql`select app.discard_invoice_draft(${d.invoiceId}::uuid), 1 as id`,
+    ok: "invoiceDiscarded", to: () => INVOICES,
+  }),
+  "inv.credit": op({
+    permission: "credit_notes.issue", schema: z.object({ invoiceId: uuid, amount: money, reason: z.string().trim().min(3).max(500) }),
+    run: (_c, d) => sql`select app.issue_credit_note(${d.invoiceId}::uuid, ${d.amount}::bigint, ${d.reason}) as id`,
+    ok: "creditNoteIssued", to: (_r, d) => `${INVOICES}/${d.invoiceId}`,
   }),
   "pay.reverse": op({
     permission: "invoices.issue", schema: z.object({ paymentId: uuid, reason: z.string().trim().min(3).max(500) }),

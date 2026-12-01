@@ -19,7 +19,10 @@ export const documentSequences = app.table("document_sequences", {
 export const invoices = app.table("invoices", {
   id: uuid("id").primaryKey().defaultRandom(),
   organizationId: org(),
-  academyId: uuid("academy_id").notNull(),
+  academyId: uuid("academy_id"),
+  bookingId: uuid("booking_id"),
+  customerId: uuid("customer_id"),
+  billToTrn: text("bill_to_trn"),
   contractId: uuid("contract_id"),
   number: text("number"),
   status: text("status").notNull(),
@@ -55,6 +58,7 @@ export const invoiceLines = app.table("invoice_lines", {
   vatMinor: money("vat_minor").notNull(),
   totalMinor: money("total_minor").notNull(),
   createdAt: ts("created_at").notNull(),
+  vatInclusive: boolean("vat_inclusive").notNull(),
 });
 
 export const payments = app.table("payments", {

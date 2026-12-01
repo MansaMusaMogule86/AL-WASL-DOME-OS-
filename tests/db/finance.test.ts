@@ -49,3 +49,38 @@ describe("booking payments", () => {
     await expectSqlState(q(rc, sql`select app.record_booking_payment(${B.orgId}::uuid, ${oref}, 'cash', 100, ${today}::date, null, null)`), "AW091");
   });
 });
+
+describe("booking invoices", () => {
+  it("VAT-inclusive line equals the price; one invoice per booking; issuing applies payments; later payments apply; credit notes", async () => {
+    const B = await bookingOrg(["manager", "receptionist", "accountant"]);
+    const rc = B.members.receptionist!.id, ac = B.members.accountant!.id;
+    await admin`update app.organization_settings set vat_registered = true where organization_id = ${B.orgId}`;
+    const d = futureDate(29);
+    const id = await book(rc, { resource: B.resources["FULL-DOME"]!, start: at(d, "10:00"), end: at(d, "11:00") });   // 2 × AED 300 = AED 600
+    const ref = String((await admin`select reference from app.bookings where id = ${id}`)[0]!.reference);
+    const today = String((await admin`select (now() at time zone 'Asia/Dubai')::date::text as d`)[0]!.d);
+    await q(rc, sql`select app.record_booking_payment(${B.orgId}::uuid, ${ref}, 'cash', 20000, ${today}::date, null, null)`);
+
+    const mk = (u: string) => q<{ id: string }>(u, sql`select app.create_booking_invoice(${B.orgId}::uuid, ${ref}, 'DEMO Falcon FC LLC', '100000000000003', null) as id`);
+    await expectSqlState(mk(rc), "42501");                                   // reception takes money but does not issue invoices
+    const [inv] = await mk(ac);
+    await expectSqlState(mk(ac), "23505");
+    const [line] = await admin`select net_minor, vat_minor, total_minor from app.invoice_lines where invoice_id = ${inv!.id}`;
+    expect([Number(line!.net_minor), Number(line!.vat_minor), Number(line!.total_minor)]).toEqual([57143, 2857, 60000]);   // 600 incl. 5 %
+    const [num] = await q<{ n: string }>(ac, sql`select app.issue_invoice(${inv!.id}::uuid) as n`);
+    expect(num!.n).toMatch(/^INV-\d{4}-\d{5}$/);
+    const sum = async () => (await q<Record<string, string>>(ac, sql`select paid_minor, outstanding_minor, display_status, bill_to_name, booking_id
+      from app.invoice_summary where id = ${inv!.id}::uuid`))[0]!;
+    expect(await sum()).toMatchObject({ paid_minor: "20000", outstanding_minor: "40000", display_status: "partially_paid", bill_to_name: "DEMO Falcon FC LLC", booking_id: id });
+    await q(rc, sql`select app.record_booking_payment(${B.orgId}::uuid, ${ref}, 'card_terminal', 30000, ${today}::date, null, null)`);
+    expect(await sum()).toMatchObject({ paid_minor: "50000", outstanding_minor: "10000" });
+    await expectSqlState(admin`update app.invoices set bill_to_name = 'x' where id = ${inv!.id}`, "AW070");
+    const [cn] = await q<{ n: string }>(ac, sql`select app.issue_credit_note(${inv!.id}::uuid, 10000, 'DEMO goodwill: lights failed') as n`);
+    expect(cn!.n).toMatch(/^CN-\d{4}-\d{5}$/);
+    expect(await sum()).toMatchObject({ outstanding_minor: "0", display_status: "paid" });
+    // an academy payment cannot be applied to a booking invoice
+    const acad = (await admin`insert into app.academies (organization_id, name_en, category, created_by) values (${B.orgId}, 'DEMO Acad', 'football_academy', ${ac}) returning id`)[0]!.id as string;
+    const [ap] = await q<{ id: string }>(ac, sql`select app.record_payment(${acad}::uuid, 'cash', 100, ${today}::date, null, null, null) as id`);
+    await expectSqlState(q(ac, sql`select app.allocate_payment(${ap!.id}::uuid, ${inv!.id}::uuid, null)`), "AW072");
+  });
+});
