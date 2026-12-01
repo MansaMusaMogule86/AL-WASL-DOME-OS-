@@ -230,3 +230,87 @@ export async function payableBalances(actor: StaffActor) {
       count: Number(r.n), totalMinor: String(r.total), lastEarned: String(r.last_earned).slice(0, 10) })),
   };
 }
+
+// ---------------------------------------------------------------- overview
+export interface TopAffiliate { id: string; name: string; category: string; bookings: number; valueMinor: string; commissionMinor: string }
+export interface AffiliateSummary {
+  activeAffiliates: number; totalAffiliates: number; activeCodes: number;
+  referredMonth: number; referredValueMonthMinor: string; earnedMonthMinor: string;
+  pendingCount: number; pendingMinor: string; owedMinor: string; paidYtdMinor: string; expectedMinor: string;
+  payoutsDraft: number; payoutsAwaitingSecond: number; payoutsToPay: number; readyToPayAffiliates: number; minPayoutMinor: string;
+  dormant: { id: string; name: string }[]; expiringCodes: { code: string; affiliateName: string; expiresOn: string }[];
+  top: Record<"today" | "week" | "month", TopAffiliate[]>;
+  recent: { reference: string; affiliateName: string; code: string; status: string; recordedAt: string }[];
+}
+
+/** One round-trip summary for the affiliate overview and the dashboard widgets. Dubai dates. */
+export async function affiliateSummary(actor: StaffActor): Promise<AffiliateSummary> {
+  const o = org(actor);
+  const today = sql`(now() at time zone 'Asia/Dubai')::date`;
+  const [k] = await run(actor, sql`
+    select
+      (select count(*)::int from app.affiliates where organization_id = ${o} and status = 'active') as active_affiliates,
+      (select count(*)::int from app.affiliates where organization_id = ${o}) as total_affiliates,
+      (select count(*)::int from app.affiliate_links l join app.affiliates a on a.id = l.affiliate_id
+        where l.organization_id = ${o} and l.active and a.status = 'active' and (l.expires_on is null or l.expires_on >= ${today})) as active_codes,
+      (select count(*)::int from app.booking_referrals r join app.bookings b on b.id = r.booking_id
+        where r.organization_id = ${o} and b.status not in ('cancelled','expired')
+          and date_trunc('month', (lower(b.period) at time zone 'Asia/Dubai')) = date_trunc('month', ${today}::timestamp)) as referred_month,
+      (select coalesce(sum(b.price_total_minor), 0)::bigint from app.booking_referrals r join app.bookings b on b.id = r.booking_id
+        where r.organization_id = ${o} and b.status not in ('cancelled','expired','no_show')
+          and date_trunc('month', (lower(b.period) at time zone 'Asia/Dubai')) = date_trunc('month', ${today}::timestamp)) as referred_value_month,
+      (select coalesce(sum(effective_minor), 0)::bigint from app.commission_ledger where organization_id = ${o} and status <> 'rejected'
+          and date_trunc('month', earned_on) = date_trunc('month', ${today}::timestamp)) as earned_month,
+      (select count(*)::int from app.commissions where organization_id = ${o} and status = 'pending') as pending_count,
+      (select coalesce(sum(effective_minor), 0)::bigint from app.commission_ledger where organization_id = ${o} and status = 'pending') as pending_minor,
+      (select coalesce(sum(effective_minor), 0)::bigint from app.commission_ledger where organization_id = ${o} and status = 'approved') as owed_minor,
+      (select coalesce(sum(total_minor), 0)::bigint from app.affiliate_payouts where organization_id = ${o} and status = 'paid'
+          and extract(year from paid_on) = extract(year from ${today})) as paid_ytd,
+      (select count(*)::int from app.affiliate_payouts where organization_id = ${o} and status = 'draft' and first_approved_at is null) as payouts_draft,
+      (select count(*)::int from app.affiliate_payouts where organization_id = ${o} and status = 'draft' and first_approved_at is not null) as payouts_second,
+      (select count(*)::int from app.affiliate_payouts where organization_id = ${o} and status = 'approved') as payouts_to_pay,
+      coalesce((select min_payout_minor from app.affiliate_settings where organization_id = ${o}), 10000) as min_payout`);
+  const [ready] = await run(actor, sql`
+    select count(*)::int as n from (
+      select l.affiliate_id from app.commission_ledger l join app.affiliates a on a.id = l.affiliate_id and a.status = 'active'
+       where l.organization_id = ${o} and l.status = 'approved'
+         and not exists (select 1 from app.affiliate_payout_items i where i.commission_id = l.id and i.active)
+       group by l.affiliate_id having sum(l.effective_minor) >= ${String(k?.min_payout ?? 10000)}::bigint) x`);
+  const expected = await run(actor, sql`select coalesce(sum(expected_minor), 0)::bigint as v from app.expected_commissions(${o})`);
+  const dormant = await run(actor, sql`
+    select a.id, a.display_name from app.affiliates a
+     where a.organization_id = ${o} and a.status = 'active' and a.joined_on < ${today} - 30
+       and not exists (select 1 from app.booking_referrals r where r.affiliate_id = a.id and r.recorded_at > now() - interval '30 days')
+     order by lower(a.display_name) limit 5`);
+  const expiring = await run(actor, sql`
+    select l.code, a.display_name, l.expires_on from app.affiliate_links l join app.affiliates a on a.id = l.affiliate_id
+     where l.organization_id = ${o} and l.active and l.expires_on between ${today} and ${today} + 14 order by l.expires_on limit 5`);
+  const topFor = async (from: SQL) => (await run(actor, sql`
+    select a.id, a.display_name, a.category, count(*)::int as bookings, coalesce(sum(b.price_total_minor), 0)::bigint as value,
+           coalesce(sum(c.effective_minor) filter (where c.status <> 'rejected'), 0)::bigint as commission
+      from app.booking_referrals r join app.bookings b on b.id = r.booking_id join app.affiliates a on a.id = r.affiliate_id
+      left join app.commission_ledger c on c.booking_id = b.id and c.status <> 'rejected'
+     where r.organization_id = ${o} and b.status not in ('cancelled','expired','no_show')
+       and (lower(b.period) at time zone 'Asia/Dubai')::date >= ${from} and (lower(b.period) at time zone 'Asia/Dubai')::date <= ${today}
+     group by a.id, a.display_name, a.category order by value desc, bookings desc limit 5`)).map((r): TopAffiliate => ({
+    id: String(r.id), name: String(r.display_name), category: String(r.category), bookings: Number(r.bookings),
+    valueMinor: String(r.value), commissionMinor: String(r.commission) }));
+  const [tDay, tWeek, tMonth] = await Promise.all([topFor(today), topFor(sql`${today} - 6`), topFor(sql`date_trunc('month', ${today}::timestamp)::date`)]);
+  const recent = await run(actor, sql`
+    select b.reference, a.display_name, l.code, b.status, r.recorded_at from app.booking_referrals r join app.bookings b on b.id = r.booking_id
+      join app.affiliates a on a.id = r.affiliate_id join app.affiliate_links l on l.id = r.link_id
+     where r.organization_id = ${o} order by r.recorded_at desc limit 6`);
+  return {
+    activeAffiliates: Number(k?.active_affiliates ?? 0), totalAffiliates: Number(k?.total_affiliates ?? 0), activeCodes: Number(k?.active_codes ?? 0),
+    referredMonth: Number(k?.referred_month ?? 0), referredValueMonthMinor: String(k?.referred_value_month ?? "0"), earnedMonthMinor: String(k?.earned_month ?? "0"),
+    pendingCount: Number(k?.pending_count ?? 0), pendingMinor: String(k?.pending_minor ?? "0"), owedMinor: String(k?.owed_minor ?? "0"),
+    paidYtdMinor: String(k?.paid_ytd ?? "0"), expectedMinor: String(expected[0]?.v ?? "0"),
+    payoutsDraft: Number(k?.payouts_draft ?? 0), payoutsAwaitingSecond: Number(k?.payouts_second ?? 0), payoutsToPay: Number(k?.payouts_to_pay ?? 0),
+    readyToPayAffiliates: Number(ready?.n ?? 0), minPayoutMinor: String(k?.min_payout ?? "10000"),
+    dormant: dormant.map((d) => ({ id: String(d.id), name: String(d.display_name) })),
+    expiringCodes: expiring.map((e) => ({ code: String(e.code), affiliateName: String(e.display_name), expiresOn: String(e.expires_on).slice(0, 10) })),
+    top: { today: tDay, week: tWeek, month: tMonth },
+    recent: recent.map((r) => ({ reference: String(r.reference), affiliateName: String(r.display_name), code: String(r.code), status: String(r.status),
+      recordedAt: new Date(String(r.recorded_at)).toISOString() })),
+  };
+}

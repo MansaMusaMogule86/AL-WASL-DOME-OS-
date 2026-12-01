@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { asCurrentUser, can, type StaffActor } from "@/lib/auth/actor";
 import { addDays, businessDateOf, businessDayRange, parseBusinessDate, type BusinessDate } from "@/lib/dates";
 import { listAcademySummaries, type AcademySummary } from "@/modules/academies/server/queries";
+import { affiliateSummary, type AffiliateSummary } from "@/modules/affiliates/server/queries";
 import { getAvailability, listBookings, listResources, type BookingDto } from "@/modules/bookings/server/service";
 
 export type DashboardRange = "7d" | "30d" | "90d";
@@ -106,6 +107,8 @@ export interface TrendPoint {
 }
 
 export interface ExecutiveDashboardData {
+  /** Affiliate programme summary (D-058); null when the viewer may not see affiliates. */
+  affiliates: AffiliateSummary | null;
   today: BusinessDate;
   range: DashboardRange;
   generatedAt: string;
@@ -572,6 +575,7 @@ export async function getExecutiveDashboardData(
       openHolds: Number(dbStats.kpiRow.open_holds ?? 0),
     },
     liveResources,
+    affiliates: can(actor, "affiliates.read") ? await affiliateSummary(actor).catch(() => null) : null,
     calendar,
     trend: {
       currency: "AED",

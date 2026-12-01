@@ -204,10 +204,10 @@ export function ExecutiveDashboard({ locale, initialData, permissions }: Executi
           />
         </div>
         <div className="col-span-12 min-w-0 lg:col-span-4">
-          <AffiliateOverviewWidget locale={locale} />
+          <AffiliateOverviewWidget locale={locale} summary={initialData.affiliates} />
         </div>
         <div className="col-span-12 min-w-0 lg:col-span-4">
-          <TopAffiliatesWidget locale={locale} />
+          <TopAffiliatesWidget locale={locale} summary={initialData.affiliates} />
         </div>
 
         {/* Compact sync footer */}
