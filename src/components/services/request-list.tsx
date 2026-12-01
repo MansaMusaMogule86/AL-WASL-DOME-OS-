@@ -20,7 +20,7 @@ export async function RequestList({ rows, locale, back, canDecide, canCharge, sh
   return (
     <Table>
       <caption className="sr-only">{t("listCaption")}</caption>
-      <THead><TR><TH>{t("when")}</TH>{showTarget ? <TH>{t("for")}</TH> : null}<TH>{t("item")}</TH><TH className="text-end">{t("price")}</TH><TH>{t("status")}</TH>{canDecide || canCharge ? <TH><span className="sr-only">{t("actions")}</span></TH> : null}</TR></THead>
+      <THead><TR><TH>{t("when")}</TH>{showTarget ? <TH>{t("for")}</TH> : null}<TH>{t("item")}</TH><TH className="text-end">{t("price")}</TH><TH>{t("statusCol")}</TH>{canDecide || canCharge ? <TH><span className="sr-only">{t("actions")}</span></TH> : null}</TR></THead>
       <TBody>{rows.map((r) => {
         const total = r.unitPriceMinor != null ? BigInt(r.unitPriceMinor) * BigInt(r.quantity) : null;
         const id = r.id.slice(0, 8);

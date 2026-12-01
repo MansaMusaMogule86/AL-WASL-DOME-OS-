@@ -4315,6 +4315,7 @@
     "noticeH": "{h} h notice",
     "footnote": "Requests never change the booking's own price. A confirmed request with a price is charged once as a sale linked to the booking (receipt in Payments). Organizers can request catalogue items for their own games in the organizer portal.",
     "panelTitle": "Requests for this {kind}",
-    "openAll": "All service requests"
+    "openAll": "All service requests",
+    "statusCol": "Status"
   }
 }
