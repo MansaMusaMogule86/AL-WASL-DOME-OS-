@@ -20,6 +20,7 @@ const SERVER_ONLY_ENV = [
   "DATABASE_URL",
   "SUPABASE_SERVICE_ROLE_KEY",
   "UPSTASH_REDIS_REST_TOKEN",
+  "ANTHROPIC_API_KEY",
   "SENTRY_AUTH_TOKEN",
   "ADMIN_DATABASE_URL",
 ];
@@ -29,6 +30,7 @@ const patterns: [string, RegExp][] = [
   ["service_role JWT claim", /"role"\s*:\s*"service_role"/],
   ["service-role env name", /SUPABASE_SERVICE_ROLE_KEY/],
   ["app_server role password", /app_server:[^@\s"']+@/],
+  ["Anthropic API key", /sk-ant-[A-Za-z0-9_-]{20,}/],
   ["private key block", /-----BEGIN (?:RSA |EC )?PRIVATE KEY-----/],
 ];
 

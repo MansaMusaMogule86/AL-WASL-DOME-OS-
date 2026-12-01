@@ -15,7 +15,7 @@ Changing a decision requires a new entry that supersedes the old one.
 | D-008 | TypeScript version chosen by Phase 01 compatibility matrix (7.0.x preferred, 6.0.x fallback) | VERIFIED — TypeScript 6.0.3 (see below) |
 | D-009 | Defer Trigger.dev to Phase 07; outbox + pg_cron/Vercel Cron until then | ACCEPTED (2026-11-28, client "Go") |
 | D-010 | One payment provider at launch behind `PaymentProvider` adapter; Tap vs Stripe chosen by merchant evaluation | **NEEDS CLIENT DECISION** |
-| D-011 | LLM behind `LlmProvider` adapter; OpenAI per baseline; tool-only, no SQL | ACCEPTED (2026-11-28, client "Go") |
+| D-011 | LLM behind `LlmProvider` adapter; OpenAI per baseline; tool-only, no SQL | ACCEPTED (2026-11-28, client "Go"); provider + "read-only" superseded by D-062 |
 | D-012 | Multi-tenant schema, single-tenant operation (Track A) | ACCEPTED (2026-11-28, client "Go") |
 | D-013 | Holds are bookings in status `held` (no separate `booking_holds` table) | VERIFIED by Phase 00 spike only — implemented in Phase 02 |
 | D-014 | Maintenance/facility blocks occupy units through the same allocation table | ACCEPTED (2026-11-28, client "Go") |
@@ -635,4 +635,23 @@ The owner asked to build "Academy communications", "Loyalty" and "Customer credi
 - Charging: a confirmed / delivered priced request is charged once as a POS sale linked to the underlying booking (receipt in
   Payments, VAT-inclusive); the booking's own price never changes (booking engine untouched).
 - No public customer portal exists (D-047), so customers ask through staff (phone / WhatsApp desk) until Phase 05.
+
+## D-062 — Al Wasl Intelligence: Claude, typed tools, confirmed changes (2026-12-01, owner request)
+Owner request: an assistant "as powerful as the GoHighLevel AI chat" that answers anything about the CRM and can add, edit
+and delete names and contacts. Owner choices: provider **Claude (Anthropic)**; writes need a **confirm card for every change**.
+- Supersedes D-011's provider (OpenAI → Claude `claude-opus-5-5`, Messages API, adaptive thinking, server-side fallbacks
+  enabled) and its "no write tools in Phase 09". CLAUDE.md rule 15 amended accordingly.
+- The loop runs in the app (`src/modules/intelligence/server/agent.ts`), because every tool must run as the signed-in staff
+  member under RLS. `ANTHROPIC_API_KEY` is a server-only setting (bundle-secret scan covers it); without it the assistant
+  reports "not connected". Data sent to Anthropic: the question and the tool results it needs — open under D-016 (PDPL).
+- Read tools: domain tools (customers, bookings, availability, revenue, VAT, receivables, requests, games/events/parties,
+  retention, overview) plus `query_records` / `aggregate_records` over a whitelist of ~50 entities. These take typed filters
+  (column checked against the catalogue the user can see, values always bound parameters, secrets-like columns hidden) —
+  never SQL text.
+- Write tools (create/edit/archive/restore customer, create/cancel/move booking, record a desk payment, request/update an
+  extra, issue a membership) only create an `ai_action_proposals` row with a before → after summary. "Confirm" re-validates,
+  re-checks the permission and runs the same SQL as the app's own forms in one transaction with an audit reason; proposals
+  expire after 30 minutes and decide once. "Delete" a customer = archive (history, invoices and audit are kept).
+- Migration 2570: `ai_conversations` (private to the user, append-only transcript), `ai_tool_executions` (immutable; visible
+  to the user and `audit.read`), `ai_action_proposals` (audited). Rate limit 20 messages / minute / user.
 

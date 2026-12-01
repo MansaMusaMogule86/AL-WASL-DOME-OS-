@@ -14,7 +14,7 @@ const BLOCKERS = ["b01", "b02", "b03", "b04", "b06", "b07"] as const;
 // Roadmap phases (docs/IMPLEMENTATION_ROADMAP.md) and their state — mirrors docs/PROJECT_STATUS.md by hand.
 const PHASES = [
   ["00", "done"], ["01", "done"], ["02", "signoff"], ["03", "built"], ["04", "built"], ["05", "notStarted"],
-  ["06", "built"], ["07", "partial"], ["08", "built"], ["09", "partial"], ["10", "built"], ["11", "notStarted"],
+  ["06", "built"], ["07", "partial"], ["08", "built"], ["09", "built"], ["10", "built"], ["11", "notStarted"],
 ] as const;
 const PHASE_TONE = { done: "success", signoff: "info", built: "info", partial: "warning", notStarted: "neutral" } as const;
 

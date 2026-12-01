@@ -1,5 +1,9 @@
 # AI Architecture — "Al Wasl Intelligence" (Phase 09)
 
+> **Implemented as D-062 (2026-12-01):** Claude (`claude-opus-5-5`) replaces the OpenAI baseline; besides read tools the
+> assistant has *proposal* write tools — nothing changes until a staff member confirms the card. Code:
+> `src/modules/intelligence/server/{agent,tools,records}.ts`, page `/app/intelligence`, migration 2570.
+
 ## 1. Principle
 The LLM is a **language interface over deterministic, audited report functions**. It never computes financial
 figures itself, never writes SQL, and never acts without human approval.
@@ -8,7 +12,7 @@ figures itself, never writes SQL, and never acts without human approval.
 User (en/ar) ─▶ /app/intelligence ─▶ Orchestrator (server)
                                        │ system prompt + tool schemas permitted for actor's role
                                        ▼
-                                 LlmProvider (OpenAI, D-011)
+                                 Claude Messages API (D-062; was OpenAI in D-011)
                                        │ tool call {name, args}
                                        ▼
                      Tool executor: Zod-validate args → authorize(actor) → withRls(actor) → report function

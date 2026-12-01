@@ -798,7 +798,7 @@
     },
     "phase09": {
       "name": "Intelligence & reporting",
-      "note": "Revenue dashboard and financial reports built. Pending: AI Wasl Intelligence."
+      "note": "Revenue dashboard, financial reports and Al Wasl Intelligence (Claude, confirmed changes). Needs the ANTHROPIC_API_KEY setting."
     },
     "phase10": {
       "name": "Marketing, loyalty, retention",
@@ -4375,5 +4375,92 @@
     "panelTitle": "Requests for this {kind}",
     "openAll": "All service requests",
     "statusCol": "Status"
+  },
+  "intelligence": {
+    "title": "Al Wasl Intelligence",
+    "description": "Ask anything about your CRM — customers, bookings, academies, events, marketing and finance — or ask it to add, edit or archive records. Every change waits for your confirmation.",
+    "newChat": "New conversation",
+    "history": "Your conversations",
+    "noHistory": "No conversations yet.",
+    "intro": "Ask a question or describe a change. I read live data with your permissions and prepare changes for you to confirm.",
+    "suggestedTitle": "Try asking",
+    "usedTools": "Looked up:",
+    "thinking": "Thinking…",
+    "pendingCount": "{count} changes waiting for confirmation",
+    "confirmAll": "Confirm all",
+    "placeholder": "Ask Al Wasl Intelligence…",
+    "send": "Send",
+    "disclaimer": "AI answers can be wrong — check important figures. Nothing is changed until you press Confirm.",
+    "notConnected": "Al Wasl Intelligence is not connected yet: an administrator must add the ANTHROPIC_API_KEY server setting.",
+    "confirm": "Confirm",
+    "reject": "Reject",
+    "confirmHint": "Review before confirming.",
+    "done": "Done — open record",
+    "failed": "Not done",
+    "status": {
+      "pending": "Awaiting confirmation",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected",
+      "failed": "Failed",
+      "expired": "Expired"
+    },
+    "errors": {
+      "INTERNAL": "Something went wrong. Try again.",
+      "AI_NOT_CONFIGURED": "Al Wasl Intelligence is not connected.",
+      "RATE_LIMITED": "Too many messages — wait a minute.",
+      "AI_BUSY": "The AI service is busy. Try again shortly.",
+      "AI_UNAVAILABLE": "The AI service is unavailable. Try again.",
+      "CONVERSATION_TOO_LONG": "This conversation is full. Start a new one.",
+      "NOT_FOUND": "Not found.",
+      "NETWORK": "Network error. Check your connection.",
+      "REFUSAL": "The assistant declined this request.",
+      "VALIDATION_FAILED": "The message is invalid.",
+      "CSRF": "Request refused. Reload the page."
+    },
+    "suggestions": {
+      "s1": "How many bookings do we have today, and which pitches are free this evening?",
+      "s2": "What was our revenue this month by source, compared with last month?",
+      "s3": "Which customers have not visited in over 30 days?",
+      "s4": "Add a customer: Ahmed Saleh, +971501234567",
+      "s5": "Which bookings still have an unpaid balance?",
+      "s6": "What extras are requested for upcoming parties?"
+    },
+    "actions": {
+      "create_customer": "Add customer",
+      "update_customer": "Edit customer",
+      "archive_customer": "Archive (delete) customer",
+      "restore_customer": "Restore customer",
+      "create_booking": "Create booking",
+      "cancel_booking": "Cancel booking",
+      "move_booking": "Move booking",
+      "record_booking_payment": "Record payment",
+      "request_service": "Request extra",
+      "update_service_request": "Update request",
+      "issue_membership": "Issue membership"
+    },
+    "fields": {
+      "full_name": "Name",
+      "phone": "Phone",
+      "email": "E-mail",
+      "date_of_birth": "Date of birth",
+      "notes": "Notes",
+      "marketing_consent": "Marketing consent",
+      "status": "Status",
+      "resource": "Pitch",
+      "date": "Date",
+      "time": "Time",
+      "contact_name": "Contact",
+      "contact_phone": "Contact phone",
+      "reason": "Reason",
+      "amount": "Amount",
+      "method": "Method",
+      "balance_before": "Open balance",
+      "payment_reference": "Payment reference",
+      "item": "Item",
+      "quantity": "Quantity",
+      "plan": "Plan",
+      "starts_on": "Starts on"
+    },
+    "openFull": "Open the full assistant"
   }
 }

@@ -9,7 +9,7 @@ import { serverEnv } from "@/config/env.server";
  * a best-effort limit (logged). RATE_LIMIT_DISABLED=1 is for local/E2E only.
  * Supabase Auth applies its own limits in addition.
  */
-export type LimitName = "sign-in" | "password-reset" | "mfa" | "invite-accept" | "mutation";
+export type LimitName = "sign-in" | "password-reset" | "mfa" | "invite-accept" | "mutation" | "ai";
 
 const RULES: Record<LimitName, { limit: number; windowSec: number }> = {
   "sign-in": { limit: 5, windowSec: 60 },
@@ -17,6 +17,8 @@ const RULES: Record<LimitName, { limit: number; windowSec: number }> = {
   mfa: { limit: 6, windowSec: 60 },
   "invite-accept": { limit: 10, windowSec: 300 },
   mutation: { limit: 60, windowSec: 60 },
+  /** D-062: Al Wasl Intelligence messages per user. */
+  ai: { limit: 20, windowSec: 60 },
 };
 
 const memory = new Map<string, number[]>();

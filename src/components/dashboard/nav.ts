@@ -57,7 +57,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     key: "command",
     items: [
       live("overview", "overview", "/app", "dashboard.access", "o"),
-      planned("intelligence", "intelligence", "09"),
+      live("intelligence", "intelligence", "/app/intelligence", "dashboard.access", "q"),
       live("notifications", "notifications", "/app/notifications", "dashboard.access", "n"),
     ],
   },
