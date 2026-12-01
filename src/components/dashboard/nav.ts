@@ -124,7 +124,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   {
     key: "finance",
     items: [
-      planned("revenue", "revenue", "04"),
+      live("revenue", "revenue", "/app/finance/revenue", "invoices.read"),
       live("invoices", "invoices", "/app/finance/invoices", "invoices.read"),
       live("payments", "payments", "/app/finance/payments", "invoices.read"),
       live("refunds", "refunds", "/app/finance/refunds", "invoices.read"),
@@ -133,7 +133,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       live("addons", "addons", "/app/finance/addons", "invoices.read"),
       live("expenses", "expenses", "/app/finance/expenses", "expenses.record"),
       live("reconciliation", "reconciliation", "/app/finance/reconciliation", "invoices.read"),
-      planned("financialReports", "reports", "09"),
+      live("financialReports", "reports", "/app/finance/reports", "finance.export"),
     ],
   },
   {

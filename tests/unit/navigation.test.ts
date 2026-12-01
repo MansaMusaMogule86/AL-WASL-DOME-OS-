@@ -58,7 +58,7 @@ describe("navigation registry (D-041)", () => {
   // Customers & memberships (D-052): customers.read — not marketing (segment-level only).
   const CUSTOMERS_LIVE = ["credits", "crm", "guardians", "loyalty", "memberships", "packages"];
   // Academy billing (D-055): invoices.read — owner, manager, accountant, receptionist (payments desk), auditor.
-  const BILLING_LIVE = ["academyBalances", "academyInvoices", "addons", "invoices", "payments", "reconciliation", "refunds"];   // + finance pages gated by invoices.read (D-060)
+  const BILLING_LIVE = ["academyBalances", "academyInvoices", "addons", "invoices", "payments", "reconciliation", "refunds", "revenue"];   // + finance pages gated by invoices.read (D-060)
   // Communications desk (D-056): communications.read — every staff role except marketing.
   const COMMS_LIVE = ["academyComms", "inbox", "whatsapp"];
   const MARKETING_LIVE = ["automations", "campaigns", "coupons", "promotions", "retention"];
@@ -71,8 +71,8 @@ describe("navigation registry (D-041)", () => {
 
   it("accountant and auditor get audit but no staff management beyond their grants", () => {
     // reporting needs audit.read; roles needs staff.read.
-    expect(keys(visibleNav(grants("accountant"))).sort()).toEqual([...ACADEMY_LIVE, ...BILLING_LIVE, ...COMMS_LIVE, ...AFFILIATES_LIVE, ...OPERATIONS_LIVE, ...SPORTS_LIVE, ...CUSTOMERS_LIVE, "audit", "calendar", "expenses", "facilities", "inventory", "notifications", "overview", "reporting"].sort());
-    expect(keys(visibleNav(grants("auditor"))).sort()).toEqual([...MARKETING_LIVE, ...ACADEMY_LIVE, ...BILLING_LIVE, ...COMMS_LIVE, ...AFFILIATES_LIVE, ...OPERATIONS_LIVE, ...SPORTS_LIVE, ...CUSTOMERS_LIVE, "audit", "calendar", "facilities", "notifications", "overview", "reporting", "roles", "staff"].sort());
+    expect(keys(visibleNav(grants("accountant"))).sort()).toEqual([...ACADEMY_LIVE, ...BILLING_LIVE, ...COMMS_LIVE, ...AFFILIATES_LIVE, ...OPERATIONS_LIVE, ...SPORTS_LIVE, ...CUSTOMERS_LIVE, "audit", "calendar", "expenses", "facilities", "financialReports", "inventory", "notifications", "overview", "reporting"].sort());
+    expect(keys(visibleNav(grants("auditor"))).sort()).toEqual([...MARKETING_LIVE, ...ACADEMY_LIVE, ...BILLING_LIVE, ...COMMS_LIVE, ...AFFILIATES_LIVE, ...OPERATIONS_LIVE, ...SPORTS_LIVE, ...CUSTOMERS_LIVE, "audit", "calendar", "facilities", "financialReports", "notifications", "overview", "reporting", "roles", "staff"].sort());
   });
 
   it("academy pages require academies.read", () => {
