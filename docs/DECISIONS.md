@@ -349,7 +349,8 @@ marketing site. **Decision:** `/{locale}` renders nothing; it calls `requireStaf
 The proxy's "home stays reachable without env" exception was removed (only `/setup` is). All auth pages share one centred
 single-column layout with `/branding/og-image.png` above the card (supersedes the split screen); the dashboard hero keeps
 `/branding/facilities/al-wasl-dome-interior.webp`. Guarded by `tests/unit/branding.test.ts` and `tests/e2e/public.spec.ts`.
-
+
+
 ### D-048 Academy operational set ahead of Phase 02 sign-off (2026-11-29)
 **Context:** owner instruction "finish the academy sub-categories"; asked explicitly, the owner authorized the operational
 set (not finance, not communications) on 2026-11-29. **Decision:** build, on the DEMO layout, academy contracts (terms,
@@ -563,3 +564,30 @@ The owner asked to build "Academy communications", "Loyalty" and "Customer credi
 - Permissions: affiliates.read, affiliates.manage, referrals.record, commissions.approve, payouts.request,
   payouts.approve, partners.manage, vouchers.redeem (grants in `catalogue.ts`). A second DEMO login
   (demo.accountant@example.com, accountant) exists on the hosted DEMO organization so the two-person payout flow can be shown.
+
+### D-059 Marketing & communications: desks, coupons, promotions, campaigns, automations, retention (2026-12-01, owner request)
+
+- Built on the owner's request ("develop this part") page by page, each deployed and tested live before the next.
+  Migrations 2400 (permissions `marketing.read` / `marketing.manage`, message log linked to customers / campaigns /
+  automations), 2410 (coupons), 2420 (promotions), 2430 (campaigns + visit activity), 2440 (automations), 2450 (retention
+  read functions), 2460 (campaign "at risk" audience). Pages under `/app/marketing`.
+- **No provider is connected** (CLAUDE.md rule 13: Gmail / WhatsApp Business need written authorization + credentials).
+  The Gmail inbox and WhatsApp desks, campaigns and automations PREPARE and LOG messages; each one opens in the staff
+  member's own Gmail / WhatsApp (`wa.me`, Gmail compose, `mailto:`). The system sends nothing and reads no mailbox.
+- **Coupons:** venue codes (percent half-up with cap, or fixed; minimum, dates, total and per-customer limits), one per
+  booking, voidable with a reason. The discount is recorded against the booking; prices are not changed until Phase 04.
+- **Promotions:** real, time-boxed price changes through the booking engine — materialised as pricing rules at the base
+  rule's priority + 100, clipped to the promotion's days / hours / dates (`pricing_rules.promotion_id`). New quotes and
+  bookings get the promo price; existing bookings keep theirs; two promotions on one slot are refused (AW030). Needs
+  `pricing.manage` + `marketing.manage`.
+- **Campaigns:** audiences are computed live and contain **only customers with marketing consent** and a number / address
+  for the channel (everyone, members, new, regulars, at risk, lapsed, birthdays). One logged message per customer per
+  campaign; results = recipients who booked within 14 days of their message, value, coupon uses.
+- **Automations:** booking reminder (24 h), thank-you (48 h after play), membership expiring (7 days), win-back (30+ days,
+  monthly), birthday (yearly). The system computes the due queue; staff log or skip each item; `automation_key` makes each
+  message unique. Reminders / membership notices are service messages; the others require consent.
+- **Retention:** visits = confirmed / checked-in / completed bookings whose phone matches a customer. Exclusive groups
+  (active < 14 days, at risk 14–30, lapsed 30+, never played), repeat rate, 6-month cohorts; the win-back button creates a
+  campaign for the same group. Totals need `marketing.read`; names need `customers.read` or `marketing.manage` (PDPL).
+- ⚖ Open: provider authorization for real sending / inbox sync (Phase 07); D-016 hosting region / PDPL for marketing data.
+

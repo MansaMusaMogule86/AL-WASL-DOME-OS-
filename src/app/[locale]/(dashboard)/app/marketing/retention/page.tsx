@@ -61,7 +61,7 @@ export default async function RetentionPage({ searchParams }: { searchParams: Pr
             <MarketingForm op="campaign.create" back="app/marketing/retention" locale={locale}>
               <input type="hidden" name="name" value={t("retWinBackName", { group: t(`retGroup.${group}`) })} />
               <input type="hidden" name="channel" value="whatsapp" />
-              <input type="hidden" name="segment" value="lapsed" />
+              <input type="hidden" name="segment" value={group} />
               <input type="hidden" name="body" value={t("retWinBackBody")} />
               <button type="submit" className={smallBtn}>{t("retWinBack")}</button>
             </MarketingForm>

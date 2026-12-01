@@ -105,7 +105,7 @@ const OPS: Record<string, Op> = {
   "campaign.create": op({
     permission: "marketing.manage",
     schema: z.object({ name: z.string().trim().min(2).max(120), channel: z.enum(["whatsapp", "email"]),
-      segment: z.enum(["all", "members", "new", "regulars", "lapsed", "birthdays"]), subject: optText(200), body: z.string().trim().min(2).max(2000),
+      segment: z.enum(["all", "members", "new", "regulars", "at_risk", "lapsed", "birthdays"]), subject: optText(200), body: z.string().trim().min(2).max(2000),
       couponId: optUuid }).refine((d) => d.channel === "whatsapp" || d.subject != null),
     run: (c, d) => sql`insert into app.campaigns (organization_id, name, channel, segment, subject, body, coupon_id, created_by)
       values (${c.orgId}::uuid, ${d.name}, ${d.channel}, ${d.segment}, ${d.channel === "email" ? d.subject : null}, ${d.body}, ${d.couponId}::uuid,

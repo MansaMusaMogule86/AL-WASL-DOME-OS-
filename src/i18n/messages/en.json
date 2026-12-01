@@ -3715,7 +3715,8 @@
       "new": "New customers",
       "regulars": "Regulars",
       "lapsed": "Lapsed",
-      "birthdays": "Birthdays this month"
+      "birthdays": "Birthdays this month",
+      "at_risk": "At risk"
     },
     "segHint": {
       "all": "Every customer who agreed to marketing",
@@ -3723,7 +3724,8 @@
       "new": "Added in the last 30 days",
       "regulars": "3+ visits in the last 90 days",
       "lapsed": "Played before, nothing in the last 30 days",
-      "birthdays": "Date of birth in this month"
+      "birthdays": "Date of birth in this month",
+      "at_risk": "Last visit 14–30 days ago"
     },
     "segOption": "{name} — WhatsApp {wa} · e-mail {email}",
     "campConsentNote": "Only customers with marketing consent and a number / address for the channel are counted. Visits are matched by phone number.",

@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-01 (hosted DB migrated to 2350; D-057 mini pitches, D-058 affiliates; Phase 02 awaiting B-02)_
+_Last updated: 2026-12-01 (hosted DB migrated to 2460; D-057 mini pitches, D-058 affiliates, D-059 marketing; Phase 02 awaiting B-02)_
 
 | Phase | Status |
 |---|---|
@@ -17,6 +17,7 @@ _Last updated: 2026-12-01 (hosted DB migrated to 2350; D-057 mini pitches, D-058
 | D-053 — organizer MFA, member-only games, packages, guardians, migration-1300 record, driver.js pin | **IMPLEMENTED (2026-11-30)** — migration 1800 |
 | In-app notification centre | **IMPLEMENTED (2026-11-29)** — D-049, migration 1400. Bell + `/app/notifications` + preferences + REST. Email/WhatsApp delivery not built (provider authorization, Phase 07) |
 | Affiliates & commissions, partners, vouchers | **IMPLEMENTED on the DEMO organization (2026-12-01)** — D-058, migrations 2300–2350, nine pages under `/app/affiliates`; applied to the hosted DB and tested live page by page. Commission base / VAT to be confirmed by the accountant |
+| Marketing & communications — Gmail inbox, WhatsApp, campaigns, promotions, coupons, automations, retention | **IMPLEMENTED on the DEMO organization (2026-12-01)** — D-059, migrations 2400–2460, seven pages under `/app/marketing`; applied to the hosted DB and tested live page by page. No provider connected: messages are prepared + logged and open in the staff member's own app |
 | 03–11 | Otherwise not started. Execution order: IMPLEMENTATION_ROADMAP.md |
 
 ## Hosted database migrations (2026-11-30) — owner-authorized ("APPLY THEM ALL OF THEM")
@@ -47,6 +48,18 @@ on their own physical unit (`OUT-2`, same rules and prices as Outdoor 1); the ho
 B-02 still needs the signed layout, prices and VAT before a real import. The overview's Live Pitch Status is now a site map
 (dome with 3 pitches across | outdoor pitches | party area): live state per zone, countdowns, today's booking timeline with a
 now marker, booked share of today, and insights (pitches free now, Full Dome availability, booking ending soon, next arrival).
+
+## Marketing & communications (2026-12-01, D-059) — evidence
+- Pages (each built, deployed and tested on the live site before the next, EN/AR, phone width): WhatsApp desk, Gmail inbox
+  (email desk), coupons, promotions, campaigns (+ recipient list), automations, customer retention.
+- DB tests (`tests/db/marketing.test.ts`): message log links / isolation / automation key once; coupons (cap, minimum,
+  limits, validity, one per booking, void); promotions (engine uses promo price, clipping, overlap AW030, end restores the
+  normal price, results, foreign pitches refused); campaigns (consent-only audiences, one message per recipient, filled
+  text, results, close); automations (queue per rule, consent for marketing kinds, logged / skipped once, permissions);
+  retention (exclusive groups, repeat rate, cohorts, list permissions, at-risk audience).
+- Hosted DEMO data: 6 desk messages, coupons WELCOME20 / WINTER50 / COMEBACK15, promotion "DEMO Weekday morning happy hour"
+  (25 % off 08:00–16:00), campaign "DEMO Welcome offer for new customers" (2 logged), 5 automation rules (birthday off).
+  Live-test records were removed afterwards.
 
 ## Affiliates & commissions, partners, vouchers (2026-12-01, D-058) — evidence
 - Pages (each built, deployed and tested on the live site before the next): directory, commission rules, referral links,

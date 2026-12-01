@@ -253,6 +253,10 @@ describe("retention", () => {
     }
     const [s] = await q<Record<string, number>>(B.members.auditor!.id, sql`select * from app.retention_summary(${B.orgId}::uuid)`);
     expect(s).toMatchObject({ customers: 2, visited: 1, active: 0, at_risk: 1, lapsed: 0, never: 1, repeaters: 1 });
+    // the "at risk" campaign audience matches the retention group (consent required)
+    expect((await q<{ segment: string; customers: number }>(mg, sql`select * from app.segment_sizes(${B.orgId}::uuid, 'whatsapp')`)).find((x) => x.segment === "at_risk")!.customers).toBe(0);
+    await admin`update app.customers set marketing_consent = true, consent_at = now() where id = ${reg}`;
+    expect((await q<{ segment: string; customers: number }>(mg, sql`select * from app.segment_sizes(${B.orgId}::uuid, 'whatsapp')`)).find((x) => x.segment === "at_risk")!.customers).toBe(1);
     const cohorts = await q<{ size: number }>(mg, sql`select * from app.retention_cohorts(${B.orgId}::uuid)`);
     expect(cohorts.reduce((a, c) => a + c.size, 0)).toBe(1);
     const risk = await q<{ customer_id: string; visits_total: number }>(rc, sql`select * from app.retention_customers(${B.orgId}::uuid, 'at_risk')`);

@@ -162,8 +162,8 @@ export async function promotionTargets(actor: StaffActor) {
     loMinor: String(r.lo), hiMinor: String(r.hi) }));
 }
 
-export type Segment = "all" | "members" | "new" | "regulars" | "lapsed" | "birthdays";
-export const SEGMENTS: Segment[] = ["all", "members", "new", "regulars", "lapsed", "birthdays"];
+export type Segment = "all" | "members" | "new" | "regulars" | "at_risk" | "lapsed" | "birthdays";
+export const SEGMENTS: Segment[] = ["all", "members", "new", "regulars", "at_risk", "lapsed", "birthdays"];
 export interface CampaignRow {
   id: string; name: string; channel: "whatsapp" | "email"; segment: Segment; subject: string | null; body: string; couponId: string | null;
   couponCode: string | null; status: string; closedAt: string | null; createdAt: string; createdBy: string | null;
