@@ -27,7 +27,7 @@ Gap analysis: `docs/IMPLEMENTATION_GAP_MATRIX.md`.
 **Al Wasl Guide requirement (permanent):** every newly released module must ship with stable `data-tour` targets in `src/modules/guide/types.ts`, permission-gated tutorial definitions in `src/modules/guide/registry.ts` (`en`/`ar` parity), and non-mutating Playwright tour verification before its phase gate passes.
 Durations are deliberately not promised until team size is known.
 
-## Phase 00 — Repository audit, architecture & specification ✅ (awaiting approval)
+## Phase 00 — Repository audit, architecture & specification ✅ APPROVED 2026-11-28
 Deliverables: `CLAUDE.md`, `docs/*`, spikes. Gate: client approves decisions marked PROPOSED / NEEDS CLIENT.
 
 ## Phase 01 — Foundation (exact plan) — IMPLEMENTED 2026-11-28 (gate: see PROJECT_STATUS.md)
@@ -81,11 +81,11 @@ recurring preview/create, blocks, availability API, idempotency keys, booking RE
 AC: Phase 00 spike tests ported into the suite; race test ≥ 100 concurrent attempts with 0 overlaps; late-payment
 scenario handled; Asia/Dubai boundary tests; RLS tests. Gate: client confirms seeded facility configuration.
 
-## Phase 03 — Reception dashboard, CRM, memberships, academies
+## Phase 03 — Reception dashboard, CRM, memberships, academies — BUILT on the DEMO venue (D-045/046/048/052/053)
 Resource calendar (Realtime), quick-book, check-in, customer search/profiles/notes/tags/consents/guardians, memberships & packages, wallet (ledger-ready stub until Phase 04 posts), academy contracts & schedules.
 AC: reception walk-in flow ≤ 30 s in usability test with real staff; guardian/minor rules enforced.
 
-## Phase 04 — Financial engine, payments, invoices, refunds, reconciliation, POS
+## Phase 04 — Financial engine, payments, invoices, refunds, reconciliation, POS — BUILT on the DEMO venue without a provider (D-055, D-060); ledger postings, provider and accountant review pending
 Ledger, documents, sequences, VAT, cash sessions, POS, products/inventory basics, refunds/credit notes, approvals,
 gateway adapter (D-010 chosen provider, sandbox), reconciliation, exports.
 AC: ledger balance property tests; accountant review of postings ⚖; sandbox end-to-end payment + refund; cash close with variance approval.
@@ -94,11 +94,11 @@ AC: ledger balance property tests; accountant review of postings ⚖; sandbox en
 SEO site (en/ar), availability, checkout with holds + hosted payment, account (bookings, invoices, wallet, family), GA4 consent-gated.
 AC: E2E booking/payment/cancel in sandbox; Lighthouse ≥ 90 perf/a11y on mobile; legal pages approved ⚖.
 
-## Phase 06 — Football games, events, tournaments, organizer portal
-## Phase 07 — Gmail, WhatsApp, Resend, communications center (Trigger.dev adoption D-009)
-## Phase 08 — Affiliates, commissions, partners, vouchers (L0 manual flows for ENTERTAINER/Playo/Esaad/Fazaa)
-## Phase 09 — Al Wasl Intelligence, reporting, analytics
-## Phase 10 — Marketing automation, loyalty, retention, wallet passes, accounting sync
+## Phase 06 — Football games, events, tournaments, organizer portal — BUILT on the DEMO venue (D-050, D-051, D-061)
+## Phase 07 — Gmail, WhatsApp, Resend, communications center (Trigger.dev adoption D-009) — PARTLY: prepare + log desks (D-056, D-059); provider sending pending authorization
+## Phase 08 — Affiliates, commissions, partners, vouchers (L0 manual flows for ENTERTAINER/Playo/Esaad/Fazaa) — BUILT on the DEMO venue (D-058)
+## Phase 09 — Al Wasl Intelligence, reporting, analytics — PARTLY: revenue dashboard + financial reports (D-060); AI Intelligence not started
+## Phase 10 — Marketing automation, loyalty, retention, wallet passes, accounting sync — BUILT on the DEMO venue (D-056, D-059); wallet passes and accounting sync pending
 ## Phase 11 — Data migration, security hardening, performance, training, controlled launch
 Each of Phases 06–11 receives a full task/AC breakdown in a decision record at its start, based on the then-current state.
 Phase 11 gate: penetration test, restore drill, migration reconciliation sign-off, parallel run complete, written go-live authorization.

@@ -11,6 +11,12 @@ export async function generateMetadata() {
 
 // shortcut: blocker list mirrors docs/PROJECT_STATUS.md by hand; move to data when a status API exists.
 const BLOCKERS = ["b01", "b02", "b03", "b04", "b06", "b07"] as const;
+// Roadmap phases (docs/IMPLEMENTATION_ROADMAP.md) and their state — mirrors docs/PROJECT_STATUS.md by hand.
+const PHASES = [
+  ["00", "done"], ["01", "done"], ["02", "signoff"], ["03", "built"], ["04", "built"], ["05", "notStarted"],
+  ["06", "built"], ["07", "partial"], ["08", "built"], ["09", "partial"], ["10", "built"], ["11", "notStarted"],
+] as const;
+const PHASE_TONE = { done: "success", signoff: "info", built: "info", partial: "warning", notStarted: "neutral" } as const;
 
 /** Owner-only: phase readiness moved out of the sidebar (no phase badges there any more). */
 export default async function ReadinessPage() {
@@ -25,6 +31,23 @@ export default async function ReadinessPage() {
         <h1 className="text-[28px] font-semibold tracking-tight">{t("title")}</h1>
         <p className="text-muted-foreground">{t("body")}</p>
       </div>
+      <Panel className="grid gap-3 p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-base font-semibold">{t("phasesTitle")}</h2>
+          <span className="text-xs text-muted-foreground">{t("phasesSummary", { done: PHASES.filter(([, st]) => st !== "notStarted").length, total: PHASES.length })}</span>
+        </div>
+        <ul className="grid gap-2 text-sm md:grid-cols-2">
+          {PHASES.map(([n, st]) => (
+            <li key={n} className="grid gap-0.5 rounded-control border p-2.5">
+              <span className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-medium"><span className="me-1 font-mono text-xs text-muted-foreground" dir="ltr">{n}</span>{t(`phase${n}.name`)}</span>
+                <Badge tone={PHASE_TONE[st]} dot>{t(`phaseState.${st}`)}</Badge>
+              </span>
+              <span className="text-xs text-muted-foreground">{t(`phase${n}.note`)}</span>
+            </li>
+          ))}
+        </ul>
+      </Panel>
       <Panel className="grid gap-2 p-4">
         <h2 className="text-base font-semibold">{t("blockers")}</h2>
         <ul className="grid gap-1.5 text-sm">
@@ -44,7 +67,7 @@ export default async function ReadinessPage() {
               {s.items.map((i) => (
                 <li key={i.key} className="flex items-center justify-between gap-2">
                   <span>{tn(`items.${i.key}`)}</span>
-                  {i.status === "live" ? <Badge tone="success">Live</Badge> : <Badge>{t("phase", { phase: i.phase })}</Badge>}
+                  {i.status === "live" ? <Badge tone="success">{t("live")}</Badge> : <Badge>{t("phase", { phase: i.phase })}</Badge>}
                 </li>
               ))}
             </ul>

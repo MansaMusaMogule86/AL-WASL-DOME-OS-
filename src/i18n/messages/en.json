@@ -749,7 +749,65 @@
     "b03": "B-03 Written authorization to use the crest",
     "b04": "B-04 Payment provider",
     "b06": "B-06 Hosting region / PDPL",
-    "b07": "B-07 Accountant review"
+    "b07": "B-07 Accountant review",
+    "live": "Live",
+    "phasesTitle": "Roadmap phases",
+    "phasesSummary": "{done} of {total} phases built or started",
+    "phaseState": {
+      "done": "Done",
+      "signoff": "Built — awaiting sign-off",
+      "built": "Built (DEMO venue)",
+      "partial": "Partly built",
+      "notStarted": "Not started"
+    },
+    "phase00": {
+      "name": "Architecture & specification",
+      "note": "Approved (\"Go\", 28 Nov 2026)."
+    },
+    "phase01": {
+      "name": "Foundation",
+      "note": "Auth + MFA, roles & permissions, audit log, security, app shell — gate PASS."
+    },
+    "phase02": {
+      "name": "Facilities & booking engine",
+      "note": "Calendar, availability, pricing, 9 mini pitches. Sign-off waits for the confirmed facility layout (B-02)."
+    },
+    "phase03": {
+      "name": "Reception, CRM, memberships, academies",
+      "note": "Check-in, customers, memberships & cards, packages, guardians, academies — built on the DEMO venue."
+    },
+    "phase04": {
+      "name": "Finance",
+      "note": "Payments, invoices, refunds, POS, inventory, expenses, cash drawer, reconciliation. Pending: payment provider (B-04), ledger postings and accountant review (B-07)."
+    },
+    "phase05": {
+      "name": "Public website & customer booking",
+      "note": "Not started — no public site by design until this phase (D-047)."
+    },
+    "phase06": {
+      "name": "Games, events, tournaments, organizer portal",
+      "note": "Games, leagues, tournaments, events & ticketing, parties, organizer portal, service requests."
+    },
+    "phase07": {
+      "name": "Gmail, WhatsApp, communications",
+      "note": "Desks prepare and log messages. Pending: provider connection with written authorization (nothing is sent automatically)."
+    },
+    "phase08": {
+      "name": "Affiliates, partners, vouchers",
+      "note": "Directory, commission rules, referrals, ledger, two-person payouts, partners, vouchers."
+    },
+    "phase09": {
+      "name": "Intelligence & reporting",
+      "note": "Revenue dashboard and financial reports built. Pending: AI Wasl Intelligence."
+    },
+    "phase10": {
+      "name": "Marketing, loyalty, retention",
+      "note": "Campaigns, promotions, coupons, automations, retention, loyalty, credits. Pending: wallet passes, accounting sync."
+    },
+    "phase11": {
+      "name": "Data migration, hardening, launch",
+      "note": "Not started — needs real data, penetration test, training and written go-live authorization."
+    }
   },
   "executive": {
     "demoTitle": "Demonstration organization",
