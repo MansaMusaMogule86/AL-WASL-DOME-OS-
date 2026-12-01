@@ -112,7 +112,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
                 <TD className="text-end tabular-nums">{p.items}</TD>
                 <TD className="text-end font-semibold tabular-nums">{m(p.totalMinor, p.currency)}</TD>
                 <TD><Badge tone={PAYOUT_TONE[p.status] ?? "neutral"} dot>{t(`payoutStatuses.${p.status}`)}</Badge>
-                  {p.status === "draft" ? <span className="block text-xs text-muted-foreground">{p.firstApprovedBy ? t("approvalsOne") : t("approvalsNone")}</span> : null}
+                  {p.status === "draft" ? <span className="block text-xs text-muted-foreground">{p.firstApprovedAt ? t("approvalsOne") : t("approvalsNone")}</span> : null}
                   {p.status === "paid" && p.paidOn ? <span className="block text-xs text-muted-foreground">{fmtDate(p.paidOn, locale)}</span> : null}</TD>
               </TR>))}
             </TBody>

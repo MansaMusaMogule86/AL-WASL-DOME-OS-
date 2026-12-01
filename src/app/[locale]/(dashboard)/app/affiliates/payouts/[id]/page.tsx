@@ -55,9 +55,9 @@ export default async function PayoutPage({ params, searchParams }: { params: Pro
         <h2 className="font-medium">{t("approvals")}</h2>
         <ol className="grid gap-2 text-sm sm:grid-cols-3">
           <li className="rounded-control border p-2"><span className="block text-xs text-muted-foreground">{t("step1")}</span>
-            {p.firstApprovedBy ? <>{p.firstApprovedBy} · {fmtWhen(p.firstApprovedAt!, locale)}</> : t("waiting")}</li>
+            {p.firstApprovedAt ? <>{p.firstApprovedBy ?? t("approvedBySomeone")} · {fmtWhen(p.firstApprovedAt, locale)}</> : t("waiting")}</li>
           <li className="rounded-control border p-2"><span className="block text-xs text-muted-foreground">{t("step2")}</span>
-            {p.secondApprovedBy ? <>{p.secondApprovedBy} · {fmtWhen(p.secondApprovedAt!, locale)}</> : t("waiting")}</li>
+            {p.secondApprovedAt ? <>{p.secondApprovedBy ?? t("approvedBySomeone")} · {fmtWhen(p.secondApprovedAt, locale)}</> : t("waiting")}</li>
           <li className="rounded-control border p-2"><span className="block text-xs text-muted-foreground">{t("step3")}</span>
             {p.status === "paid" ? <>{fmtDate(p.paidOn!, locale)} · {t(`paidMethods.${p.paidMethod}`)}{p.paidReference ? ` · ${p.paidReference}` : ""}</> : t("waiting")}</li>
         </ol>
@@ -67,7 +67,7 @@ export default async function PayoutPage({ params, searchParams }: { params: Pro
             iApproved ? <p className="text-sm text-muted-foreground">{t("needsSomeoneElse")}</p> : (
               <AffiliateForm op="payout.approve" back={here} locale={locale}>
                 <input type="hidden" name="payoutId" value={p.id} />
-                <button type="submit" className={submitBtn}>{p.firstApprovedBy ? t("approveSecond") : t("approveFirst")}</button>
+                <button type="submit" className={submitBtn}>{p.firstApprovedAt ? t("approveSecond") : t("approveFirst")}</button>
               </AffiliateForm>
             )
           ) : null}

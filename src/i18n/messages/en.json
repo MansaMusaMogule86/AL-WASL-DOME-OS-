@@ -3332,6 +3332,7 @@
       "cash": "Cash",
       "cheque": "Cheque",
       "other": "Other"
-    }
+    },
+    "approvedBySomeone": "A staff member"
   }
 }

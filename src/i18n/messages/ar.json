@@ -3332,6 +3332,7 @@
       "cash": "نقداً",
       "cheque": "شيك",
       "other": "أخرى"
-    }
+    },
+    "approvedBySomeone": "أحد الموظفين"
   }
 }
