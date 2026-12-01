@@ -122,7 +122,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
               <TR key={p.id} className={p.status === "reversed" ? "opacity-60" : undefined}>
                 <TD><Link className="font-mono text-xs underline-offset-2 hover:underline" dir="ltr" href={`/${locale}/app/finance/payments/${p.id}`}>{p.receiptNumber}</Link></TD>
                 <TD className="whitespace-nowrap text-xs">{p.receivedOn}{p.staffName ? <span className="block text-muted-foreground">{p.staffName}</span> : null}</TD>
-                <TD>{p.payerName ?? "—"}<span className="block text-xs text-muted-foreground">{p.payerKind === "booking" ? <span dir="ltr">{p.bookingReference}</span> : t("academy")}</span></TD>
+                <TD>{p.payerName ?? (p.payerKind === "sale" ? t("walkIn") : "—")}<span className="block text-xs text-muted-foreground">{p.payerKind === "booking" ? <span dir="ltr">{p.bookingReference}</span> : p.payerKind === "sale" ? <span dir="ltr">{p.saleNumber}</span> : t("academy")}</span></TD>
                 <TD className="text-xs">{tb(`methods.${p.method}`)}{p.reference ? <span className="block text-muted-foreground" dir="ltr">{p.reference}</span> : null}</TD>
                 <TD className="text-end font-semibold tabular-nums">{fmt(p.amountMinor)}</TD>
                 <TD>{p.status === "reversed" ? <Badge tone="neutral">{t("reversed")}</Badge> : <Badge tone="success" dot>{t("recorded")}</Badge>}</TD>

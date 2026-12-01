@@ -64,8 +64,8 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
             <div><dt className="text-xs text-muted-foreground">{tb("received")}</dt><dd>{p.receivedOn}</dd></div>
             <div><dt className="text-xs text-muted-foreground">{tb("method")}</dt><dd>{tb(`methods.${p.method}`)}{p.reference ? <span dir="ltr"> · {p.reference}</span> : null}</dd></div>
             <div><dt className="text-xs text-muted-foreground">{t("payer")}</dt><dd>{p.payerName ?? "—"}{p.phone ? <span className="block text-xs text-muted-foreground" dir="ltr">{p.phone}</span> : null}</dd></div>
-            <div><dt className="text-xs text-muted-foreground">{p.payerKind === "booking" ? t("booking") : t("academy")}</dt>
-              <dd>{bal ? <><span className="font-mono" dir="ltr">{bal.reference}</span><span className="block text-xs text-muted-foreground">{locale === "ar" ? bal.resourceAr : bal.resourceEn} · {fmtWhen(bal.start, locale)}</span></> : "—"}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">{p.payerKind === "booking" ? t("booking") : p.payerKind === "sale" ? t("sale") : t("academy")}</dt>
+              <dd>{p.payerKind === "sale" ? <span className="font-mono" dir="ltr">{p.saleNumber}</span> : bal ? <><span className="font-mono" dir="ltr">{bal.reference}</span><span className="block text-xs text-muted-foreground">{locale === "ar" ? bal.resourceAr : bal.resourceEn} · {fmtWhen(bal.start, locale)}</span></> : "—"}</dd></div>
           </dl>
           <div className="flex items-baseline justify-between border-t pt-3">
             <span className="text-sm">{t("amountReceived")}</span>

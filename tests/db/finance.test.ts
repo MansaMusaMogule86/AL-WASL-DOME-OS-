@@ -138,3 +138,53 @@ describe("refunds", () => {
     expect(await q(rc, sql`update app.finance_settings set refund_approval_minor = 1, updated_by = ${rc}::uuid where organization_id = ${B.orgId}::uuid returning 1`)).toHaveLength(0);
   });
 });
+
+describe("products, stock and point of sale", () => {
+  it("catalogue, stock movements, sales with VAT-inclusive lines and a receipt, booking link, stock limits, void", async () => {
+    const B = await bookingOrg(["manager", "receptionist", "accountant", "operations", "marketing"]);
+    const rc = B.members.receptionist!.id, op = B.members.operations!.id, ac = B.members.accountant!.id;
+    await admin`update app.organization_settings set vat_registered = true where organization_id = ${B.orgId}`;
+    const product = (u: string, name: string, kind: string, price: number, track: boolean) => q<{ id: string }>(u, sql`insert into app.products
+      (organization_id, kind, name_en, price_minor, track_stock, reorder_level, created_by) values (${B.orgId}::uuid, ${kind}, ${name}, ${price}, ${track}, 5, ${u}::uuid) returning id`);
+    await expectSqlState(product(rc, "DEMO Water", "good", 500, true), "42501");      // reception sells but does not manage the catalogue
+    const [water] = await product(op, "DEMO Water 500ml", "good", 500, true);
+    const [ball] = await product(op, "DEMO Ball rental", "addon", 1500, false);
+    await expectSqlState(product(op, "demo water 500ml ", "good", 1, false), "23505");
+    await q(op, sql`select app.record_stock(${water!.id}::uuid, 10, 'purchase', 200, 'DEMO supplier')`);
+    await expectSqlState(q(op, sql`select app.record_stock(${water!.id}::uuid, -1, 'adjustment', null, '')`), "AW024");
+    await expectSqlState(q(op, sql`select app.record_stock(${ball!.id}::uuid, 5, 'purchase', null, null)`), "AW020");
+    await expectSqlState(q(op, sql`select app.record_stock(${water!.id}::uuid, -11, 'waste', null, null)`), "AW108");
+
+    const d = futureDate(31);
+    const bk = await book(rc, { resource: B.resources["PITCH-1"]!, start: at(d, "10:00"), end: at(d, "11:00") });
+    const ref = String((await admin`select reference from app.bookings where id = ${bk}`)[0]!.reference);
+    const sell = (u: string, items: [string, number][], booking: string | null = null) => q<{ id: string }>(u, sql`select app.create_pos_sale(${B.orgId}::uuid,
+      ${`{${items.map((x) => x[0]).join(",")}}`}::uuid[], ${`{${items.map((x) => x[1]).join(",")}}`}::int[], 'cash', ${booking}, null) as id`);
+    await expectSqlState(sell(op, [[water!.id, 1]]), "42501");
+    await expectSqlState(sell(rc, [[water!.id, 11]]), "AW108");
+    const [s1] = await sell(rc, [[water!.id, 3], [ball!.id, 2]], ref.toLowerCase());
+    const [sale] = await admin`select number, total_minor, vat_minor, booking_id from app.pos_sales where id = ${s1!.id}`;
+    expect(sale!.number).toMatch(/^POS-\d{4}-\d{5}$/);
+    expect([Number(sale!.total_minor), sale!.booking_id]).toEqual([4500, bk]);           // 3 × 5 + 2 × 15 = AED 45 incl. VAT
+    expect(Number(sale!.vat_minor)).toBe(71 + 143);                                       // per line: 15 → 0.71, 30 → 1.43
+    const [pay] = await admin`select receipt_number, amount_minor, sale_id, method from app.payments where sale_id = ${s1!.id}`;
+    expect([pay!.amount_minor, pay!.method]).toEqual(["4500", "cash"]);
+    expect((await admin`select price_total_minor from app.bookings where id = ${bk}`)[0]!.price_total_minor).toBe("20000");   // booking untouched
+    const onHand = async () => (await q<{ on_hand: number }>(rc, sql`select on_hand from app.product_stock where product_id = ${water!.id}::uuid`))[0]!.on_hand;
+    expect(await onHand()).toBe(7);
+    await expectSqlState(admin`update app.pos_sales set total_minor = 1 where id = ${s1!.id}`, "AW070");
+    await expectSqlState(admin`delete from app.stock_movements where sale_id = ${s1!.id}`, "AW070");
+
+    await expectSqlState(q(rc, sql`select app.void_pos_sale(${s1!.id}::uuid, 'DEMO wrong item')`), "42501");
+    await q(ac, sql`select app.void_pos_sale(${s1!.id}::uuid, 'DEMO wrong item')`);
+    expect(await onHand()).toBe(10);
+    expect((await admin`select status from app.payments where sale_id = ${s1!.id}`)[0]!.status).toBe("reversed");
+    await expectSqlState(q(ac, sql`select app.void_pos_sale(${s1!.id}::uuid, 'again')`), "AW020");
+    // an inactive product cannot be sold; other organizations see nothing
+    await q(op, sql`update app.products set active = false where id = ${ball!.id}::uuid`);
+    await expectSqlState(sell(rc, [[ball!.id, 1]]), "AW023");
+    const C = await bookingOrg(["receptionist"]);
+    expect(await q(C.members.receptionist!.id, sql`select id from app.products where id = ${water!.id}::uuid`)).toHaveLength(0);
+    await expectSqlState(q(C.members.receptionist!.id, sql`select app.create_pos_sale(${C.orgId}::uuid, ${`{${water!.id}}`}::uuid[], '{1}'::int[], 'cash', null, null)`), "AW023");
+  });
+});

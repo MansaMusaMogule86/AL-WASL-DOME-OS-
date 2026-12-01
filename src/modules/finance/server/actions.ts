@@ -32,6 +32,19 @@ const op = <S extends z.ZodType>(o: { permission: Permission; schema: S; run: (c
 const PAYMENTS = "app/finance/payments";
 const INVOICES = "app/finance/invoices";
 const REFUNDS = "app/finance/refunds";
+const list = (v: unknown) => (Array.isArray(v) ? v : v == null || v === "" ? [] : [v]);
+const price = z.preprocess((v) => v ?? "", z.string().trim()).transform((v, ctx) => {
+  try { const m = parseMajor(v, "AED").amountMinor; if (m < 0n) throw new Error("neg"); return m.toString(); }
+  catch { ctx.addIssue({ code: "custom", message: "money" }); return z.NEVER; }
+});
+const optPrice = z.preprocess((v) => v ?? "", z.string().trim()).transform((v, ctx) => {
+  if (v === "") return null;
+  try { const m = parseMajor(v, "AED").amountMinor; if (m < 0n) throw new Error("neg"); return m.toString(); }
+  catch { ctx.addIssue({ code: "custom", message: "money" }); return z.NEVER; }
+});
+const optRef = z.preprocess((v) => String(v ?? "").trim().toUpperCase(), z.union([z.literal(""), z.string().regex(/^BK-[0-9]{6}-[A-Z0-9]{5}$/)]))
+  .transform((v) => (v === "" ? null : v));
+const safeBack = (b: string) => (/^app\/finance\/(pos|addons|inventory)(\?[a-z=&]*)?$/.test(b) ? b : "app/finance/pos");
 const receipt = z.preprocess((v) => String(v ?? "").trim().toUpperCase(), z.string().regex(/^[A-Z0-9-]{1,12}-[0-9]{4}-[0-9]{5}$/));
 
 const OPS: Record<string, Op> = {
@@ -86,6 +99,49 @@ const OPS: Record<string, Op> = {
       on conflict (organization_id) do update set refund_approval_minor = excluded.refund_approval_minor, updated_by = excluded.updated_by
       returning organization_id`,
     ok: "saved", to: () => REFUNDS,
+  }),
+  "product.create": op({
+    permission: "inventory.manage",
+    schema: z.object({ kind: z.enum(["addon", "good"]), nameEn: z.string().trim().min(2).max(120), nameAr: optText(120), category: optText(60),
+      sku: z.preprocess((v) => String(v ?? "").trim().toUpperCase(), z.union([z.literal(""), z.string().regex(/^[A-Z0-9-]{2,24}$/)])).transform((v) => (v === "" ? null : v)),
+      price, trackStock: z.preprocess((v) => v === "on" || v === "1", z.boolean()),
+      reorderLevel: z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.number().int().min(0).max(100000).nullable()) }),
+    run: (c, d) => sql`insert into app.products (organization_id, kind, sku, name_en, name_ar, category, price_minor, track_stock, reorder_level, created_by)
+      values (${c.orgId}::uuid, ${d.kind}, ${d.sku}, ${d.nameEn}, ${d.nameAr}, ${d.category}, ${d.price}::bigint, ${d.kind === "good" && d.trackStock},
+              ${d.reorderLevel}::int, ${c.actor.userId}::uuid) returning id`,
+    ok: "productCreated", to: (_r, _d, b) => safeBack(b.split("?")[0]!),
+  }),
+  "product.update": op({
+    permission: "inventory.manage", schema: z.object({ productId: uuid, price: optPrice, active: z.enum(["", "0", "1"]).optional() }),
+    run: (c, d) => sql`update app.products set price_minor = coalesce(${d.price}::bigint, price_minor),
+      active = case ${d.active ?? ""} when '1' then true when '0' then false else active end
+      where id = ${d.productId}::uuid and organization_id = ${c.orgId}::uuid returning id`,
+    ok: "saved", to: (_r, _d, b) => safeBack(b.split("?")[0]!),
+  }),
+  "stock.record": op({
+    permission: "inventory.manage",
+    schema: z.object({ productId: uuid, reason: z.enum(["purchase", "adjustment", "return", "waste"]),
+      quantity: z.coerce.number().int().min(-100000).max(100000).refine((n) => n !== 0), unitCost: optPrice, note: optText(300) }),
+    run: (_c, d) => sql`select app.record_stock(${d.productId}::uuid, ${d.reason === "waste" ? -Math.abs(d.quantity) : d.quantity}::int, ${d.reason},
+      ${d.unitCost}::bigint, ${d.note}) as id`,
+    ok: "stockRecorded", to: () => "app/finance/inventory",
+  }),
+  "sale.create": op({
+    permission: "pos.sell",
+    schema: z.object({ product: z.preprocess(list, z.array(uuid).max(50)), quantity: z.preprocess(list, z.array(z.coerce.number().int().min(0).max(1000)).max(50)),
+      method: z.enum(["cash", "card_terminal", "bank_transfer", "other"]), booking: optRef, paymentRef: optText(120) })
+      .refine((d) => d.product.length === d.quantity.length),
+    run: (c, d) => {
+      const items = d.product.map((p, i) => [p, d.quantity[i] ?? 0] as const).filter(([, n]) => n > 0);
+      return sql`select app.create_pos_sale(${c.orgId}::uuid, ${`{${items.map((x) => x[0]).join(",")}}`}::uuid[],
+        ${`{${items.map((x) => x[1]).join(",")}}`}::int[], ${d.method}, ${d.booking}, ${d.paymentRef}) as id`;
+    },
+    ok: "saleRecorded", to: (_r, _d, b) => safeBack(b.split("?")[0]!),
+  }),
+  "sale.void": op({
+    permission: "invoices.issue", schema: z.object({ saleId: uuid, reason: z.string().trim().min(3).max(500) }),
+    run: (_c, d) => sql`select app.void_pos_sale(${d.saleId}::uuid, ${d.reason}) as id`,
+    ok: "saleVoided", to: (_r, _d, b) => safeBack(b.split("?")[0]!),
   }),
   "pay.reverse": op({
     permission: "invoices.issue", schema: z.object({ paymentId: uuid, reason: z.string().trim().min(3).max(500) }),

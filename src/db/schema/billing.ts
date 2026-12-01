@@ -67,6 +67,7 @@ export const payments = app.table("payments", {
   academyId: uuid("academy_id"),
   bookingId: uuid("booking_id"),
   customerId: uuid("customer_id"),
+  saleId: uuid("sale_id"),
   receiptNumber: text("receipt_number").notNull(),
   method: text("method").notNull(),
   amountMinor: money("amount_minor").notNull(),

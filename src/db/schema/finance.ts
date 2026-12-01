@@ -2,7 +2,7 @@
  * Drizzle mirror of the finance migrations (D-060, 2500+). SQL is the source of truth;
  * tests/db/schema-drift.test.ts fails on any divergence. All writes go through the SQL functions.
  */
-import { bigint, boolean, char, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, char, integer, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { app } from "./organizations";
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
@@ -34,4 +34,68 @@ export const refunds = app.table("refunds", {
   decidedAt: ts("decided_at"),
   decisionNote: text("decision_note"),
   isDemo: boolean("is_demo").notNull(),
+});
+
+export const products = app.table("products", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  kind: text("kind").notNull(),
+  sku: text("sku"),
+  nameEn: text("name_en").notNull(),
+  nameAr: text("name_ar"),
+  category: text("category"),
+  priceMinor: money("price_minor").notNull(),
+  currency: char("currency", { length: 3 }).notNull(),
+  trackStock: boolean("track_stock").notNull(),
+  reorderLevel: integer("reorder_level"),
+  active: boolean("active").notNull(),
+  isDemo: boolean("is_demo").notNull(),
+  createdBy: uuid("created_by"),
+  createdAt: ts("created_at").notNull(),
+  updatedAt: ts("updated_at").notNull(),
+});
+
+export const stockMovements = app.table("stock_movements", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  productId: uuid("product_id").notNull(),
+  quantity: integer("quantity").notNull(),
+  reason: text("reason").notNull(),
+  unitCostMinor: money("unit_cost_minor"),
+  saleId: uuid("sale_id"),
+  note: text("note"),
+  isDemo: boolean("is_demo").notNull(),
+  createdBy: uuid("created_by"),
+  createdAt: ts("created_at").notNull(),
+});
+
+export const posSales = app.table("pos_sales", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  number: text("number").notNull(),
+  bookingId: uuid("booking_id"),
+  customerId: uuid("customer_id"),
+  totalMinor: money("total_minor").notNull(),
+  vatMinor: money("vat_minor").notNull(),
+  currency: char("currency", { length: 3 }).notNull(),
+  status: text("status").notNull(),
+  voidReason: text("void_reason"),
+  voidedBy: uuid("voided_by"),
+  voidedAt: ts("voided_at"),
+  isDemo: boolean("is_demo").notNull(),
+  createdBy: uuid("created_by"),
+  createdAt: ts("created_at").notNull(),
+});
+
+export const posSaleLines = app.table("pos_sale_lines", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  saleId: uuid("sale_id").notNull(),
+  productId: uuid("product_id").notNull(),
+  description: text("description").notNull(),
+  quantity: integer("quantity").notNull(),
+  unitPriceMinor: money("unit_price_minor").notNull(),
+  vatRateBp: smallint("vat_rate_bp").notNull(),
+  totalMinor: money("total_minor").notNull(),
+  vatMinor: money("vat_minor").notNull(),
 });

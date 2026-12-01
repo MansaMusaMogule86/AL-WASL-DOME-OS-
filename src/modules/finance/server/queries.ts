@@ -14,21 +14,21 @@ const minor = (v: unknown) => String(v ?? 0);
 export interface PaymentRow {
   id: string; receiptNumber: string; method: string; amountMinor: string; currency: string; receivedOn: string; reference: string | null;
   notes: string | null; status: string; reversedReason: string | null; reversedAt: string | null; createdAt: string; staffName: string | null;
-  payerKind: "booking" | "academy"; payerName: string | null; bookingId: string | null; bookingReference: string | null; academyId: string | null;
+  payerKind: "booking" | "academy" | "sale"; saleNumber: string | null; payerName: string | null; bookingId: string | null; bookingReference: string | null; academyId: string | null;
   customerId: string | null; phone: string | null;
 }
 
 const paymentSelect = sql`
   select p.*, pr.full_name as staff_name, b.reference as booking_reference, b.contact_name, b.contact_phone, ac.name_en as academy_name,
-         cu.full_name as customer_name
-    from app.payments p
+         cu.full_name as customer_name, ps.number as sale_number
+    from app.payments p left join app.pos_sales ps on ps.id = p.sale_id
     left join app.bookings b on b.id = p.booking_id left join app.academies ac on ac.id = p.academy_id
     left join app.customers cu on cu.id = p.customer_id left join app.profiles pr on pr.id = p.created_by`;
 const toPayment = (p: Row): PaymentRow => ({
   id: String(p.id), receiptNumber: String(p.receipt_number), method: String(p.method), amountMinor: minor(p.amount_minor), currency: String(p.currency),
   receivedOn: String(day(p.received_on)), reference: str(p.reference), notes: str(p.notes), status: String(p.status), reversedReason: str(p.reversed_reason),
   reversedAt: p.reversed_at ? iso(p.reversed_at) : null, createdAt: iso(p.created_at), staffName: str(p.staff_name),
-  payerKind: p.booking_id ? "booking" : "academy", payerName: str(p.customer_name) ?? str(p.contact_name) ?? str(p.academy_name),
+  payerKind: p.booking_id ? "booking" : p.sale_id ? "sale" : "academy", saleNumber: str(p.sale_number), payerName: str(p.customer_name) ?? str(p.contact_name) ?? str(p.academy_name),
   bookingId: str(p.booking_id), bookingReference: str(p.booking_reference), academyId: str(p.academy_id), customerId: str(p.customer_id),
   phone: str(p.contact_phone),
 });
@@ -200,4 +200,62 @@ export async function refundablePayment(actor: StaffActor, receipt: string) {
      where p.organization_id = ${org(actor)} and p.receipt_number = ${receipt.toUpperCase()}`);
   return r ? { id: String(r.id), receiptNumber: String(r.receipt_number), amountMinor: minor(r.amount_minor), method: String(r.method),
     receivedOn: String(day(r.received_on)), status: String(r.status), bookingReference: str(r.booking_reference), payer: str(r.payer), leftMinor: minor(r.left_minor) } : null;
+}
+
+export interface ProductRow {
+  id: string; kind: "addon" | "good"; sku: string | null; nameEn: string; nameAr: string | null; category: string | null; priceMinor: string;
+  trackStock: boolean; reorderLevel: number | null; active: boolean; onHand: number; sold30: number; units30: number; revenue30Minor: string; lastCostMinor: string | null;
+}
+
+/** Products with stock on hand and 30-day sales (units and value, completed sales only). */
+export async function listProducts(actor: StaffActor, kind?: "addon" | "good") {
+  const rows = await run(actor, sql`
+    select p.*, coalesce(s.on_hand, 0) as on_hand, coalesce(s.sold_30, 0) as sold_30,
+           coalesce(x.units, 0) as units_30, coalesce(x.revenue, 0) as revenue_30,
+           (select m.unit_cost_minor from app.stock_movements m where m.product_id = p.id and m.reason = 'purchase' and m.unit_cost_minor is not null
+             order by m.created_at desc limit 1) as last_cost
+      from app.products p left join app.product_stock s on s.product_id = p.id
+      left join (select l.product_id, sum(l.quantity) units, sum(l.total_minor) revenue from app.pos_sale_lines l join app.pos_sales ps on ps.id = l.sale_id
+                  where ps.status = 'completed' and ps.created_at > now() - interval '30 days' group by l.product_id) x on x.product_id = p.id
+     where p.organization_id = ${org(actor)} ${kind ? sql`and p.kind = ${kind}` : sql``}
+     order by p.active desc, p.kind, lower(p.name_en)`);
+  return rows.map((r): ProductRow => ({ id: String(r.id), kind: r.kind as ProductRow["kind"], sku: str(r.sku), nameEn: String(r.name_en), nameAr: str(r.name_ar),
+    category: str(r.category), priceMinor: minor(r.price_minor), trackStock: Boolean(r.track_stock), reorderLevel: r.reorder_level == null ? null : Number(r.reorder_level),
+    active: Boolean(r.active), onHand: Number(r.on_hand), sold30: Number(r.sold_30), units30: Number(r.units_30), revenue30Minor: minor(r.revenue_30),
+    lastCostMinor: str(r.last_cost) }));
+}
+
+export async function stockMovements(actor: StaffActor, limit = 60) {
+  const rows = await run(actor, sql`
+    select m.*, p.name_en, p.name_ar, s.number as sale_number, pr.full_name as staff_name from app.stock_movements m join app.products p on p.id = m.product_id
+      left join app.pos_sales s on s.id = m.sale_id left join app.profiles pr on pr.id = m.created_by
+     where m.organization_id = ${org(actor)} order by m.created_at desc limit ${limit}`);
+  return rows.map((r) => ({ id: String(r.id), productEn: String(r.name_en), productAr: str(r.name_ar), quantity: Number(r.quantity), reason: String(r.reason),
+    unitCostMinor: str(r.unit_cost_minor), saleNumber: str(r.sale_number), note: str(r.note), at: iso(r.created_at), staffName: str(r.staff_name) }));
+}
+
+export interface SaleRow {
+  id: string; number: string; totalMinor: string; vatMinor: string; status: string; voidReason: string | null; at: string; staffName: string | null;
+  bookingReference: string | null; items: string; method: string | null; paymentId: string | null; receiptNumber: string | null;
+}
+export async function listSales(actor: StaffActor, f: { today?: boolean; bookingOnly?: boolean } = {}) {
+  const rows = await run(actor, sql`
+    select s.*, b.reference as booking_reference, pr.full_name as staff_name, p.id as payment_id, p.method, p.receipt_number,
+           (select string_agg(l.quantity || '× ' || l.description, ', ' order by l.description) from app.pos_sale_lines l where l.sale_id = s.id) as items
+      from app.pos_sales s left join app.bookings b on b.id = s.booking_id left join app.profiles pr on pr.id = s.created_by
+      left join app.payments p on p.sale_id = s.id
+     where s.organization_id = ${org(actor)}
+       ${f.today ? sql`and (s.created_at at time zone 'Asia/Dubai')::date = (now() at time zone 'Asia/Dubai')::date` : sql``}
+       ${f.bookingOnly ? sql`and s.booking_id is not null` : sql``}
+     order by s.created_at desc limit 100`);
+  return rows.map((r): SaleRow => ({ id: String(r.id), number: String(r.number), totalMinor: minor(r.total_minor), vatMinor: minor(r.vat_minor),
+    status: String(r.status), voidReason: str(r.void_reason), at: iso(r.created_at), staffName: str(r.staff_name), bookingReference: str(r.booking_reference),
+    items: String(r.items ?? ""), method: str(r.method), paymentId: str(r.payment_id), receiptNumber: str(r.receipt_number) }));
+}
+
+export async function salesToday(actor: StaffActor) {
+  const [r] = await run(actor, sql`
+    select count(*) filter (where status = 'completed')::int as n, coalesce(sum(total_minor) filter (where status = 'completed'), 0)::bigint as total
+      from app.pos_sales where organization_id = ${org(actor)} and (created_at at time zone 'Asia/Dubai')::date = (now() at time zone 'Asia/Dubai')::date`);
+  return { count: Number(r?.n ?? 0), totalMinor: minor(r?.total) };
 }
