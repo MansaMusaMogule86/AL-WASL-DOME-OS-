@@ -23,6 +23,8 @@ export const customers = app.table("customers", {
   createdBy: uuid("created_by"),
   createdAt: ts("created_at").notNull(),
   updatedAt: ts("updated_at").notNull(),
+  /** D-064: portal account linked to this CRM row. */
+  userId: uuid("user_id"),
 });
 
 export const membershipPlans = app.table("membership_plans", {

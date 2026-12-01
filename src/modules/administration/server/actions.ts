@@ -45,3 +45,56 @@ export async function saveSettingsAction(form: FormData) {
   }
   go(outcome); // redirect() throws, so it must stay outside the try/catch
 }
+
+const portalInput = z.object({
+  enabled: z.preprocess((v) => v === "on", z.boolean()),
+  bookingDays: z.coerce.number().int().min(1).max(90),
+  maxActive: z.coerce.number().int().min(1).max(20),
+  cancelHours: z.coerce.number().int().min(0).max(168),
+  welcomeEn: z.string().max(500).optional(),
+  welcomeAr: z.string().max(500).optional(),
+});
+
+/** D-064: customer portal switch and limits (organization.settings; audited). */
+export async function savePortalSettingsAction(form: FormData) {
+  const locale = localeField.parse(form.get("locale"));
+  const actor = await authorize(locale, "organization.settings");
+  const go = (status: string): never => {
+    revalidatePath(`/${locale}/app/settings`);
+    redirect(`/${locale}/app/settings?${status}`);
+  };
+  if (!(await checkRateLimit("mutation", actor.userId))) go("error=rateLimited");
+  const p = portalInput.safeParse(Object.fromEntries(form));
+  if (!p.success) go("error=validation");
+  const s = p.data!;
+  let outcome = "ok=saved";
+  try {
+    await asCurrentUser(actor.claims, (tx) => tx.execute(sql`select app.set_portal_settings(${actor.organization.organizationId}::uuid, ${s.enabled},
+      ${s.bookingDays}, ${s.maxActive}, ${s.cancelHours}, ${s.welcomeEn ?? null}, ${s.welcomeAr ?? null})`));
+  } catch {
+    outcome = "error=generic";
+  }
+  go(outcome);
+}
+
+/** D-064: which pitches customers may book online (facilities.manage; RLS re-checks, audited by the facilities trigger). */
+export async function saveOnlineResourcesAction(form: FormData) {
+  const locale = localeField.parse(form.get("locale"));
+  const actor = await authorize(locale, "facilities.manage");
+  const go = (status: string): never => {
+    revalidatePath(`/${locale}/app/settings`);
+    redirect(`/${locale}/app/settings?${status}`);
+  };
+  if (!(await checkRateLimit("mutation", actor.userId))) go("error=rateLimited");
+  const ids = form.getAll("online").map(String).filter((v) => /^[0-9a-f-]{36}$/.test(v));
+  let outcome = "ok=saved";
+  try {
+    await asCurrentUser(actor.claims, (tx) => tx.execute(sql`update app.facility_resources
+      set is_online_bookable = (id = any(${`{${ids.join(",")}}`}::uuid[]))
+      where organization_id = ${actor.organization.organizationId}::uuid
+        and is_online_bookable is distinct from (id = any(${`{${ids.join(",")}}`}::uuid[]))`));
+  } catch {
+    outcome = "error=generic";
+  }
+  go(outcome);
+}

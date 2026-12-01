@@ -140,6 +140,11 @@ export const requireStaff = cache(async (locale: Locale): Promise<StaffActor> =>
       const claims = await getVerifiedClaims();
       const memberships = claims ? await getMemberships(claims) : [];
       if (memberships.some((m) => m.roleKey === "organizer")) redirect(`/${locale}/organizer`);
+      // Customers (D-064) — and signed-in people without any membership while the customer portal is open — go to it.
+      if (claims && (memberships.some((m) => m.roleKey === "customer") || memberships.length === 0)) {
+        const open = (await asCurrentUser(claims, (tx) => tx.execute(sql`select 1 from app.portal_status() limit 1`))) as unknown as unknown[];
+        if (open.length > 0) redirect(`/${locale}/account`);
+      }
       redirect(`/${locale}/no-access`);
     }
     case "ok":

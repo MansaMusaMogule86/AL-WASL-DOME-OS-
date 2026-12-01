@@ -49,6 +49,6 @@ export function safeNextPath(next: string | null | undefined, locale: string): s
   if (!next || typeof next !== "string") return fallback;
   if (!next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return fallback;
   if (/[\u0000-\u001f]/.test(next)) return fallback;
-  if (!/^\/(en|ar)\/(app(\/|$|\?)|invite\/[A-Za-z0-9_-]{32,128}$)/.test(next)) return fallback;
+  if (!/^\/(en|ar)\/(app(\/|$|\?)|account(\/[a-z]+)?$|invite\/[A-Za-z0-9_-]{32,128}$)/.test(next)) return fallback;
   return next;
 }

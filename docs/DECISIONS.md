@@ -672,3 +672,20 @@ storage, audit) is unchanged.
   set OpenRouter's privacy settings (no prompt logging / training) — still open under D-016 (PDPL).
 - Transcripts are now stored in Chat Completions format (system prompt is not stored; it is sent fresh each turn).
 
+
+## D-064 — Phase 05 as a customer portal only (2026-12-01, owner)
+Owner choice: "Customer portal only" — D-047 stays (no public marketing / landing page; sign-in remains the entry).
+- Customers sign up at `/{locale}/sign-up` (Supabase Auth; the sign-in page links to it) and join a venue at
+  `/{locale}/account/join` (name + mobile). They become NON-staff members with the system role `customer` (no MFA)
+  linked 1:1 to a CRM row (`customers.user_id`). An existing CRM row is linked only by the account's **confirmed** e-mail;
+  a phone used by another customer is refused (AW111) — reception merges such cases.
+- Customers get no table grants. Everything is a SECURITY DEFINER `app.portal_*` function scoped to the caller's own row
+  (migration 2600): profile, memberships, packages, family, points, credit, bookings (matched by phone, the CRM
+  convention), invoices, availability, book, cancel.
+- Booking: only resources marked online-bookable (owner toggles them in Settings), online price rules, through
+  `create_booking_core` (channel `online`, exclusion constraint, idempotency key). Without online payments the booking is
+  confirmed and paid at the venue. Limits per venue in `portal_settings` (off by default): booking window, upcoming-booking
+  cap, online-cancellation notice; paid bookings are cancelled by reception (refunds). `get_availability` now wraps the
+  shared `app_private.availability_core`; customer cancellation uses `app_private.cancel_booking_core` (the same statements
+  as `transition_booking`).
+- Staff: Settings → "Customer portal" (organization.settings) and "Pitches customers can book online" (facilities.manage).

@@ -3,8 +3,9 @@ import { locale as rootLocale } from "next/root-params";
 import { Alert, Field, Input, PageHeader, Panel, Select } from "@/components/ui/primitives";
 import { isLocale } from "@/i18n/config";
 import { authorize } from "@/lib/auth/actor";
-import { saveSettingsAction } from "@/modules/administration/server/actions";
-import { getOrgSettings } from "@/modules/administration/server/queries";
+import { saveOnlineResourcesAction, savePortalSettingsAction, saveSettingsAction } from "@/modules/administration/server/actions";
+import { getOrgSettings, getPortalSettings, listResourcesForPortal } from "@/modules/administration/server/queries";
+import { can } from "@/lib/auth/actor";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("nav"))("items.settings") };
@@ -20,7 +21,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const actor = await authorize(locale, "organization.settings");
   const t = await getTranslations("admin");
   const sp = await searchParams;
-  const s = await getOrgSettings(actor);
+  const manageFacilities = can(actor, "facilities.manage");
+  const [s, portal, resources] = await Promise.all([getOrgSettings(actor), getPortalSettings(actor), manageFacilities ? listResourcesForPortal(actor) : Promise.resolve([])]);
+  const tp = await getTranslations("portalAdmin");
   const error = one(sp.error);
 
   return (
@@ -69,6 +72,43 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 </button>
               </div>
             </form>
+          </Panel>
+          <Panel className="grid gap-3 p-4" data-testid="portal-settings">
+            <div className="grid gap-0.5">
+              <h2 className="font-semibold">{tp("title")}</h2>
+              <p className="text-xs text-muted-foreground">{tp("subtitle", { resources: portal.onlineResources, accounts: portal.accounts })}</p>
+            </div>
+            <form action={savePortalSettingsAction} className="grid max-w-2xl gap-4 sm:grid-cols-2">
+              <input type="hidden" name="locale" value={locale} />
+              <label className="flex items-center gap-2 text-sm font-medium sm:col-span-2">
+                <input type="checkbox" name="enabled" defaultChecked={portal.enabled} className="size-4" /> {tp("enabled")}
+              </label>
+              <Field label={tp("bookingDays")} htmlFor="bookingDays"><Input id="bookingDays" name="bookingDays" type="number" min={1} max={90} defaultValue={portal.bookingDays} required /></Field>
+              <Field label={tp("maxActive")} htmlFor="maxActive"><Input id="maxActive" name="maxActive" type="number" min={1} max={20} defaultValue={portal.maxActive} required /></Field>
+              <Field label={tp("cancelHours")} htmlFor="cancelHours"><Input id="cancelHours" name="cancelHours" type="number" min={0} max={168} defaultValue={portal.cancelHours} required /></Field>
+              <span />
+              <Field label={tp("welcomeEn")} htmlFor="welcomeEn"><Input id="welcomeEn" name="welcomeEn" maxLength={500} defaultValue={portal.welcomeEn} /></Field>
+              <Field label={tp("welcomeAr")} htmlFor="welcomeAr"><Input id="welcomeAr" name="welcomeAr" maxLength={500} defaultValue={portal.welcomeAr} dir="rtl" /></Field>
+              <p className="text-xs text-muted-foreground sm:col-span-2">{tp("help")}</p>
+              <div className="sm:col-span-2">
+                <button type="submit" className="inline-flex h-9 items-center rounded-control bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-brand-hover">{tp("save")}</button>
+              </div>
+            </form>
+            {manageFacilities ? (
+              <form action={saveOnlineResourcesAction} className="grid gap-2 border-t pt-3">
+                <input type="hidden" name="locale" value={locale} />
+                <span className="text-sm font-medium">{tp("onlinePitches")}</span>
+                <div className="flex flex-wrap gap-2">
+                  {resources.map((r) => (
+                    <label key={r.id} className="flex items-center gap-2 rounded-control border px-3 py-1.5 text-sm">
+                      <input type="checkbox" name="online" value={r.id} defaultChecked={r.online} disabled={!r.active} className="size-4" />
+                      <span dir="auto">{locale === "ar" ? r.nameAr : r.nameEn}</span>
+                    </label>
+                  ))}
+                </div>
+                <div><button type="submit" className="inline-flex h-9 items-center rounded-control border px-4 text-sm font-medium hover:bg-muted">{tp("saveOnline")}</button></div>
+              </form>
+            ) : null}
           </Panel>
         </>
       )}

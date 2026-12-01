@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { locale as rootLocale } from "next/root-params";
 import { redirect } from "next/navigation";
@@ -22,6 +23,10 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <p className="text-sm text-muted-foreground">{t("workspaceSubtitle")}</p>
       </div>
       <SignInForm locale={locale} next={next} />
+      <p className="text-center text-sm text-muted-foreground">
+        {(await getTranslations("portal"))("customerPrompt")}{" "}
+        <Link href={`/${locale}/sign-up`} className="font-medium text-foreground underline" data-testid="customer-signup-link">{(await getTranslations("portal"))("createAccount")}</Link>
+      </p>
     </div>
   );
 }

@@ -67,6 +67,13 @@ const MAP: Record<string, ApiError> = {
   AW106: { status: 409, code: "AUTOMATION_NOT_DUE", title: "This automated message is no longer due." },
   AW105: { status: 422, code: "NOT_IN_AUDIENCE", title: "The customer is not in this campaign's audience or has no marketing consent." },
   AW104: { status: 422, code: "PROMOTION_NO_PRICES", title: "The promotion does not overlap any price of the chosen pitches." },
+  // Customer portal (migration 2600)
+  AW111: { status: 409, code: "PHONE_TAKEN", title: "This phone number is already registered; contact reception." },
+  AW112: { status: 409, code: "STAFF_CANNOT_JOIN", title: "Staff and partner accounts cannot join as customers." },
+  AW113: { status: 409, code: "PHONE_LOCKED", title: "Upcoming bookings use the current phone number." },
+  AW114: { status: 422, code: "OUTSIDE_BOOKING_WINDOW", title: "This date is outside the online booking window." },
+  AW115: { status: 409, code: "TOO_MANY_BOOKINGS", title: "The limit of upcoming online bookings is reached." },
+  AW116: { status: 409, code: "TOO_LATE_TO_CANCEL", title: "This booking can no longer be cancelled online." },
   "22023": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
   "22P02": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
 };

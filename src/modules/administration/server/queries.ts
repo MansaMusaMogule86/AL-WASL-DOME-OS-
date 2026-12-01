@@ -102,3 +102,22 @@ export async function facilityReport(actor: StaffActor, fromIso: string, toIso: 
     checkedIn: Number(r.checked_in), noShow: Number(r.no_show), cancelled: Number(r.cancelled), bookedMinor: String(r.booked),
   }));
 }
+
+/** D-064: customer portal settings (defaults when never saved). */
+export async function getPortalSettings(actor: StaffActor) {
+  const rows = (await asCurrentUser(actor.claims, (tx) => tx.execute(sql`select enabled, booking_days, max_active, cancel_hours, welcome_en, welcome_ar,
+      (select count(*)::int from app.facility_resources r where r.organization_id = ${actor.organization.organizationId}::uuid and r.is_online_bookable and r.status = 'active') as online_resources,
+      (select count(*)::int from app.customers c where c.organization_id = ${actor.organization.organizationId}::uuid and c.user_id is not null) as accounts
+    from (select 1) x left join app.portal_settings s on s.organization_id = ${actor.organization.organizationId}::uuid`))) as unknown as Record<string, unknown>[];
+  const r = rows[0] ?? {};
+  return { enabled: Boolean(r.enabled), bookingDays: Number(r.booking_days ?? 14), maxActive: Number(r.max_active ?? 3), cancelHours: Number(r.cancel_hours ?? 24),
+    welcomeEn: (r.welcome_en as string | null) ?? "", welcomeAr: (r.welcome_ar as string | null) ?? "", onlineResources: Number(r.online_resources ?? 0), accounts: Number(r.accounts ?? 0) };
+}
+
+export async function listResourcesForPortal(actor: StaffActor) {
+  const rows = (await asCurrentUser(actor.claims, (tx) => tx.execute(sql`select r.id, r.code, r.name_en, r.name_ar, r.is_online_bookable, r.status
+      from app.facility_resources r join app.facilities f on f.id = r.facility_id
+     where r.organization_id = ${actor.organization.organizationId}::uuid and f.archived_at is null
+     order by f.display_order, r.code`))) as unknown as Record<string, unknown>[];
+  return rows.map((r) => ({ id: String(r.id), code: String(r.code), nameEn: String(r.name_en), nameAr: String(r.name_ar), online: Boolean(r.is_online_bookable), active: r.status === "active" }));
+}
