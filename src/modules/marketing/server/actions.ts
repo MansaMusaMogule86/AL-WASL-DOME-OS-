@@ -110,7 +110,7 @@ const OPS: Record<string, Op> = {
     run: (c, d) => sql`insert into app.campaigns (organization_id, name, channel, segment, subject, body, coupon_id, created_by)
       values (${c.orgId}::uuid, ${d.name}, ${d.channel}, ${d.segment}, ${d.channel === "email" ? d.subject : null}, ${d.body}, ${d.couponId}::uuid,
               ${c.actor.userId}::uuid) returning id`,
-    ok: "campaignCreated", to: (r) => `${CAMPAIGNS}/${String(r?.id)}`,
+    ok: "campaignCreated", to: (r) => `${CAMPAIGNS}/${String(r?.id)}`,   // also used by the retention page's win-back button
   }),
   "campaign.send": op({
     permission: "marketing.manage", schema: z.object({ campaignId: uuid, customerId: uuid }),

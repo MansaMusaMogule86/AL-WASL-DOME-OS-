@@ -3803,6 +3803,42 @@
       "win_back": "We miss you at {venue}, {first_name}! Come back this week — use code {code}.",
       "birthday": "Happy birthday {first_name}! A treat from {venue}: code {code}."
     },
-    "autoFootnote": "Service messages (reminders, membership notices) go to the booking or member phone. Marketing messages only go to customers who agreed to marketing. Every logged or skipped message is recorded."
+    "autoFootnote": "Service messages (reminders, membership notices) go to the booking or member phone. Marketing messages only go to customers who agreed to marketing. Every logged or skipped message is recorded.",
+    "retTitle": "Customer retention",
+    "retSubtitle": "Who keeps coming back, who is slipping away — and one click to win them back.",
+    "retCustomers": "Customers",
+    "retRepeat": "Repeat rate",
+    "retSpend90": "Spend (90 days)",
+    "retGroups": "Customer groups",
+    "retGroup": {
+      "at_risk": "At risk",
+      "lapsed": "Lapsed",
+      "active": "Active",
+      "never": "Never played",
+      "top": "Top customers"
+    },
+    "retHint": {
+      "at_risk": "Last visit 14–30 days ago — a nudge now usually brings them back.",
+      "lapsed": "No visit for 30+ days.",
+      "active": "Played in the last 14 days.",
+      "never": "In the customer list but no booking matched yet.",
+      "top": "Highest total spend."
+    },
+    "retWinBack": "Start win-back campaign",
+    "retWinBackName": "Win-back — {group}",
+    "retNoList": "Customer names are visible to staff with customer access.",
+    "retEmpty": "Nobody in this group.",
+    "retVisits": "Visits",
+    "retVisits90": "Last 90 days",
+    "retLast": "Last visit",
+    "retSpend": "Total spend",
+    "retMessage": "Message",
+    "retCohorts": "Monthly cohorts — did new players come back?",
+    "retNoCohorts": "No visits in the last 6 months yet.",
+    "retFirstVisit": "First visit",
+    "retNew": "New players",
+    "retMonth": "Month +{n}",
+    "retFootnote": "Visits are bookings (confirmed, checked in or completed) whose phone matches a customer. Win-back campaigns go only to customers who agreed to marketing.",
+    "retWinBackBody": "Hi {first_name}, we miss you at {venue}! Your pitch is waiting — book this week and bring the team."
   }
 }

@@ -232,3 +232,33 @@ describe("automations", () => {
     expect((await q(rc, sql`select * from app.automation_queue(${B.orgId}::uuid)`)).map((x) => x.kind)).toEqual(["membership_expiring"]);
   });
 });
+
+describe("retention", () => {
+  it("groups, repeat rate and cohorts from visits; lists need customer access", async () => {
+    const B = await bookingOrg(["manager", "receptionist", "marketing", "operations", "auditor"]);
+    const rc = B.members.receptionist!.id, mg = B.members.manager!.id;
+    const mkc = async (name: string, phone: string) => (await admin`insert into app.customers (organization_id, full_name, phone, created_by)
+      values (${B.orgId}, ${name}, ${phone}, ${mg}) returning id`)[0]!.id as string;
+    const reg = await mkc("DEMO Regular Rami", "+971500000000");    // fixture booking phone
+    await mkc("DEMO Never Nadia", "+971503330000");
+    // three past visits for Rami: 60, 40 and 20 days ago ⇒ at risk (last visit 14–30 days ago)
+    for (const [i, ago] of [[0, 60], [1, 40], [2, 20]] as const) {
+      const id = await book(rc, { resource: B.resources[["PITCH-1", "PITCH-2", "PITCH-3"][i]!]!, start: at(futureDate(27), "10:00"), end: at(futureDate(27), "11:00") });
+      await admin.begin(async (tx) => {
+        await tx`set local session_replication_role = replica`;
+        const p = tx`tstzrange(now() - ${`${ago} days`}::interval, now() - ${`${ago} days`}::interval + interval '1 hour')`;
+        await tx`update app.booking_resource_allocations set period = ${p} where booking_id = ${id}`;
+        await tx`update app.bookings set period = ${p}, status = 'completed' where id = ${id}`;
+      });
+    }
+    const [s] = await q<Record<string, number>>(B.members.auditor!.id, sql`select * from app.retention_summary(${B.orgId}::uuid)`);
+    expect(s).toMatchObject({ customers: 2, visited: 1, active: 0, at_risk: 1, lapsed: 0, never: 1, repeaters: 1 });
+    const cohorts = await q<{ size: number }>(mg, sql`select * from app.retention_cohorts(${B.orgId}::uuid)`);
+    expect(cohorts.reduce((a, c) => a + c.size, 0)).toBe(1);
+    const risk = await q<{ customer_id: string; visits_total: number }>(rc, sql`select * from app.retention_customers(${B.orgId}::uuid, 'at_risk')`);
+    expect(risk.map((r) => [r.customer_id, r.visits_total])).toEqual([[reg, 3]]);
+    await expectSqlState(q(B.members.operations!.id, sql`select * from app.retention_summary(${B.orgId}::uuid)`), "42501");
+    await expectSqlState(q(B.members.marketing!.id, sql`select * from app.retention_customers(${B.orgId}::uuid, 'bogus')`), "22023");
+    expect(await q(B.members.marketing!.id, sql`select * from app.retention_customers(${B.orgId}::uuid, 'never')`)).toHaveLength(1);
+  });
+});

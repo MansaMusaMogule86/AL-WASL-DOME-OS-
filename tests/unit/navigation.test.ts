@@ -61,7 +61,7 @@ describe("navigation registry (D-041)", () => {
   const BILLING_LIVE = ["academyBalances", "academyInvoices"];
   // Communications desk (D-056): communications.read — every staff role except marketing.
   const COMMS_LIVE = ["academyComms", "inbox", "whatsapp"];
-  const MARKETING_LIVE = ["automations", "campaigns", "coupons", "promotions"];
+  const MARKETING_LIVE = ["automations", "campaigns", "coupons", "promotions", "retention"];
   const AFFILIATES_LIVE = ["affiliateOverview", "affiliateDirectory", "affiliatePerformance", "partners", "commissionLedger", "commissionRules", "payouts", "referrals", "vouchers"];
 
   it("receptionist sees only permitted live modules and no planned items", () => {

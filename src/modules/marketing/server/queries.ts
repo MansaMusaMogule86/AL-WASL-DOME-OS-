@@ -229,3 +229,24 @@ export async function automationMessage(actor: StaffActor, id: string) {
   const [r] = await run(actor, sql`select * from app.automation_message(${org(actor)}, ${id}::uuid)`);
   return r ? { phone: String(r.phone), body: String(r.body), name: str(r.contact_name) } : null;
 }
+
+export type RetentionGroup = "at_risk" | "lapsed" | "active" | "never" | "top";
+export const RETENTION_GROUPS: RetentionGroup[] = ["at_risk", "lapsed", "active", "never", "top"];
+
+export async function retentionSummary(actor: StaffActor) {
+  const [s] = await run(actor, sql`select * from app.retention_summary(${org(actor)})`);
+  const n = (k: string) => Number(s?.[k] ?? 0);
+  return { customers: n("customers"), visited: n("visited"), active: n("active"), atRisk: n("at_risk"), lapsed: n("lapsed"), never: n("never"),
+    repeaters: n("repeaters"), visits90: n("visits_90"), spend90Minor: String(s?.spend_90_minor ?? 0) };
+}
+
+export async function retentionCohorts(actor: StaffActor) {
+  const rows = await run(actor, sql`select * from app.retention_cohorts(${org(actor)})`);
+  return rows.map((r) => ({ month: String(r.cohort).slice(0, 7), size: Number(r.size), m1: Number(r.m1), m2: Number(r.m2), m3: Number(r.m3) }));
+}
+
+export async function retentionCustomers(actor: StaffActor, group: RetentionGroup) {
+  const rows = await run(actor, sql`select * from app.retention_customers(${org(actor)}, ${group})`);
+  return rows.map((r) => ({ id: String(r.customer_id), name: String(r.full_name), phone: str(r.phone), consent: Boolean(r.marketing_consent),
+    visits: Number(r.visits_total), visits90: Number(r.visits_90), lastVisit: r.last_visit ? iso(r.last_visit) : null, spendMinor: String(r.spend_minor) }));
+}
