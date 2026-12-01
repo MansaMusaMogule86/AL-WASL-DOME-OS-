@@ -114,7 +114,8 @@
       "academySettings": "Academy settings",
       "ticketing": "Event ticketing",
       "affiliatePerformance": "Performance analytics",
-      "readiness": "System readiness"
+      "readiness": "System readiness",
+      "serviceRequests": "Service requests"
     },
     "plannedTitle": "Planned — Phase {phase}. Not available yet.",
     "notAvailable": "Not available yet",
@@ -1908,7 +1909,12 @@
       "expenseVoided": "Expense voided.",
       "drawerOpened": "Drawer opened.",
       "drawerClosed": "Drawer closed — see the result below.",
-      "drawerApproved": "Variance approved; session closed."
+      "drawerApproved": "Variance approved; session closed.",
+      "requestRecorded": "Request added.",
+      "requestUpdated": "Request updated.",
+      "requestCharged": "Charged — receipt issued.",
+      "extraRequested": "Request sent to the venue.",
+      "extraCancelled": "Request cancelled."
     },
     "errors": {
       "generic": "Something went wrong. Nothing was changed.",
@@ -1969,7 +1975,8 @@
       "automationNotDue": "This message is no longer due (already sent, skipped or out of date).",
       "paymentHasRefunds": "This payment has refunds, so it cannot be reversed.",
       "notEnoughStock": "There is not enough stock for this sale.",
-      "saleNotToday": "Only today's sales can be voided — refund older sales instead."
+      "saleNotToday": "Only today's sales can be voided — refund older sales instead.",
+      "tooLateToRequest": "This item needs more notice before the start."
     },
     "reservations": {
       "title": "Reservations",
@@ -2705,7 +2712,11 @@
       "approved": "Approved",
       "rejected": "Rejected",
       "withdrawn": "Withdrawn"
-    }
+    },
+    "extrasTitle": "Extras for this game",
+    "extrasNone": "No extras requested.",
+    "extrasAdd": "Request",
+    "extrasHint": "The venue confirms each request (and its price) — you will see the answer here."
   },
   "customers": {
     "title": "Customers",
@@ -4214,5 +4225,96 @@
       "expenses": "Expenses"
     },
     "exportNote": "Each CSV covers the month shown; amounts are in fils (1 AED = 100 fils). Every export is recorded in the audit log."
+  },
+  "services": {
+    "title": "Service requests",
+    "subtitle": "Everything guests, customers and organizers ask for with a party, event, game or booking — drinks, speakers, DJ, decorations, cake… — in one queue.",
+    "toConfirm": "Waiting for an answer",
+    "toDeliver": "Confirmed, to prepare",
+    "today": "Needed today",
+    "toCharge": "To charge",
+    "add": "Add a request",
+    "for": "For",
+    "orBooking": "…or a booking reference",
+    "orBookingHint": "For a plain booking (not a party / event / game)",
+    "noTargets": "No upcoming parties, events or games",
+    "item": "Item",
+    "otherItem": "Something else (type it below)",
+    "otherName": "Other item",
+    "otherHint": "Only if it is not in the list",
+    "qty": "Quantity",
+    "notes": "Notes",
+    "notesPh": "e.g. ready by 5 pm, blue and white balloons",
+    "addButton": "Add request",
+    "queue": "Requests",
+    "view": {
+      "open": "Open",
+      "upcoming": "Upcoming",
+      "all": "All"
+    },
+    "none": "No requests.",
+    "listCaption": "Service requests",
+    "when": "Needed",
+    "price": "Price",
+    "status": {
+      "requested": "Requested",
+      "confirmed": "Confirmed",
+      "declined": "Declined",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "actions": "Actions",
+    "kind": {
+      "party": "Party",
+      "event": "Event",
+      "game": "Game",
+      "booking": "Booking"
+    },
+    "byOrganizer": "by the organizer",
+    "byStaff": "recorded by staff",
+    "each": "{price} each",
+    "toQuote": "to quote",
+    "charged": "charged {n}",
+    "confirm": "Confirm",
+    "unitPrice": "Price each (AED)",
+    "deliver": "Mark delivered",
+    "charge": "Charge",
+    "chargeNow": "Charge {amount}",
+    "declineOrCancel": "Decline / cancel",
+    "what": "Action",
+    "decline": "Decline",
+    "cancel": "Cancel",
+    "reasonHint": "Required to decline",
+    "save": "Save",
+    "catalogue": "What can be requested",
+    "noCatalogue": "Nothing yet — add the items guests can ask for below.",
+    "category": "Category",
+    "notice": "Notice",
+    "requests30": "Asked (30 days)",
+    "hide": "Hide",
+    "show": "Show",
+    "newItem": "New requestable item",
+    "nameEn": "Name (English)",
+    "nameAr": "Name (Arabic)",
+    "namePh": "Bluetooth speaker",
+    "type": "Type",
+    "itemKind": {
+      "service": "Service",
+      "addon": "Rental / add-on",
+      "good": "Product"
+    },
+    "categoryPh": "Sound, Decoration, Food & drinks…",
+    "priceAed": "Price each incl. VAT (AED)",
+    "priceHint": "Leave empty if \"price on request\"",
+    "noticeLabel": "Notice (hours)",
+    "noticeHint": "How long before the start it must be requested",
+    "description": "Description",
+    "onRequestLabel": "Price on request (quote each time)",
+    "createItem": "Add item",
+    "onRequest": "on request",
+    "noticeH": "{h} h notice",
+    "footnote": "Requests never change the booking's own price. A confirmed request with a price is charged once as a sale linked to the booking (receipt in Payments). Organizers can request catalogue items for their own games in the organizer portal.",
+    "panelTitle": "Requests for this {kind}",
+    "openAll": "All service requests"
   }
 }

@@ -28,6 +28,18 @@ const op = <S extends z.ZodType>(x: { schema: S; run: (o: OrganizerActor, d: z.o
   x as unknown as Op;
 
 const OPS: Record<string, Op> = {
+  "extra.request": op({
+    schema: z.object({ gameId: uuid, productId: uuid, quantity: z.coerce.number().int().min(1).max(100),
+      notes: z.preprocess((v) => v ?? "", z.string().trim().max(1000)).transform((v) => (v === "" ? null : v)) }),
+    run: (o, d) => sql`select app.request_service(${o.organization.organizationId}::uuid, 'game', ${d.gameId}::uuid, ${d.productId}::uuid, null,
+      ${d.quantity}::int, ${d.notes})`,
+    ok: "extraRequested", to: (d) => `organizer/games/${d.gameId}`,
+  }),
+  "extra.cancel": op({
+    schema: z.object({ gameId: uuid, requestId: uuid }),
+    run: (_o, d) => sql`select app.update_service_request(${d.requestId}::uuid, 'cancelled', null, null)`,
+    ok: "extraCancelled", to: (d) => `organizer/games/${d.gameId}`,
+  }),
   "request.create": op({
     schema: z.object({ resourceId: uuid, date, startTime: hhmm, endTime: hhmm, title: z.string().trim().min(2).max(120),
       format: z.enum(["5v5", "6v6", "7v7", "9v9", "other"]), capacity: z.coerce.number().int().min(2).max(40), fee: optMoney,

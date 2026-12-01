@@ -9,6 +9,9 @@ import { dangerBtn, ResourceSelect, SportsForm, SportsStatus, smallBtn, submitBt
 import { Alert, Field, PageHeader, Panel, Select, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
 import { isLocale } from "@/i18n/config";
 import { authorize, can } from "@/lib/auth/actor";
+import { RequestForm } from "@/components/services/request-form";
+import { RequestList } from "@/components/services/request-list";
+import { listServiceRequests, requestCatalogue } from "@/modules/services/server/queries";
 import { getEvent, resourceOptions } from "@/modules/sports/server/queries";
 
 export async function generateMetadata() {
@@ -31,6 +34,8 @@ export default async function EventPage({ params, searchParams }: { params: Prom
   const resources = manage ? await resourceOptions(actor) : [];
   const issuedCodes = one(sp.codes).split(",").filter((c) => /^TK-[A-Z0-9]{8}$/.test(c));
   const issued = e.tickets.filter((x) => x.status !== "void").length;
+  const tsv = await getTranslations("services");
+  const [extras, catalogue] = await Promise.all([listServiceRequests(actor, { target: { kind: "event", id: e.id } }), open ? requestCatalogue(actor) : Promise.resolve([])]);
 
   const transition = (to: string, label: string, reason = false) => (
     <SportsForm op="event.transition" back={back} locale={locale} className="flex items-end gap-2">
@@ -170,6 +175,17 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           )}
         </Panel>
       ) : null}
+
+      <Panel>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b p-3">
+          <h2 className="font-medium">{tsv("panelTitle", { kind: tsv("kind.event") })}</h2>
+          <Link className="text-sm underline-offset-2 hover:underline" href={`/${locale}/app/requests`}>{tsv("openAll")}</Link>
+        </div>
+        <RequestList rows={extras} locale={locale} back={back} showTarget={false}
+          canDecide={can(actor, "bookings.modify") || can(actor, "sports.manage")} canCharge={can(actor, "pos.sell")} />
+        {open && (can(actor, "bookings.create") || can(actor, "sports.manage")) ? (
+          <div className="border-t"><RequestForm locale={locale} back={back} catalogue={catalogue} target={`event:${e.id}`} /></div>) : null}
+      </Panel>
 
       {manage ? (
         <Panel className="flex flex-wrap items-end gap-4 p-4">

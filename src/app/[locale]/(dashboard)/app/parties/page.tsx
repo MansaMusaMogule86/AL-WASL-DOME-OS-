@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { locale as rootLocale } from "next/root-params";
 import { Amount, BookingNotice, one, type Search } from "@/components/bookings/ops-ui";
@@ -7,6 +8,9 @@ import { dangerBtn, formGrid, ResourceSelect, SportsForm, SportsStatus, smallBtn
 import { Field, PageHeader, Panel, Select, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
 import { isLocale } from "@/i18n/config";
 import { authorize, can } from "@/lib/auth/actor";
+import { RequestForm } from "@/components/services/request-form";
+import { RequestList } from "@/components/services/request-list";
+import { listServiceRequests, requestCatalogue, requestCounts } from "@/modules/services/server/queries";
 import { businessDateOf } from "@/lib/dates";
 import { listPackages, listParties, resourceOptions } from "@/modules/sports/server/queries";
 
@@ -25,6 +29,11 @@ export default async function PartiesPage({ searchParams }: { searchParams: Prom
   const [packages, parties, resources] = await Promise.all([listPackages(actor), listParties(actor, when), manage ? resourceOptions(actor) : []]);
   const active = packages.filter((p) => p.active);
   // The party area first in the picker (it is a resource like any other; staff may still choose another space).
+  const counts = await requestCounts(actor, "party", parties.map((p) => p.id));
+  const picked = parties.find((p) => p.id === one(sp.party));
+  const tsv = await getTranslations("services");
+  const [extras, catalogue] = picked ? await Promise.all([listServiceRequests(actor, { target: { kind: "party", id: picked.id } }), requestCatalogue(actor)]) : [[], []];
+  const back = `app/parties?party=${picked?.id ?? ""}${when === "past" ? "&when=past" : ""}`;
   const sorted = [...resources].sort((a, b) => Number(/party/i.test(b.nameEn)) - Number(/party/i.test(a.nameEn)));
 
   return (
@@ -58,6 +67,19 @@ export default async function PartiesPage({ searchParams }: { searchParams: Prom
         </Panel>
       ) : null}
 
+      {picked ? (
+        <Panel>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b p-3">
+            <h2 className="font-medium">{tsv("panelTitle", { kind: tsv("kind.party") })} — {picked.host}</h2>
+            <Link className={smallBtn} href={`/${locale}/app/parties${when === "past" ? "?when=past" : ""}`}>✕</Link>
+          </div>
+          <RequestList rows={extras} locale={locale} back={back} showTarget={false}
+            canDecide={can(actor, "bookings.modify") || manage} canCharge={can(actor, "pos.sell")} />
+          {(can(actor, "bookings.create") || manage) && picked.status === "confirmed" ? (
+            <div className="border-t"><RequestForm locale={locale} back={back} catalogue={catalogue} target={`party:${picked.id}`} /></div>) : null}
+        </Panel>
+      ) : null}
+
       <Panel>
         <div className="border-b p-3">
           <Tabs current={when} items={[
@@ -76,7 +98,9 @@ export default async function PartiesPage({ searchParams }: { searchParams: Prom
                   <TD>{p.host} {p.phone ? <span dir="ltr" className="block text-xs text-muted-foreground">{p.phone}</span> : null}</TD>
                   <TD>{p.celebrant ?? "—"}{p.age ? ` (${p.age})` : ""}</TD>
                   <TD className="tabular-nums">{p.guests}</TD>
-                  <TD>{(locale === "ar" ? p.packageAr ?? p.packageEn : p.packageEn) ?? "—"}</TD>
+                  <TD>{(locale === "ar" ? p.packageAr ?? p.packageEn : p.packageEn) ?? "—"}
+                    <Link className="block text-xs underline-offset-2 hover:underline" href={`/${locale}/app/parties?party=${p.id}${when === "past" ? "&when=past" : ""}`}>
+                      {`${tsv("queue")} (${counts.get(p.id)?.total ?? 0})`}{counts.get(p.id)?.open ? ` · ${counts.get(p.id)!.open} ${tsv("view.open").toLowerCase()}` : ""}</Link></TD>
                   <TD><SportsStatus value={p.status} /></TD>
                   {manage ? <TD>{p.status === "confirmed" ? (
                     <div className="flex flex-wrap items-end gap-2">

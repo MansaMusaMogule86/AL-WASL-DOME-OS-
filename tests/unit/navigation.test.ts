@@ -52,7 +52,7 @@ describe("navigation registry (D-041)", () => {
 
   // Operations pages gated by bookings.read (modules 02, 04–07); creating/releasing is re-checked on each page and in SQL.
   // "security" needs only dashboard.access, so every signed-in staff member sees it.
-  const OPERATIONS_LIVE = ["reservations", "blocks", "recurring", "bulk", "checkin", "security"];
+  const OPERATIONS_LIVE = ["reservations", "serviceRequests", "blocks", "recurring", "bulk", "checkin", "security"];
   // Sports & events (D-050): sports.read — every staff role except none (PERMISSION_MATRIX: F or R for all staff roles).
   const SPORTS_LIVE = ["events", "games", "leagues", "parties", "teams", "ticketing", "tournaments"];
   // Customers & memberships (D-052): customers.read — not marketing (segment-level only).

@@ -48,3 +48,19 @@ export async function myGame(o: OrganizerActor, id: string) {
     status: String(g.status), format: String(g.format), skill: String(g.skill_level), resourceEn: String(g.name_en), resourceAr: String(g.name_ar),
     registrations: regs.map((r) => ({ id: String(r.id), name: String(r.player_name), phone: str(r.phone), side: str(r.side), status: String(r.status) })) };
 }
+
+/** Requestable items and this organizer's extras for one game (RLS: own games only). */
+export async function myGameExtras(o: OrganizerActor, gameId: string) {
+  const [items, extras] = await Promise.all([
+    run(o, sql`select id, name_en, name_ar, price_minor, price_on_request, lead_time_hours from app.products
+      where organization_id = ${o.organization.organizationId}::uuid and requestable and active order by coalesce(category, ''), lower(name_en)`),
+    run(o, sql`select id, item_name, quantity, unit_price_minor, status, decision_note, notes, created_at from app.service_requests
+      where game_id = ${gameId}::uuid order by created_at`),
+  ]);
+  return {
+    items: items.map((i) => ({ id: String(i.id), nameEn: String(i.name_en), nameAr: str(i.name_ar), priceMinor: String(i.price_minor),
+      onRequest: Boolean(i.price_on_request), leadTimeHours: i.lead_time_hours == null ? null : Number(i.lead_time_hours) })),
+    extras: extras.map((x) => ({ id: String(x.id), itemName: String(x.item_name), quantity: Number(x.quantity), unitPriceMinor: str(x.unit_price_minor),
+      status: String(x.status), note: str(x.decision_note), notes: str(x.notes) })),
+  };
+}

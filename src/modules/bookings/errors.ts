@@ -60,6 +60,7 @@ const MAP: Record<string, ApiError> = {
   AW101: { status: 409, code: "COUPON_NOT_VALID", title: "This coupon is not valid today." },
   AW102: { status: 409, code: "COUPON_BELOW_MINIMUM", title: "The booking is below the coupon's minimum value." },
   AW103: { status: 409, code: "COUPON_CUSTOMER_LIMIT", title: "This customer has already used this coupon." },
+  AW110: { status: 409, code: "TOO_LATE_TO_REQUEST", title: "This item needs more notice before the start." },
   AW108: { status: 409, code: "NOT_ENOUGH_STOCK", title: "There is not enough stock for this sale." },
   AW109: { status: 409, code: "SALE_NOT_TODAY", title: "Only today's sales can be voided; refund older sales instead." },
   AW107: { status: 409, code: "PAYMENT_HAS_REFUNDS", title: "This payment has refunds and cannot be reversed." },

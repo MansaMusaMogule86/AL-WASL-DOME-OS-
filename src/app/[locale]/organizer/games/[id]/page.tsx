@@ -9,7 +9,9 @@ import { PageHeader, Panel, TBody, TD, TH, THead, TR, Table } from "@/components
 import { isLocale } from "@/i18n/config";
 import { organizerAction } from "@/modules/organizer/server/actions";
 import { requireOrganizer } from "@/modules/organizer/server/auth";
-import { myGame } from "@/modules/organizer/server/queries";
+import { myGame, myGameExtras } from "@/modules/organizer/server/queries";
+import { Badge, Field, Select } from "@/components/ui/primitives";
+import { formatMoney, money } from "@/lib/money";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("organizer"))("title") };
@@ -27,6 +29,10 @@ export default async function OrganizerGame({ params, searchParams }: { params: 
   if (!g) notFound();
   const sp = await searchParams;
   const back = `organizer/games/${g.id}`;
+  const tsv = await getTranslations("services");
+  const { items, extras } = await myGameExtras(o, g.id);
+  const fmt = (minor: string) => formatMoney(money(BigInt(minor), "AED"), locale);
+  const tone = { requested: "warning", confirmed: "info", declined: "neutral", delivered: "success", cancelled: "neutral" } as const;
   const active = g.status === "open" || g.status === "closed";
   const hidden = (op: string) => (<><input type="hidden" name="locale" value={locale} /><input type="hidden" name="back" value={back} /><input type="hidden" name="op" value={op} /><input type="hidden" name="gameId" value={g.id} /></>);
   const regBtn = (regId: string, to: string, label: string, side?: string) => (
@@ -78,6 +84,38 @@ export default async function OrganizerGame({ params, searchParams }: { params: 
             </TBody>
           </Table>
         )}
+      </Panel>
+      <Panel>
+        <h2 className="border-b p-3 font-medium">{t("extrasTitle")}</h2>
+        {extras.length === 0 ? <p className="p-3 text-sm text-muted-foreground">{t("extrasNone")}</p> : (
+          <ul className="divide-y text-sm">{extras.map((x) => (
+            <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
+              <span>{x.quantity}× {x.itemName}{x.notes ? <span className="block text-xs text-muted-foreground">{x.notes}</span> : null}</span>
+              <span className="flex items-center gap-2">
+                {x.unitPriceMinor ? <span className="tabular-nums">{fmt(String(BigInt(x.unitPriceMinor) * BigInt(x.quantity)))}</span> : <span className="text-xs text-muted-foreground">{tsv("toQuote")}</span>}
+                <Badge tone={tone[x.status as keyof typeof tone] ?? "neutral"} dot>{tsv(`status.${x.status}`)}</Badge>
+                {x.status === "requested" ? (
+                  <form action={organizerAction}>{hidden("extra.cancel")}<input type="hidden" name="requestId" value={x.id} />
+                    <button type="submit" className={smallBtn}>{tsv("cancel")}</button></form>) : null}
+              </span>
+              {x.note ? <span className="w-full text-xs text-muted-foreground">{x.note}</span> : null}
+            </li>))}
+          </ul>
+        )}
+        {active && items.length ? (
+          <form action={organizerAction} className="flex flex-wrap items-end gap-3 border-t p-3" aria-label={t("extrasAdd")}>
+            {hidden("extra.request")}
+            <Field label={tsv("item")} htmlFor="ox-p">
+              <Select id="ox-p" name="productId" defaultValue={items[0]!.id}>{items.map((i) => (
+                <option key={i.id} value={i.id}>{locale === "ar" && i.nameAr ? i.nameAr : i.nameEn} — {i.onRequest ? tsv("onRequest") : fmt(i.priceMinor)}{i.leadTimeHours ? ` · ${tsv("noticeH", { h: i.leadTimeHours })}` : ""}</option>))}
+              </Select>
+            </Field>
+            <TextField id="ox-q" name="quantity" type="number" min={1} max={100} label={tsv("qty")} required defaultValue={1} />
+            <TextField id="ox-n" name="notes" label={tsv("notes")} maxLength={1000} />
+            <button type="submit" className={submitBtn}>{t("extrasAdd")}</button>
+            <p className="w-full text-xs text-muted-foreground">{t("extrasHint")}</p>
+          </form>
+        ) : null}
       </Panel>
       {active ? (
         <Panel className="flex flex-wrap items-center gap-3 p-4">

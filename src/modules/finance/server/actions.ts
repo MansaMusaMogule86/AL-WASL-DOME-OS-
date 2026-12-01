@@ -44,6 +44,7 @@ const optPrice = z.preprocess((v) => v ?? "", z.string().trim()).transform((v, c
 });
 const optRef = z.preprocess((v) => String(v ?? "").trim().toUpperCase(), z.union([z.literal(""), z.string().regex(/^BK-[0-9]{6}-[A-Z0-9]{5}$/)]))
   .transform((v) => (v === "" ? null : v));
+const svcBack = (b: string) => (/^app\/(requests|parties|events\/[0-9a-f-]{36})(\?[a-zA-Z0-9=&:_-]*)?$/.test(b) ? b : "app/requests");
 const safeBack = (b: string) => (/^app\/finance\/(pos|addons|inventory)(\?[a-z=&]*)?$/.test(b) ? b : "app/finance/pos");
 const receipt = z.preprocess((v) => String(v ?? "").trim().toUpperCase(), z.string().regex(/^[A-Z0-9-]{1,12}-[0-9]{4}-[0-9]{5}$/));
 
@@ -181,6 +182,47 @@ const OPS: Record<string, Op> = {
       on conflict (organization_id) do update set cash_variance_minor = excluded.cash_variance_minor, updated_by = excluded.updated_by returning organization_id`,
     ok: "saved", to: () => "app/finance/reconciliation",
   }),
+  "svc.request": op({
+    permission: "bookings.read",
+    schema: z.object({ target: z.string().regex(/^(party|event|game|booking):[0-9a-f-]{36}$/).optional(), reference: optRef,
+      productId: z.preprocess((v) => v ?? "", z.union([z.literal(""), uuid])).transform((v) => (v === "" ? null : v)),
+      itemName: optText(120), quantity: z.coerce.number().int().min(1).max(1000), notes: optText(1000) })
+      .refine((d) => (d.target || d.reference) && (d.productId || d.itemName)),
+    run: (c, d) => {
+      const [kind, id] = (d.target ?? "booking:").split(":");
+      const target = d.target ? sql`${id}::uuid` : sql`(select id from app.bookings where organization_id = ${c.orgId}::uuid and reference = ${d.reference})`;
+      return sql`select app.request_service(${c.orgId}::uuid, ${d.target ? kind! : "booking"}, ${target}, ${d.productId}::uuid,
+        ${d.productId ? null : d.itemName}, ${d.quantity}::int, ${d.notes}) as id`;
+    },
+    ok: "requestRecorded", to: (_r, _d, b) => svcBack(b),
+  }),
+  "svc.update": op({
+    permission: "bookings.read",
+    schema: z.object({ requestId: uuid, status: z.enum(["confirmed", "declined", "delivered", "cancelled"]), note: optText(500), price: optPrice }),
+    run: (_c, d) => sql`select app.update_service_request(${d.requestId}::uuid, ${d.status}, ${d.note}, ${d.status === "confirmed" ? d.price : null}::bigint) as id`,
+    ok: "requestUpdated", to: (_r, _d, b) => svcBack(b),
+  }),
+  "svc.charge": op({
+    permission: "pos.sell", schema: z.object({ requestId: uuid, method: z.enum(["cash", "card_terminal", "bank_transfer", "other"]) }),
+    run: (_c, d) => sql`select app.charge_service_request(${d.requestId}::uuid, ${d.method}, null) as id`,
+    ok: "requestCharged", to: (_r, _d, b) => svcBack(b),
+  }),
+  "svc.item": op({
+    permission: "inventory.manage",
+    schema: z.object({ kind: z.enum(["service", "addon", "good"]), nameEn: z.string().trim().min(2).max(120), nameAr: optText(120), category: optText(60),
+      price: optPrice, onRequest: z.preprocess((v) => v === "on" || v === "1", z.boolean()), description: optText(500),
+      leadTime: z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.number().int().min(0).max(720).nullable()) })
+      .refine((d) => d.onRequest || d.price != null),
+    run: (c, d) => sql`insert into app.products (organization_id, kind, name_en, name_ar, category, price_minor, requestable, price_on_request, lead_time_hours,
+      description, created_by) values (${c.orgId}::uuid, ${d.kind}, ${d.nameEn}, ${d.nameAr}, ${d.category}, ${d.price ?? "0"}::bigint, true, ${d.onRequest},
+      ${d.leadTime}::int, ${d.description}, ${c.actor.userId}::uuid) returning id`,
+    ok: "productCreated", to: () => "app/requests",
+  }),
+  "svc.itemActive": op({
+    permission: "inventory.manage", schema: z.object({ productId: uuid, active: z.enum(["0", "1"]) }),
+    run: (c, d) => sql`update app.products set active = ${d.active === "1"} where id = ${d.productId}::uuid and organization_id = ${c.orgId}::uuid returning id`,
+    ok: "saved", to: () => "app/requests",
+  }),
   "pay.reverse": op({
     permission: "invoices.issue", schema: z.object({ paymentId: uuid, reason: z.string().trim().min(3).max(500) }),
     run: (_c, d) => sql`select app.reverse_payment(${d.paymentId}::uuid, ${d.reason}) as id`,
@@ -188,7 +230,7 @@ const OPS: Record<string, Op> = {
   }),
 };
 
-const SAFE = /^app\/finance\/(revenue|invoices|payments|refunds|pos|inventory|addons|expenses|reconciliation|reports)(\/[0-9a-f-]{36})?(\?[a-zA-Z0-9=&_%.+-]*)?$/;
+const SAFE = /^app\/(finance\/(revenue|invoices|payments|refunds|pos|inventory|addons|expenses|reconciliation|reports)(\/[0-9a-f-]{36})?|requests|parties|events\/[0-9a-f-]{36})(\?[a-zA-Z0-9=&_%.:+-]*)?$/;
 
 function back(locale: string, target: string, status: Record<string, string>): never {
   const safe = SAFE.test(target) ? target : PAYMENTS;

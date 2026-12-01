@@ -54,6 +54,10 @@ export const products = app.table("products", {
   createdBy: uuid("created_by"),
   createdAt: ts("created_at").notNull(),
   updatedAt: ts("updated_at").notNull(),
+  requestable: boolean("requestable").notNull(),
+  priceOnRequest: boolean("price_on_request").notNull(),
+  leadTimeHours: integer("lead_time_hours"),
+  description: text("description"),
 });
 
 export const stockMovements = app.table("stock_movements", {
@@ -92,7 +96,7 @@ export const posSaleLines = app.table("pos_sale_lines", {
   id: uuid("id").primaryKey().defaultRandom(),
   organizationId: org(),
   saleId: uuid("sale_id").notNull(),
-  productId: uuid("product_id").notNull(),
+  productId: uuid("product_id"),
   description: text("description").notNull(),
   quantity: integer("quantity").notNull(),
   unitPriceMinor: money("unit_price_minor").notNull(),
@@ -144,4 +148,30 @@ export const cashSessions = app.table("cash_sessions", {
   approvedAt: ts("approved_at"),
   approvalNote: text("approval_note"),
   isDemo: boolean("is_demo").notNull(),
+});
+
+export const serviceRequests = app.table("service_requests", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  partyId: uuid("party_id"),
+  eventId: uuid("event_id"),
+  gameId: uuid("game_id"),
+  bookingId: uuid("booking_id"),
+  productId: uuid("product_id"),
+  itemName: text("item_name").notNull(),
+  quantity: integer("quantity").notNull(),
+  unitPriceMinor: money("unit_price_minor"),
+  notes: text("notes"),
+  neededAt: ts("needed_at").notNull(),
+  status: text("status").notNull(),
+  source: text("source").notNull(),
+  decisionNote: text("decision_note"),
+  requestedBy: uuid("requested_by"),
+  decidedBy: uuid("decided_by"),
+  decidedAt: ts("decided_at"),
+  deliveredAt: ts("delivered_at"),
+  saleId: uuid("sale_id"),
+  isDemo: boolean("is_demo").notNull(),
+  createdAt: ts("created_at").notNull(),
+  updatedAt: ts("updated_at").notNull(),
 });

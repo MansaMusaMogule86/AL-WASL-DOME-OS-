@@ -12,7 +12,7 @@ import type { Permission } from "@/modules/permissions/catalogue";
  */
 export type NavIcon =
   | "overview" | "intelligence" | "notifications"
-  | "calendar" | "reservations" | "facilities" | "blocks" | "recurring" | "bulk" | "checkin"
+  | "calendar" | "reservations" | "requests" | "facilities" | "blocks" | "recurring" | "bulk" | "checkin"
   | "games" | "tournaments" | "leagues" | "academies" | "events" | "parties" | "teams"
   | "customers" | "memberships" | "packages" | "loyalty" | "credits" | "guardians"
   | "revenue" | "invoices" | "payments" | "refunds" | "pos" | "inventory" | "addons" | "expenses" | "reconciliation" | "reports"
@@ -66,6 +66,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     items: [
       live("calendar", "calendar", "/app/calendar", "bookings.read", "c"),
       live("reservations", "reservations", "/app/reservations", "bookings.read", "r"),
+      // D-061: extras requested with parties, events, games and bookings (drinks, speakers, DJ, decorations…).
+      live("serviceRequests", "requests", "/app/requests", "bookings.read"),
       live("facilities", "facilities", "/app/facilities", "bookings.read", "f"),
       live("blocks", "blocks", "/app/blocks", "bookings.read", "b"),
       live("recurring", "recurring", "/app/recurring", "bookings.read"),

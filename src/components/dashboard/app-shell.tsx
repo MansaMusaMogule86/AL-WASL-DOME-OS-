@@ -2,6 +2,7 @@
 
 import { Command } from "cmdk";
 import {
+  ConciergeBellIcon,
   BabyIcon, BadgePercentIcon, BanknoteIcon, BellIcon, BookUserIcon, BoxesIcon, CalendarDaysIcon, CalendarRangeIcon,
   ChartColumnIcon, ChevronDownIcon, ClipboardListIcon, Clock3Icon, ContactIcon, CreditCardIcon, FileTextIcon, GaugeIcon,
   GiftIcon, GraduationCapIcon, HandshakeIcon, HeartHandshakeIcon, IdCardIcon, InboxIcon, KeyboardIcon, LayersIcon,
@@ -36,7 +37,7 @@ import type { LiveNavItem, NavIcon, NavSection } from "./nav";
 
 const ICONS: Record<NavIcon, typeof UsersIcon> = {
   overview: LayoutDashboardIcon, intelligence: SparklesIcon, notifications: BellIcon,
-  calendar: CalendarDaysIcon, reservations: ClipboardListIcon, facilities: CalendarRangeIcon, blocks: WrenchIcon,
+  calendar: CalendarDaysIcon, reservations: ClipboardListIcon, requests: ConciergeBellIcon, facilities: CalendarRangeIcon, blocks: WrenchIcon,
   recurring: RepeatIcon, bulk: LayersIcon, checkin: QrCodeIcon,
   games: TrophyIcon, tournaments: MedalIcon, leagues: ListOrderedIcon, academies: GraduationCapIcon, events: TicketIcon,
   parties: PartyPopperIcon, teams: ShirtIcon, ticketing: TicketCheckIcon,
