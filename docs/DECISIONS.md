@@ -15,7 +15,7 @@ Changing a decision requires a new entry that supersedes the old one.
 | D-008 | TypeScript version chosen by Phase 01 compatibility matrix (7.0.x preferred, 6.0.x fallback) | VERIFIED — TypeScript 6.0.3 (see below) |
 | D-009 | Defer Trigger.dev to Phase 07; outbox + pg_cron/Vercel Cron until then | ACCEPTED (2026-11-28, client "Go") |
 | D-010 | One payment provider at launch behind `PaymentProvider` adapter; Tap vs Stripe chosen by merchant evaluation | **NEEDS CLIENT DECISION** |
-| D-011 | LLM behind `LlmProvider` adapter; OpenAI per baseline; tool-only, no SQL | ACCEPTED (2026-11-28, client "Go"); provider + "read-only" superseded by D-062 |
+| D-011 | LLM behind `LlmProvider` adapter; OpenAI per baseline; tool-only, no SQL | ACCEPTED (2026-11-28, client "Go"); provider + "read-only" superseded by D-062 / D-063 (OpenRouter) |
 | D-012 | Multi-tenant schema, single-tenant operation (Track A) | ACCEPTED (2026-11-28, client "Go") |
 | D-013 | Holds are bookings in status `held` (no separate `booking_holds` table) | VERIFIED by Phase 00 spike only — implemented in Phase 02 |
 | D-014 | Maintenance/facility blocks occupy units through the same allocation table | ACCEPTED (2026-11-28, client "Go") |
@@ -654,4 +654,21 @@ and delete names and contacts. Owner choices: provider **Claude (Anthropic)**; w
   expire after 30 minutes and decide once. "Delete" a customer = archive (history, invoices and audit are kept).
 - Migration 2570: `ai_conversations` (private to the user, append-only transcript), `ai_tool_executions` (immutable; visible
   to the user and `audit.read`), `ai_action_proposals` (audited). Rate limit 20 messages / minute / user.
+
+## D-063 — Al Wasl Intelligence via OpenRouter / any OpenAI-compatible router, with model fallbacks (2026-12-01, owner)
+Owner: the direct Anthropic API is too expensive; use **OpenRouter** with fallbacks now, and later a self-hosted router
+(the owner's own server). Supersedes the provider part of D-062; everything else in D-062 (typed tools, RLS, confirm cards,
+storage, audit) is unchanged.
+- One OpenAI-compatible Chat Completions client (`src/modules/intelligence/server/provider.ts`, plain `fetch`, no SDK;
+  `@anthropic-ai/sdk` removed). Configuration only, server-side: `AI_BASE_URL` (default `https://openrouter.ai/api/v1`),
+  `AI_API_KEY` (secret; in the bundle-secret scan), `AI_MODELS` (ordered, comma-separated: primary first, then fallbacks).
+  Switching to the self-hosted router = changing `AI_BASE_URL` / `AI_API_KEY` / `AI_MODELS`; it must speak
+  `/chat/completions` with function tools and be reachable from Vercel over HTTPS.
+- Fallback is client-side so it works with any router: on timeout (90 s), network error, 408/429/5xx, or an error body the
+  next model gets the same request; a rejected key (401/403) stops at once. The answering model is shown under each answer.
+- Models must support tool (function) calling; quality of answers and of proposed changes depends on the chosen models.
+  Confirm cards still guard every change. No project / user / organization identifiers are added to requests (no
+  attribution headers). Data flow: question + tool results → OpenRouter → the selected model provider — the owner should
+  set OpenRouter's privacy settings (no prompt logging / training) — still open under D-016 (PDPL).
+- Transcripts are now stored in Chat Completions format (system prompt is not stored; it is sent fresh each turn).
 

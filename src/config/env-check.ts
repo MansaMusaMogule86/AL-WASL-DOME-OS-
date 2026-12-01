@@ -18,8 +18,11 @@ export const serverEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_ANON_KEY: req(z.string().min(20)),
   UPSTASH_REDIS_REST_URL: opt(z.string().url()),
   UPSTASH_REDIS_REST_TOKEN: opt(z.string().min(10)),
-  /** D-062: Al Wasl Intelligence (Claude). Without it the assistant reports "not connected". */
-  ANTHROPIC_API_KEY: opt(z.string().min(20)),
+  /** D-063: Al Wasl Intelligence — OpenAI-compatible endpoint (OpenRouter by default). Without a key: "not connected". */
+  AI_BASE_URL: opt(z.string().url()),
+  AI_API_KEY: opt(z.string().min(10)),
+  /** Ordered, comma-separated model ids: primary first, then fallbacks. */
+  AI_MODELS: opt(z.string().min(2)),
   SENTRY_DSN: opt(z.string().url()),
   /** Set to "1" only in local/E2E environments without Redis. */
   RATE_LIMIT_DISABLED: opt(z.enum(["0", "1"])),
@@ -33,7 +36,9 @@ export function readServerEnv(): Record<string, string | undefined> {
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
     UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
-    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    AI_BASE_URL: process.env.AI_BASE_URL,
+    AI_API_KEY: process.env.AI_API_KEY,
+    AI_MODELS: process.env.AI_MODELS,
     SENTRY_DSN: process.env.SENTRY_DSN,
     RATE_LIMIT_DISABLED: process.env.RATE_LIMIT_DISABLED,
   };

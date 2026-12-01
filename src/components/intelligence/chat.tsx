@@ -16,7 +16,7 @@ export interface Proposal {
 }
 type Item =
   | { kind: "user"; text: string }
-  | { kind: "assistant"; text: string }
+  | { kind: "assistant"; text: string; model?: string | null }
   | { kind: "tools"; names: string[] }
   | { kind: "proposals"; ids: string[] }
   | { kind: "error"; text: string };
@@ -198,7 +198,7 @@ export function IntelligenceChat({ locale, compact, conversationId: initialId = 
     setInput("");
     setSending(true);
     setItems((x) => [...x, { kind: "user", text: message }]);
-    const r = await api<{ conversationId: string; reply: string; stopReason: string | null; tools: string[]; proposals: Proposal[] }>(
+    const r = await api<{ conversationId: string; reply: string; stopReason: string | null; model: string | null; tools: string[]; proposals: Proposal[] }>(
       "/api/v1/intelligence/chat", { conversationId: conversationId ?? undefined, message });
     setSending(false);
     if (!r.ok) {
@@ -212,7 +212,7 @@ export function IntelligenceChat({ locale, compact, conversationId: initialId = 
     setItems((x) => [
       ...x,
       ...(d.tools.length ? [{ kind: "tools" as const, names: [...new Set(d.tools)] }] : []),
-      ...(d.reply ? [{ kind: "assistant" as const, text: d.reply }] : []),
+      ...(d.reply ? [{ kind: "assistant" as const, text: d.reply, model: d.model }] : []),
       ...(d.stopReason === "refusal" ? [{ kind: "error" as const, text: t("errors.REFUSAL") }] : []),
       ...(d.proposals.length ? [{ kind: "proposals" as const, ids: d.proposals.map((p) => p.id) }] : []),
     ]);
@@ -249,7 +249,12 @@ export function IntelligenceChat({ locale, compact, conversationId: initialId = 
           </div>
         ) : items.map((it, i) => {
           if (it.kind === "user") return <div key={i} className="ms-8 whitespace-pre-wrap rounded-control bg-brand px-3 py-2 font-medium text-brand-foreground" dir="auto">{it.text}</div>;
-          if (it.kind === "assistant") return <div key={i} className="me-2 rounded-control border bg-surface px-3 py-2" dir="auto" data-testid="ai-answer"><Markdown text={it.text} locale={locale} /></div>;
+          if (it.kind === "assistant") return (
+            <div key={i} className="me-2 grid gap-1 rounded-control border bg-surface px-3 py-2" dir="auto" data-testid="ai-answer">
+              <Markdown text={it.text} locale={locale} />
+              {it.model ? <span className="text-[10px] text-muted-foreground" dir="ltr">{t("answeredBy", { model: it.model })}</span> : null}
+            </div>
+          );
           if (it.kind === "tools") return (
             <p key={i} className="flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
               <WrenchIcon className="size-3" aria-hidden />{t("usedTools")}

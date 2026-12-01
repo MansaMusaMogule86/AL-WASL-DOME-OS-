@@ -798,7 +798,7 @@
     },
     "phase09": {
       "name": "Intelligence & reporting",
-      "note": "Revenue dashboard, financial reports and Al Wasl Intelligence (Claude, confirmed changes). Needs the ANTHROPIC_API_KEY setting."
+      "note": "Revenue dashboard, financial reports and Al Wasl Intelligence (OpenRouter with model fallbacks, confirmed changes). Needs the AI_API_KEY and AI_MODELS settings."
     },
     "phase10": {
       "name": "Marketing, loyalty, retention",
@@ -4391,7 +4391,7 @@
     "placeholder": "Ask Al Wasl Intelligence…",
     "send": "Send",
     "disclaimer": "AI answers can be wrong — check important figures. Nothing is changed until you press Confirm.",
-    "notConnected": "Al Wasl Intelligence is not connected yet: an administrator must add the ANTHROPIC_API_KEY server setting.",
+    "notConnected": "Al Wasl Intelligence is not connected yet: an administrator must add the AI_API_KEY and AI_MODELS server settings (OpenRouter by default).",
     "confirm": "Confirm",
     "reject": "Reject",
     "confirmHint": "Review before confirming.",
@@ -4461,6 +4461,7 @@
       "plan": "Plan",
       "starts_on": "Starts on"
     },
-    "openFull": "Open the full assistant"
+    "openFull": "Open the full assistant",
+    "answeredBy": "Answered by {model}"
   }
 }
