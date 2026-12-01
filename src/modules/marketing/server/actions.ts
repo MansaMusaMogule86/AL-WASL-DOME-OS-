@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { asCurrentUser, authorize, type StaffActor } from "@/lib/auth/actor";
+import { parseBusinessDate } from "@/lib/dates";
+import { parseMajor } from "@/lib/money";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { localeField } from "@/modules/authentication/schemas";
 import { errorKey } from "@/modules/bookings/errors";
@@ -17,6 +19,26 @@ const phone = z.preprocess((v) => String(v ?? "").replace(/[\s()-]/g, ""), z.uni
   .transform((v) => (v === "" ? null : v));
 const email = z.preprocess((v) => String(v ?? "").trim(), z.union([z.literal(""), z.email().max(254)])).transform((v) => (v === "" ? null : v));
 
+const uuid = z.uuid();
+const date = z.string().refine((v) => { try { parseBusinessDate(v); return true; } catch { return false; } });
+const optDate = z.preprocess((v) => v ?? "", z.union([z.literal(""), date])).transform((v) => (v === "" ? null : v));
+const money = (allowEmpty: boolean) => z.preprocess((v) => v ?? "", z.string().trim()).transform((v, ctx) => {
+  if (v === "") { if (allowEmpty) return null; ctx.addIssue({ code: "custom", message: "money" }); return z.NEVER; }
+  try { const m = parseMajor(v, "AED").amountMinor; if (m <= 0n) throw new Error("non-positive"); return m.toString(); }
+  catch { ctx.addIssue({ code: "custom", message: "money" }); return z.NEVER; }
+});
+/** "20" / "12.5" percent → basis points, without floating point. */
+const percentBps = z.preprocess((v) => String(v ?? "").trim().replace(",", "."), z.union([z.literal(""), z.string().regex(/^\d{1,3}(\.\d{1,2})?$/)]))
+  .transform((v, ctx) => {
+    if (v === "") return null;
+    const [w, f = ""] = v.split(".");
+    const bps = Number(w) * 100 + Number((f + "00").slice(0, 2));
+    if (bps < 1 || bps > 10000) { ctx.addIssue({ code: "custom", message: "rate" }); return z.NEVER; }
+    return bps;
+  });
+const optInt = (min: number, max: number) => z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.number().int().min(min).max(max).nullable());
+const bookingRef = z.preprocess((v) => String(v ?? "").trim().toUpperCase(), z.string().regex(/^BK-[0-9]{6}-[A-Z0-9]{5}$/));
+
 type Ctx = { actor: StaffActor; orgId: string };
 type Row = Record<string, unknown> | undefined;
 type Op = { permission: Permission; schema: z.ZodType; run: (c: Ctx, d: unknown) => SQL; ok: string; to: (r: Row, d: unknown, back: string) => string };
@@ -24,7 +46,38 @@ const op = <S extends z.ZodType>(o: { permission: Permission; schema: S; run: (c
   o as unknown as Op;
 const withParam = (back: string, k: string, v: string) => `${back}${back.includes("?") ? "&" : "?"}${k}=${v}`;
 
+const COUPONS = "app/marketing/coupons";
+
 const OPS: Record<string, Op> = {
+  "coupon.create": op({
+    permission: "marketing.manage",
+    schema: z.object({ code: z.preprocess((v) => String(v ?? "").trim().toUpperCase(), z.string().regex(/^[A-Z0-9][A-Z0-9-]{2,23}$/)),
+      name: z.string().trim().min(2).max(120), kind: z.enum(["percent", "fixed"]), percent: percentBps, amount: money(true), cap: money(true),
+      minBooking: money(true), validFrom: optDate, validTo: optDate, maxUses: optInt(1, 1000000), maxPerCustomer: optInt(1, 1000), notes: optText(1000) })
+      .refine((d) => (d.kind === "percent" ? d.percent != null : d.amount != null)),
+    run: (c, d) => sql`insert into app.coupons (organization_id, code, name, kind, percent_bps, amount_minor, cap_minor, min_booking_minor, valid_from,
+      valid_to, max_uses, max_uses_per_customer, notes, created_by)
+      values (${c.orgId}::uuid, ${d.code}, ${d.name}, ${d.kind}, ${d.kind === "percent" ? d.percent : null}::int, ${d.kind === "fixed" ? d.amount : null}::bigint,
+              ${d.cap}::bigint, ${d.minBooking}::bigint, ${d.validFrom}::date, ${d.validTo}::date, ${d.maxUses}::int, ${d.maxPerCustomer}::int, ${d.notes},
+              ${c.actor.userId}::uuid) returning id`,
+    ok: "couponCreated", to: () => COUPONS,
+  }),
+  "coupon.active": op({
+    permission: "marketing.manage", schema: z.object({ couponId: uuid, active: z.enum(["0", "1"]) }),
+    run: (c, d) => sql`update app.coupons set active = ${d.active === "1"} where id = ${d.couponId}::uuid and organization_id = ${c.orgId}::uuid returning id`,
+    ok: "saved", to: () => COUPONS,
+  }),
+  "coupon.redeem": op({
+    permission: "vouchers.redeem",
+    schema: z.object({ code: z.preprocess((v) => String(v ?? "").trim().toUpperCase(), z.string().regex(/^[A-Z0-9][A-Z0-9-]{2,23}$/)), reference: bookingRef }),
+    run: (c, d) => sql`select app.redeem_coupon(${c.orgId}::uuid, ${d.code}, ${d.reference}) as id`,
+    ok: "couponRedeemed", to: () => COUPONS,
+  }),
+  "coupon.void": op({
+    permission: "marketing.manage", schema: z.object({ redemptionId: uuid, reason: z.string().trim().min(3).max(500) }),
+    run: (_c, d) => sql`select app.void_coupon_redemption(${d.redemptionId}::uuid, ${d.reason}) as id`,
+    ok: "couponVoided", to: () => COUPONS,
+  }),
   "msg.log": op({
     permission: "communications.manage",
     schema: z.object({ channel: z.enum(["whatsapp", "email"]), direction: z.enum(["outbound", "inbound"]), customerId: optUuid, contactId: optUuid,

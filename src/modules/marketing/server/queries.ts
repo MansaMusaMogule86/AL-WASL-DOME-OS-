@@ -79,3 +79,40 @@ export async function recipients(actor: StaffActor, channel: DeskChannel) {
     ...contacts.map((r): Recipient => ({ kind: "contact", id: String(r.id), name: String(r.full_name), phone: str(r.phone), email: str(r.email), consent: true, academyName: str(r.name_en) })),
   ];
 }
+
+// ---------------------------------------------------------------- coupons
+export interface CouponRow {
+  id: string; code: string; name: string; kind: string; percentBps: number | null; amountMinor: string | null; capMinor: string | null;
+  minBookingMinor: string | null; validFrom: string | null; validTo: string | null; maxUses: number | null; maxUsesPerCustomer: number | null;
+  active: boolean; notes: string | null; uses: number; discountMinor: string; bookingsMinor: string; lastUsed: string | null;
+}
+export async function listCoupons(actor: StaffActor) {
+  const rows = await run(actor, sql`
+    select c.*, count(r.id) filter (where r.voided_at is null)::int as uses,
+           coalesce(sum(r.discount_minor) filter (where r.voided_at is null), 0)::bigint as discount,
+           coalesce(sum(r.booking_minor) filter (where r.voided_at is null), 0)::bigint as bookings,
+           max(r.redeemed_at) filter (where r.voided_at is null) as last_used
+      from app.coupons c left join app.coupon_redemptions r on r.coupon_id = c.id
+     where c.organization_id = ${org(actor)} group by c.id order by c.active desc, c.created_at desc`);
+  const d = (v: unknown) => (v ? String(v).slice(0, 10) : null);
+  return rows.map((r): CouponRow => ({
+    id: String(r.id), code: String(r.code), name: String(r.name), kind: String(r.kind), percentBps: r.percent_bps == null ? null : Number(r.percent_bps),
+    amountMinor: str(r.amount_minor), capMinor: str(r.cap_minor), minBookingMinor: str(r.min_booking_minor), validFrom: d(r.valid_from), validTo: d(r.valid_to),
+    maxUses: r.max_uses == null ? null : Number(r.max_uses), maxUsesPerCustomer: r.max_uses_per_customer == null ? null : Number(r.max_uses_per_customer),
+    active: Boolean(r.active), notes: str(r.notes), uses: Number(r.uses), discountMinor: String(r.discount), bookingsMinor: String(r.bookings),
+    lastUsed: r.last_used ? iso(r.last_used) : null,
+  }));
+}
+
+export async function listCouponRedemptions(actor: StaffActor, limit = 50) {
+  const rows = await run(actor, sql`
+    select r.*, c.code, c.name, b.reference, b.contact_name, p.full_name as staff_name
+      from app.coupon_redemptions r join app.coupons c on c.id = r.coupon_id join app.bookings b on b.id = r.booking_id
+      left join app.profiles p on p.id = r.redeemed_by
+     where r.organization_id = ${org(actor)} order by r.redeemed_at desc limit ${limit}`);
+  return rows.map((r) => ({
+    id: String(r.id), code: String(r.code), name: String(r.name), reference: String(r.reference), customer: str(r.contact_name), phone: str(r.customer_phone),
+    bookingMinor: String(r.booking_minor), discountMinor: String(r.discount_minor), redeemedAt: iso(r.redeemed_at), staffName: str(r.staff_name),
+    voided: r.voided_at != null, voidReason: str(r.void_reason),
+  }));
+}

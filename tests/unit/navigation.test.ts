@@ -61,17 +61,18 @@ describe("navigation registry (D-041)", () => {
   const BILLING_LIVE = ["academyBalances", "academyInvoices"];
   // Communications desk (D-056): communications.read — every staff role except marketing.
   const COMMS_LIVE = ["academyComms", "inbox", "whatsapp"];
+  const MARKETING_LIVE = ["coupons"];
   const AFFILIATES_LIVE = ["affiliateOverview", "affiliateDirectory", "affiliatePerformance", "partners", "commissionLedger", "commissionRules", "payouts", "referrals", "vouchers"];
 
   it("receptionist sees only permitted live modules and no planned items", () => {
     const nav = visibleNav(grants("receptionist"));
-    expect(keys(nav).sort()).toEqual([...ACADEMY_LIVE, ...BILLING_LIVE, ...COMMS_LIVE, ...AFFILIATES_LIVE, ...OPERATIONS_LIVE, ...SPORTS_LIVE, ...CUSTOMERS_LIVE, "calendar", "facilities", "notifications", "overview"].sort());
+    expect(keys(nav).sort()).toEqual([...MARKETING_LIVE, ...ACADEMY_LIVE, ...BILLING_LIVE, ...COMMS_LIVE, ...AFFILIATES_LIVE, ...OPERATIONS_LIVE, ...SPORTS_LIVE, ...CUSTOMERS_LIVE, "calendar", "facilities", "notifications", "overview"].sort());
   });
 
   it("accountant and auditor get audit but no staff management beyond their grants", () => {
     // reporting needs audit.read; roles needs staff.read.
     expect(keys(visibleNav(grants("accountant"))).sort()).toEqual([...ACADEMY_LIVE, ...BILLING_LIVE, ...COMMS_LIVE, ...AFFILIATES_LIVE, ...OPERATIONS_LIVE, ...SPORTS_LIVE, ...CUSTOMERS_LIVE, "audit", "calendar", "facilities", "notifications", "overview", "reporting"].sort());
-    expect(keys(visibleNav(grants("auditor"))).sort()).toEqual([...ACADEMY_LIVE, ...BILLING_LIVE, ...COMMS_LIVE, ...AFFILIATES_LIVE, ...OPERATIONS_LIVE, ...SPORTS_LIVE, ...CUSTOMERS_LIVE, "audit", "calendar", "facilities", "notifications", "overview", "reporting", "roles", "staff"].sort());
+    expect(keys(visibleNav(grants("auditor"))).sort()).toEqual([...MARKETING_LIVE, ...ACADEMY_LIVE, ...BILLING_LIVE, ...COMMS_LIVE, ...AFFILIATES_LIVE, ...OPERATIONS_LIVE, ...SPORTS_LIVE, ...CUSTOMERS_LIVE, "audit", "calendar", "facilities", "notifications", "overview", "reporting", "roles", "staff"].sort());
   });
 
   it("academy pages require academies.read", () => {

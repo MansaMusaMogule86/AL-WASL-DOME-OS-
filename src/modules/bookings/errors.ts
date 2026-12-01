@@ -55,6 +55,11 @@ const MAP: Record<string, ApiError> = {
   AW097: { status: 409, code: "COMMISSION_IN_PAYOUT", title: "The commission is in a payout." },
   AW098: { status: 409, code: "OFFER_NOT_VALID", title: "The offer is not valid today." },
   AW099: { status: 409, code: "VOUCHER_ALREADY_REDEEMED", title: "This voucher was already redeemed." },
+  // Marketing (migrations 2400+)
+  AW100: { status: 422, code: "COUPON_UNKNOWN", title: "There is no coupon with this code." },
+  AW101: { status: 409, code: "COUPON_NOT_VALID", title: "This coupon is not valid today." },
+  AW102: { status: 409, code: "COUPON_BELOW_MINIMUM", title: "The booking is below the coupon's minimum value." },
+  AW103: { status: 409, code: "COUPON_CUSTOMER_LIMIT", title: "This customer has already used this coupon." },
   "22023": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
   "22P02": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
 };

@@ -8,3 +8,4 @@ export * from "./customers";
 export * from "./billing";
 export * from "./engagement";
 export * from "./affiliates";
+export * from "./marketing";
