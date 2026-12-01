@@ -314,3 +314,66 @@ export async function affiliateSummary(actor: StaffActor): Promise<AffiliateSumm
       recordedAt: new Date(String(r.recorded_at)).toISOString() })),
   };
 }
+
+// ---------------------------------------------------------------- performance analytics
+export interface PerfRow {
+  id: string; name: string; category: string; status: string; referred: number; played: number; lost: number; upcoming: number;
+  valueMinor: string; earnedMinor: string; paidMinor: string; lastReferral: string | null;
+}
+
+/** Per-affiliate performance over [from, to] (Dubai dates, by booking date). Read-only. */
+export async function affiliatePerformance(actor: StaffActor, from: string, to: string) {
+  const o = org(actor);
+  const inRange = sql`(lower(b.period) at time zone 'Asia/Dubai')::date between ${from}::date and ${to}::date`;
+  const rows = await run(actor, sql`
+    select a.id, a.display_name, a.category, a.status,
+           count(b.id)::int as referred,
+           count(b.id) filter (where b.status = 'completed')::int as played,
+           count(b.id) filter (where b.status in ('cancelled','no_show','expired'))::int as lost,
+           count(b.id) filter (where b.status in ('held','pending_payment','confirmed','checked_in'))::int as upcoming,
+           coalesce(sum(b.price_total_minor) filter (where b.status not in ('cancelled','no_show','expired')), 0)::bigint as value,
+           coalesce(sum(c.effective_minor) filter (where c.status <> 'rejected'), 0)::bigint as earned,
+           coalesce(sum(c.effective_minor) filter (where c.status = 'paid'), 0)::bigint as paid,
+           max(r.recorded_at) as last_referral
+      from app.affiliates a
+      left join app.booking_referrals r on r.affiliate_id = a.id
+      left join app.bookings b on b.id = r.booking_id and ${inRange}
+      left join app.commission_ledger c on c.booking_id = b.id and c.status <> 'rejected'
+     where a.organization_id = ${o}
+     group by a.id, a.display_name, a.category, a.status
+     order by value desc, referred desc, lower(a.display_name)`);
+  const affiliates = rows.map((r): PerfRow => ({
+    id: String(r.id), name: String(r.display_name), category: String(r.category), status: String(r.status), referred: Number(r.referred),
+    played: Number(r.played), lost: Number(r.lost), upcoming: Number(r.upcoming), valueMinor: String(r.value), earnedMinor: String(r.earned),
+    paidMinor: String(r.paid), lastReferral: r.last_referral ? new Date(String(r.last_referral)).toISOString() : null,
+  }));
+
+  const months = await run(actor, sql`
+    with m as (select generate_series(date_trunc('month', ${to}::date) - interval '5 months', date_trunc('month', ${to}::date), interval '1 month')::date as m)
+    select to_char(m.m, 'YYYY-MM') as month,
+           (select count(*)::int from app.booking_referrals r join app.bookings b on b.id = r.booking_id
+             where r.organization_id = ${o} and b.status not in ('cancelled','no_show','expired')
+               and date_trunc('month', (lower(b.period) at time zone 'Asia/Dubai')) = m.m) as bookings,
+           (select coalesce(sum(b.price_total_minor), 0)::bigint from app.booking_referrals r join app.bookings b on b.id = r.booking_id
+             where r.organization_id = ${o} and b.status not in ('cancelled','no_show','expired')
+               and date_trunc('month', (lower(b.period) at time zone 'Asia/Dubai')) = m.m) as value,
+           (select coalesce(sum(effective_minor), 0)::bigint from app.commission_ledger
+             where organization_id = ${o} and status <> 'rejected' and date_trunc('month', earned_on) = m.m) as commission
+      from m order by m.m`);
+
+  const breakdown = async (key: SQL) => (await run(actor, sql`
+    select ${key} as k, count(*)::int as n, coalesce(sum(b.price_total_minor), 0)::bigint as value
+      from app.booking_referrals r join app.bookings b on b.id = r.booking_id join app.affiliates a on a.id = r.affiliate_id
+      join app.affiliate_links l on l.id = r.link_id join app.facility_resources fr on fr.id = b.resource_id
+     where r.organization_id = ${o} and b.status not in ('cancelled','no_show','expired') and ${inRange}
+     group by 1 order by 3 desc, 2 desc limit 8`)).map((r) => ({ key: String(r.k), count: Number(r.n), valueMinor: String(r.value) }));
+  const [byCategory, byCode, byResource] = await Promise.all([
+    breakdown(sql`a.category`), breakdown(sql`l.code || coalesce(' · ' || l.campaign, '')`), breakdown(sql`fr.name_en`),
+  ]);
+
+  return {
+    affiliates,
+    months: months.map((r) => ({ month: String(r.month), bookings: Number(r.bookings), valueMinor: String(r.value), commissionMinor: String(r.commission) })),
+    byCategory, byCode, byResource,
+  };
+}
