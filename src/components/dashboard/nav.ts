@@ -126,7 +126,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     items: [
       planned("revenue", "revenue", "04"),
       planned("invoices", "invoices", "04"),
-      planned("payments", "payments", "04"),
+      live("payments", "payments", "/app/finance/payments", "invoices.read"),
       planned("refunds", "refunds", "04"),
       planned("pos", "pos", "04"),
       planned("inventory", "inventory", "04"),

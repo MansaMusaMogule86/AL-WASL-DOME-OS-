@@ -60,7 +60,9 @@ export const invoiceLines = app.table("invoice_lines", {
 export const payments = app.table("payments", {
   id: uuid("id").primaryKey().defaultRandom(),
   organizationId: org(),
-  academyId: uuid("academy_id").notNull(),
+  academyId: uuid("academy_id"),
+  bookingId: uuid("booking_id"),
+  customerId: uuid("customer_id"),
   receiptNumber: text("receipt_number").notNull(),
   method: text("method").notNull(),
   amountMinor: money("amount_minor").notNull(),
