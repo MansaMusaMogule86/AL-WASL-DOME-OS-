@@ -53,7 +53,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
 
       {collect ? (
         <Panel>
-          <FinanceForm op="pay.booking" back="app/finance/payments" locale={locale} className="grid gap-3 p-3" label={t("collect")}>
+          <FinanceForm op="pay.booking" back={picked ? `app/finance/payments?ref=${picked.reference}` : "app/finance/payments"} locale={locale} className="grid gap-3 p-3" label={t("collect")}>
             <h2 className="font-medium">{t("collect")}</h2>
             {picked ? (
               <p className="rounded-control bg-muted/40 p-2 text-sm">
