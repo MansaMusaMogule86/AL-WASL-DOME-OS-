@@ -59,7 +59,8 @@ test("a game books the pitch; the third player of two places is waitlisted", asy
   for (const name of ["E2E Ali", "E2E Omar", "E2E Sara"]) {
     await page.getByLabel("Player name").fill(name);
     await page.getByRole("button", { name: "Register", exact: true }).click();
-    await ok("Player added.");
+    // Wait for this player's own row: the previous "Player added." notice is still on screen, so it proves nothing.
+    await expect(page.getByRole("row", { name: new RegExp(name) })).toBeVisible();
   }
   const sara = page.getByRole("row", { name: /E2E Sara/ });
   await expect(sara.getByText("Waitlist")).toBeVisible();
