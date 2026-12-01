@@ -220,10 +220,10 @@ describe("affiliate payouts", () => {
     expect(String(pay[0]!.number)).toMatch(/^PAY-\d{4}-00001$/);
     // never twice: no second payout with the same commissions; commissions in a payout are frozen
     await expectSqlState(q(ac, sql`select app.create_affiliate_payout(${B.orgId}::uuid, ${A}::uuid, ${today}::date)`), "AW094");
-    await expectSqlState(q(ac, sql`select app.adjust_commission(${ids[0]}::uuid, -100, 'DEMO late change')`), "AW097");
-    await expectSqlState(q(ac, sql`select app.decide_commission(${ids[0]}::uuid, false, 'DEMO late change')`), "AW097");
+    await expectSqlState(q(ac, sql`select app.adjust_commission(${ids[0]!}::uuid, -100, 'DEMO late change')`), "AW097");
+    await expectSqlState(q(ac, sql`select app.decide_commission(${ids[0]!}::uuid, false, 'DEMO late change')`), "AW097");
     await expectSqlState(admin`insert into app.affiliate_payout_items (organization_id, payout_id, commission_id, amount_minor)
-      select organization_id, id, ${ids[0]}::uuid, 1 from app.affiliate_payouts where id = ${p!.id}`, "23505");
+      select organization_id, id, ${ids[0]!}::uuid, 1 from app.affiliate_payouts where id = ${p!.id}`, "23505");
     // two different approvers; cannot pay before both
     await expectSqlState(q(ac, sql`select app.mark_affiliate_payout_paid(${p!.id}::uuid, 'bank_transfer', 'X', ${today}::date)`), "AW020");
     expect((await q<{ id: string }>(ac, sql`select app.approve_affiliate_payout(${p!.id}::uuid) as id`))[0]!.id).toBe("first");
