@@ -621,3 +621,18 @@ The owner asked to build "Academy communications", "Loyalty" and "Customer credi
 - ⚖ Open: double-entry ledger postings (Phase 04 ledger), tax point for bookings, tax-invoice fields and e-invoicing, input-VAT
   recovery, the venue TRN (not on file — invoices show "TRN missing"); payment provider D-010 for card / online payments.
 
+### D-061 Service requests for parties, events, games and bookings (2026-12-01, owner request)
+
+- Owner request: let guests / customers / organizers ask for extras (drinks, speakers, DJ, decorations, cake, furniture…)
+  and give staff one place to see and handle them. Migration 2560; page `/app/requests` (Operations), panels on the
+  parties list and the event page, "Extras" on the organizer portal game page.
+- Catalogue = products marked requestable (new kind `service` besides add-ons and goods): fixed VAT-inclusive price or
+  "price on request", optional notice period (hours before the start, enforced: AW110), Arabic name, description.
+- A request belongs to exactly one party / event / game / booking; statuses requested → confirmed (agreed price) /
+  declined (reason) → delivered, or cancelled; never deleted. Staff record (bookings.create / sports.manage) and decide
+  (bookings.modify / sports.manage); organizers request catalogue items for their own games and may cancel while requested.
+  Free-text items (not in the catalogue) are staff-only.
+- Charging: a confirmed / delivered priced request is charged once as a POS sale linked to the underlying booking (receipt in
+  Payments, VAT-inclusive); the booking's own price never changes (booking engine untouched).
+- No public customer portal exists (D-047), so customers ask through staff (phone / WhatsApp desk) until Phase 05.
+

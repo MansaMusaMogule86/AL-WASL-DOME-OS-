@@ -178,7 +178,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
 
       <Panel>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b p-3">
-          <h2 className="font-medium">{tsv("panelTitle", { kind: tsv("kind.event") })}</h2>
+          <h2 className="font-medium">{tsv("panelTitle", { kind: locale === "en" ? tsv("kind.event").toLowerCase() : tsv("kind.event") })}</h2>
           <Link className="text-sm underline-offset-2 hover:underline" href={`/${locale}/app/requests`}>{tsv("openAll")}</Link>
         </div>
         <RequestList rows={extras} locale={locale} back={back} showTarget={false}

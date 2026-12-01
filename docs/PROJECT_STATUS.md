@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-01 (hosted DB migrated to 2550; D-057 mini pitches, D-058 affiliates, D-059 marketing, D-060 finance; Phase 02 awaiting B-02)_
+_Last updated: 2026-12-01 (hosted DB migrated to 2560; D-057 mini pitches, D-058 affiliates, D-059 marketing, D-060 finance, D-061 service requests; Phase 02 awaiting B-02)_
 
 | Phase | Status |
 |---|---|
@@ -19,6 +19,7 @@ _Last updated: 2026-12-01 (hosted DB migrated to 2550; D-057 mini pitches, D-058
 | Affiliates & commissions, partners, vouchers | **IMPLEMENTED on the DEMO organization (2026-12-01)** — D-058, migrations 2300–2350, nine pages under `/app/affiliates`; applied to the hosted DB and tested live page by page. Commission base / VAT to be confirmed by the accountant |
 | Marketing & communications — Gmail inbox, WhatsApp, campaigns, promotions, coupons, automations, retention | **IMPLEMENTED on the DEMO organization (2026-12-01)** — D-059, migrations 2400–2460, seven pages under `/app/marketing`; applied to the hosted DB and tested live page by page. No provider connected: messages are prepared + logged and open in the staff member's own app |
 | Finance — revenue dashboard, invoices, payments, refunds, point of sale, inventory, add-ons, expenses, reconciliation, financial reports | **IMPLEMENTED on the DEMO organization (2026-12-01)** — D-060, migrations 2500–2550, ten pages under `/app/finance`; applied to the hosted DB and tested live page by page. No payment provider (D-010); ledger postings and VAT points await the accountant ⚖ |
+| Service requests (extras for parties, events, games, bookings) | **IMPLEMENTED on the DEMO organization (2026-12-01)** — D-061, migration 2560, `/app/requests` + party / event / organizer panels; tested live (organizer side by DB test — no DEMO organizer login on the hosted project) |
 | 03–11 | Otherwise not started. Execution order: IMPLEMENTATION_ROADMAP.md |
 
 ## Hosted database migrations (2026-11-30) — owner-authorized ("APPLY THEM ALL OF THEM")

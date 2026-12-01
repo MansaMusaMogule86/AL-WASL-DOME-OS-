@@ -70,7 +70,7 @@ export default async function PartiesPage({ searchParams }: { searchParams: Prom
       {picked ? (
         <Panel>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b p-3">
-            <h2 className="font-medium">{tsv("panelTitle", { kind: tsv("kind.party") })} — {picked.host}</h2>
+            <h2 className="font-medium">{tsv("panelTitle", { kind: locale === "en" ? tsv("kind.party").toLowerCase() : tsv("kind.party") })} — {picked.host}</h2>
             <Link className={smallBtn} href={`/${locale}/app/parties${when === "past" ? "?when=past" : ""}`}>✕</Link>
           </div>
           <RequestList rows={extras} locale={locale} back={back} showTarget={false}
