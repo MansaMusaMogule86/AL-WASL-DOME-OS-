@@ -3563,6 +3563,7 @@
     "logAndOpenWa": "Log & open WhatsApp",
     "logAndOpenGmail": "Log & open Gmail",
     "logReceived": "Log a reply received",
-    "deskHint": "Nothing is sent automatically. The message is saved, then you send it from your own app."
+    "deskHint": "Nothing is sent automatically. The message is saved, then you send it from your own app.",
+    "otherMailApp": "Other e-mail app"
   }
 }

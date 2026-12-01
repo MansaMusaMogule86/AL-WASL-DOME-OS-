@@ -19,6 +19,10 @@ export const whatsappHref = (phone: string, text: string) => `https://wa.me/${ph
 export const mailtoHref = (email: string, subject: string | null, body: string) =>
   `mailto:${encodeURIComponent(email)}?${new URLSearchParams({ ...(subject ? { subject } : {}), body }).toString().replace(/\+/g, "%20")}`;
 
+/** Gmail web compose (opens Gmail itself, not the device's default mail app). */
+export const gmailComposeHref = (email: string, subject: string | null, body: string) =>
+  `https://mail.google.com/mail/?${new URLSearchParams({ view: "cm", fs: "1", to: email, ...(subject ? { su: subject } : {}), body })}`;
+
 export const linkBtn = "inline-flex h-8 items-center gap-1.5 rounded-control border border-input bg-background px-3 text-xs font-medium hover:bg-muted";
 export const fmtWhen = (iso: string, locale: "en" | "ar") =>
   new Intl.DateTimeFormat(locale === "ar" ? "ar-AE" : "en-GB", { timeZone: "Asia/Dubai", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));

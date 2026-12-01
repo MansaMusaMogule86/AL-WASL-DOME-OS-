@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { StatTile } from "@/components/billing/billing-ui";
 import { BookingNotice, one, type Search } from "@/components/bookings/ops-ui";
-import { fmtWhen, linkBtn, mailtoHref, whatsappHref } from "@/components/engagement/engagement-ui";
+import { fmtWhen, gmailComposeHref, linkBtn, mailtoHref, whatsappHref } from "@/components/engagement/engagement-ui";
 import { fillTemplate, MarketingForm, textarea } from "@/components/marketing/marketing-ui";
 import { formGrid, smallBtn, submitBtn, TextField } from "@/components/sports/sports-ui";
 import { Alert, Badge, Field, Input, PageHeader, Panel, Select } from "@/components/ui/primitives";
@@ -37,11 +37,13 @@ export async function MessageDesk({ actor, locale, channel, sp }: { actor: Staff
   const tpl = templates.find((x) => x.id === templateId && x.active && (x.channel === "any" || x.channel === channel));
   const recipientName = target?.name ?? active?.name ?? null;
   const preparedBody = tpl ? fillTemplate(locale === "ar" && tpl.bodyAr ? tpl.bodyAr : tpl.bodyEn, { name: recipientName, venue }) : "";
-  const preparedSubject = tpl?.subject ? fillTemplate(tpl.subject, { name: recipientName, venue }) : "";
+  const lastSubject = active ? [...conversation].reverse().find((mm) => mm.subject)?.subject ?? null : null;
+  const preparedSubject = tpl?.subject ? fillTemplate(tpl.subject, { name: recipientName, venue })
+    : lastSubject ? (/^re:/i.test(lastSubject) ? lastSubject : `Re: ${lastSubject}`) : "";
   const justLogged = loggedId ? [...conversation, ...threads.map((x) => x.last)].find((m) => m.id === loggedId) : undefined;
   const loggedThread = justLogged ? threads.find((x) => x.last.id === justLogged.id) ?? active : undefined;
   const open = (phoneOrEmail: string, subject: string | null, body: string) =>
-    channel === "whatsapp" ? whatsappHref(phoneOrEmail, body) : mailtoHref(phoneOrEmail, subject, body);
+    channel === "whatsapp" ? whatsappHref(phoneOrEmail, body) : gmailComposeHref(phoneOrEmail, subject, body);
   const keep = (extra: Record<string, string>) => `${base}?${new URLSearchParams({ ...(q ? { q } : {}), ...extra })}`;
   const backHere = `${path}${threadKey ? `?thread=${encodeURIComponent(threadKey)}` : ""}`;
   const addr = (x: { phone: string | null; email: string | null }) => (channel === "whatsapp" ? x.phone : x.email);
@@ -64,6 +66,7 @@ export async function MessageDesk({ actor, locale, channel, sp }: { actor: Staff
           <span className="me-2">{t("openNow")}</span>
           <a className={linkBtn} target={channel === "whatsapp" ? "_blank" : undefined} rel="noopener noreferrer"
             href={open(addr(loggedThread)!, justLogged.subject, justLogged.body)}>{channel === "whatsapp" ? t("openWhatsapp") : t("openGmail")}</a>
+          {channel === "email" ? <a className={`${linkBtn} ms-2`} href={mailtoHref(addr(loggedThread)!, justLogged.subject, justLogged.body)}>{t("otherMailApp")}</a> : null}
         </Alert>
       ) : null}
 
@@ -114,7 +117,7 @@ export async function MessageDesk({ actor, locale, channel, sp }: { actor: Staff
                   <span className="text-xs text-muted-foreground" dir="ltr">{active.key}</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {addr(active) ? <a className={linkBtn} target={channel === "whatsapp" ? "_blank" : undefined} rel="noopener noreferrer" href={open(addr(active)!, null, "")}>{channel === "whatsapp" ? t("openChat") : t("openGmail")}</a> : null}
+                  {addr(active) ? <a className={linkBtn} target="_blank" rel="noopener noreferrer" href={open(addr(active)!, null, "")}>{channel === "whatsapp" ? t("openChat") : t("openGmail")}</a> : null}
                   {active.customerId && can(actor, "customers.read") ? <Link className={smallBtn} href={`/${locale}/app/customers/${active.customerId}`}>{t("customerProfile")}</Link> : null}
                 </div>
               </div>
