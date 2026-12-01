@@ -153,8 +153,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   {
     key: "marketing",
     items: [
-      planned("inbox", "inbox", "07"),
-      planned("whatsapp", "whatsapp", "07"),
+      live("inbox", "inbox", "/app/marketing/inbox", "communications.read"),
+      live("whatsapp", "whatsapp", "/app/marketing/whatsapp", "communications.read"),
       planned("campaigns", "campaigns", "10"),
       planned("promotions", "promotions", "10"),
       planned("coupons", "coupons", "10"),
