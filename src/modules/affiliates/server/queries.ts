@@ -377,3 +377,66 @@ export async function affiliatePerformance(actor: StaffActor, from: string, to: 
     byCategory, byCode, byResource,
   };
 }
+
+// ---------------------------------------------------------------- partners & vouchers
+export interface PartnerRow {
+  id: string; name: string; kind: string; status: string; contactName: string | null; phone: string | null; email: string | null; website: string | null;
+  agreementStart: string | null; agreementEnd: string | null; terms: string | null; activeOffers: number; redemptionsMonth: number;
+  redemptionsTotal: number; discountMinor: string; receivableMinor: string; lastRedemption: string | null;
+}
+
+export async function listPartners(actor: StaffActor) {
+  const rows = await run(actor, sql`
+    select p.*,
+      (select count(*)::int from app.partner_offers o where o.partner_id = p.id and o.active) as active_offers,
+      (select count(*)::int from app.voucher_redemptions r where r.partner_id = p.id and r.voided_at is null
+        and date_trunc('month', r.redeemed_at at time zone 'Asia/Dubai') = date_trunc('month', now() at time zone 'Asia/Dubai')) as month_n,
+      (select count(*)::int from app.voucher_redemptions r where r.partner_id = p.id and r.voided_at is null) as total_n,
+      (select coalesce(sum(discount_minor), 0)::bigint from app.voucher_redemptions r where r.partner_id = p.id and r.voided_at is null) as discount,
+      (select coalesce(sum(receivable_minor), 0)::bigint from app.voucher_redemptions r where r.partner_id = p.id and r.voided_at is null) as receivable,
+      (select max(redeemed_at) from app.voucher_redemptions r where r.partner_id = p.id and r.voided_at is null) as last_at
+      from app.partners p where p.organization_id = ${org(actor)}
+     order by case p.status when 'active' then 0 when 'paused' then 1 else 2 end, lower(p.name)`);
+  return rows.map((r): PartnerRow => ({
+    id: String(r.id), name: String(r.name), kind: String(r.kind), status: String(r.status), contactName: str(r.contact_name), phone: str(r.phone),
+    email: str(r.email), website: str(r.website), agreementStart: r.agreement_start ? String(r.agreement_start).slice(0, 10) : null,
+    agreementEnd: r.agreement_end ? String(r.agreement_end).slice(0, 10) : null, terms: str(r.terms), activeOffers: Number(r.active_offers),
+    redemptionsMonth: Number(r.month_n), redemptionsTotal: Number(r.total_n), discountMinor: String(r.discount), receivableMinor: String(r.receivable),
+    lastRedemption: r.last_at ? new Date(String(r.last_at)).toISOString() : null,
+  }));
+}
+
+export interface OfferRow {
+  id: string; partnerId: string; partnerName: string; partnerStatus: string; titleEn: string; titleAr: string | null; offerType: string;
+  percentBps: number | null; valueMinor: string | null; partnerPaysMinor: string | null; requiresCode: boolean; validFrom: string | null;
+  validTo: string | null; maxRedemptions: number | null; used: number; terms: string | null; active: boolean;
+}
+
+export async function listOffers(actor: StaffActor) {
+  const rows = await run(actor, sql`
+    select o.*, p.name as partner_name, p.status as partner_status,
+           (select count(*)::int from app.voucher_redemptions r where r.offer_id = o.id and r.voided_at is null) as used
+      from app.partner_offers o join app.partners p on p.id = o.partner_id
+     where o.organization_id = ${org(actor)} order by o.active desc, lower(p.name), lower(o.title_en)`);
+  return rows.map((r): OfferRow => ({
+    id: String(r.id), partnerId: String(r.partner_id), partnerName: String(r.partner_name), partnerStatus: String(r.partner_status),
+    titleEn: String(r.title_en), titleAr: str(r.title_ar), offerType: String(r.offer_type), percentBps: r.percent_bps == null ? null : Number(r.percent_bps),
+    valueMinor: str(r.value_minor), partnerPaysMinor: str(r.partner_pays_minor), requiresCode: Boolean(r.requires_code),
+    validFrom: r.valid_from ? String(r.valid_from).slice(0, 10) : null, validTo: r.valid_to ? String(r.valid_to).slice(0, 10) : null,
+    maxRedemptions: r.max_redemptions == null ? null : Number(r.max_redemptions), used: Number(r.used), terms: str(r.terms), active: Boolean(r.active),
+  }));
+}
+
+export async function listRedemptions(actor: StaffActor, limit = 50) {
+  const rows = await run(actor, sql`
+    select r.*, o.title_en, o.title_ar, p.name as partner_name, b.reference, s.full_name as staff_name
+      from app.voucher_redemptions r join app.partner_offers o on o.id = r.offer_id join app.partners p on p.id = r.partner_id
+      left join app.bookings b on b.id = r.booking_id left join app.profiles s on s.id = r.redeemed_by
+     where r.organization_id = ${org(actor)} order by r.redeemed_at desc limit ${limit}`);
+  return rows.map((r) => ({
+    id: String(r.id), offerEn: String(r.title_en), offerAr: str(r.title_ar), partnerName: String(r.partner_name), code: str(r.voucher_code),
+    reference: str(r.reference), customerName: str(r.customer_name), customerPhone: str(r.customer_phone), discountMinor: String(r.discount_minor),
+    receivableMinor: String(r.receivable_minor), note: str(r.note), staffName: str(r.staff_name),
+    redeemedAt: new Date(String(r.redeemed_at)).toISOString(), voided: r.voided_at != null, voidReason: str(r.void_reason),
+  }));
+}

@@ -79,7 +79,69 @@ const signedMoney = z.preprocess((v) => String(v ?? "").trim(), z.string()).tran
 const PAYOUTS = "app/affiliates/payouts";
 const pay = (id: string) => `${PAYOUTS}/${id}`;
 
+const PARTNERS = "app/affiliates/partners";
+const VOUCHERS = "app/affiliates/vouchers";
+const website = z.preprocess((v) => String(v ?? "").trim(), z.union([z.literal(""), z.string().regex(/^https:\/\/[^\s]{3,250}$/)])).transform((v) => (v === "" ? null : v));
+const partnerFields = {
+  name: z.string().trim().min(2).max(120), kind: z.enum(["voucher_program", "booking_platform", "discount_program", "corporate", "other"]),
+  contactName: optText(120), phone, email, website, agreementStart: optDate, agreementEnd: optDate, terms: optText(4000),
+};
+const optInt = (min: number, max: number) => z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.number().int().min(min).max(max).nullable());
+
 const OPS: Record<string, Op> = {
+  "partner.create": op({
+    permission: "partners.manage", schema: z.object(partnerFields),
+    run: (c, d) => sql`insert into app.partners (organization_id, name, kind, contact_name, phone, email, website, agreement_start, agreement_end, terms, created_by)
+      values (${c.orgId}::uuid, ${d.name}, ${d.kind}, ${d.contactName}, ${d.phone}, ${d.email}, ${d.website}, ${d.agreementStart}::date,
+              ${d.agreementEnd}::date, ${d.terms}, ${c.actor.userId}::uuid) returning id`,
+    ok: "partnerCreated", to: () => PARTNERS,
+  }),
+  "partner.update": op({
+    permission: "partners.manage", schema: z.object({ partnerId: uuid, ...partnerFields }),
+    run: (c, d) => sql`update app.partners set name = ${d.name}, kind = ${d.kind}, contact_name = ${d.contactName}, phone = ${d.phone}, email = ${d.email},
+      website = ${d.website}, agreement_start = ${d.agreementStart}::date, agreement_end = ${d.agreementEnd}::date, terms = ${d.terms}
+      where id = ${d.partnerId}::uuid and organization_id = ${c.orgId}::uuid returning id`,
+    ok: "saved", to: () => PARTNERS,
+  }),
+  "partner.status": op({
+    permission: "partners.manage", schema: z.object({ partnerId: uuid, status: z.enum(["active", "paused", "ended"]) }),
+    run: (c, d) => sql`update app.partners set status = ${d.status} where id = ${d.partnerId}::uuid and organization_id = ${c.orgId}::uuid returning id`,
+    ok: "saved", to: () => PARTNERS,
+  }),
+  "offer.create": op({
+    permission: "partners.manage",
+    schema: z.object({ partnerId: uuid, titleEn: z.string().trim().min(2).max(120), titleAr: optText(120),
+      offerType: z.enum(["percent_discount", "fixed_discount", "two_for_one", "free_item", "special_price"]), percent: percentBps, value: money(true),
+      partnerPays: money(true), requiresCode: z.preprocess((v) => v === "on" || v === "1" || v === "true", z.boolean()),
+      validFrom: optDate, validTo: optDate, maxRedemptions: optInt(1, 1000000), terms: optText(2000) })
+      .refine((d) => (d.offerType === "percent_discount") === (d.percent != null))
+      .refine((d) => !["fixed_discount", "special_price"].includes(d.offerType) || d.value != null),
+    run: (c, d) => sql`insert into app.partner_offers (organization_id, partner_id, title_en, title_ar, offer_type, percent_bps, value_minor,
+      partner_pays_minor, requires_code, valid_from, valid_to, max_redemptions, terms, created_by)
+      values (${c.orgId}::uuid, ${d.partnerId}::uuid, ${d.titleEn}, ${d.titleAr}, ${d.offerType}, ${d.offerType === "percent_discount" ? d.percent : null}::int,
+              ${d.value}::bigint, ${d.partnerPays}::bigint, ${d.requiresCode}, ${d.validFrom}::date, ${d.validTo}::date, ${d.maxRedemptions}::int, ${d.terms},
+              ${c.actor.userId}::uuid) returning id`,
+    ok: "offerCreated", to: () => VOUCHERS,
+  }),
+  "offer.active": op({
+    permission: "partners.manage", schema: z.object({ offerId: uuid, active: z.enum(["0", "1"]) }),
+    run: (c, d) => sql`update app.partner_offers set active = ${d.active === "1"} where id = ${d.offerId}::uuid and organization_id = ${c.orgId}::uuid returning id`,
+    ok: "saved", to: () => VOUCHERS,
+  }),
+  "voucher.redeem": op({
+    permission: "vouchers.redeem",
+    schema: z.object({ offerId: uuid, code: z.preprocess((v) => String(v ?? "").trim().toUpperCase(), z.union([z.literal(""), z.string().regex(/^[A-Z0-9][A-Z0-9-]{2,39}$/)])),
+      reference: z.preprocess((v) => String(v ?? "").trim().toUpperCase(), z.union([z.literal(""), z.string().regex(/^BK-[0-9]{6}-[A-Z0-9]{5}$/)])),
+      customerName: optText(120), customerPhone: phone, discount: money(true), note: optText(300) }),
+    run: (c, d) => sql`select app.redeem_partner_voucher(${c.orgId}::uuid, ${d.offerId}::uuid, ${d.code || null}, ${d.reference || null},
+      ${d.customerName}, ${d.customerPhone}, ${d.discount}::bigint, ${d.note}) as id`,
+    ok: "voucherRedeemed", to: () => VOUCHERS,
+  }),
+  "voucher.void": op({
+    permission: "partners.manage", schema: z.object({ redemptionId: uuid, reason: z.string().trim().min(3).max(500) }),
+    run: (_c, d) => sql`select app.void_voucher_redemption(${d.redemptionId}::uuid, ${d.reason}) as id`,
+    ok: "voucherVoided", to: () => VOUCHERS,
+  }),
   "payout.create": op({
     permission: "payouts.request", schema: z.object({ affiliateId: uuid, periodEnd: date }),
     run: (c, d) => sql`select app.create_affiliate_payout(${c.orgId}::uuid, ${d.affiliateId}::uuid, ${d.periodEnd}::date) as id`,

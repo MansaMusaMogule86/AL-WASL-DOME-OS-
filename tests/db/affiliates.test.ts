@@ -251,3 +251,55 @@ describe("affiliate payouts", () => {
     expect(await q(O2.owner.id, sql`select id from app.affiliate_payouts where id = ${p3!.id}::uuid`)).toHaveLength(0);
   });
 });
+
+describe("partners, offers and voucher redemptions", () => {
+  it("marketing manages partners/offers; reception redeems once per code; limits, validity and voiding", async () => {
+    const B = await bookingOrg(["manager", "receptionist", "marketing", "operations"]);
+    const mk = B.members.marketing!.id, rc = B.members.receptionist!.id, mg = B.members.manager!.id, op = B.members.operations!.id;
+    const addPartner = (u: string, name: string) => q<{ id: string }>(u, sql`insert into app.partners (organization_id, name, kind, created_by)
+      values (${B.orgId}::uuid, ${name}, 'voucher_program', ${u}::uuid) returning id`);
+    const [pt] = await addPartner(mk, "DEMO Voucher App");
+    await expectSqlState(addPartner(mk, "demo voucher app"), "23505");
+    await expectSqlState(addPartner(rc, "DEMO Reception Partner"), "42501");
+    const offer = (o: { type: string; pct?: number | null; val?: number | null; pays?: number | null; code?: boolean; max?: number | null; from?: string | null; to?: string | null }) =>
+      q<{ id: string }>(mk, sql`insert into app.partner_offers (organization_id, partner_id, title_en, offer_type, percent_bps, value_minor, partner_pays_minor,
+        requires_code, max_redemptions, valid_from, valid_to, created_by)
+        values (${B.orgId}::uuid, ${pt!.id}::uuid, ${`DEMO ${o.type}`}, ${o.type}, ${o.pct ?? null}::int, ${o.val ?? null}::bigint, ${o.pays ?? null}::bigint,
+                ${o.code ?? true}, ${o.max ?? null}::int, ${o.from ?? null}::date, ${o.to ?? null}::date, ${mk}::uuid) returning id`);
+    await expectSqlState(offer({ type: "percent_discount" }), "23514"); // percent needs a rate
+    const [pct] = await offer({ type: "percent_discount", pct: 2000, pays: 2500, max: 2 });
+    const [two] = await offer({ type: "two_for_one", code: false });
+    const [old] = await offer({ type: "fixed_discount", val: 1000, from: "2020-01-01", to: "2020-12-31" });
+    const d = futureDate(21);
+    const bid = await book(rc, { resource: B.resources["PITCH-1"]!, start: at(d, "18:00"), end: at(d, "19:00") });
+    const ref = String((await admin`select reference from app.bookings where id = ${bid}`)[0]!.reference);
+    const redeem = (u: string, offerId: string, code: string | null, bref: string | null, disc: number | null = null) =>
+      q<{ id: string }>(u, sql`select app.redeem_partner_voucher(${B.orgId}::uuid, ${offerId}::uuid, ${code}, ${bref}, 'DEMO Guest', null, ${disc}::bigint, null) as id`);
+    const [r1] = await redeem(rc, pct!.id, " ent-1234 ", ref);
+    const row = (await admin`select voucher_code, discount_minor, receivable_minor, is_demo from app.voucher_redemptions where id = ${r1!.id}`)[0]!;
+    expect(row).toMatchObject({ voucher_code: "ENT-1234", discount_minor: "6000", receivable_minor: "2500" }); // 20% of AED 300
+    await expectSqlState(redeem(rc, pct!.id, "ENT-1234", null), "AW099");      // same code twice
+    await expectSqlState(redeem(rc, pct!.id, null, null), "22023");            // code required
+    await redeem(rc, pct!.id, "ENT-5678", null, 0);
+    await expectSqlState(redeem(rc, pct!.id, "ENT-9999", null), "AW051");      // max 2 redemptions
+    await expectSqlState(redeem(rc, old!.id, "OLD-1", null), "AW098");         // outside validity
+    await expectSqlState(redeem(op, two!.id, null, null), "42501");            // operations cannot redeem
+    const [r3] = await redeem(rc, two!.id, null, ref, 30000);                  // 2-for-1: staff enter the value given
+    expect((await admin`select discount_minor from app.voucher_redemptions where id = ${r3!.id}`)[0]!.discount_minor).toBe("30000");
+    await expectSqlState(redeem(rc, two!.id, null, ref, 30001), "AW073");      // more than the booking
+    // void: reason required, manage only, once; then the code can be used again
+    await expectSqlState(q(rc, sql`select app.void_voucher_redemption(${r1!.id}::uuid, 'DEMO mistake')`), "42501");
+    await expectSqlState(q(mg, sql`select app.void_voucher_redemption(${r1!.id}::uuid, '')`), "AW024");
+    await q(mg, sql`select app.void_voucher_redemption(${r1!.id}::uuid, 'DEMO wrong offer')`);
+    await expectSqlState(q(mg, sql`select app.void_voucher_redemption(${r1!.id}::uuid, 'DEMO again')`), "AW020");
+    await expectSqlState(admin`update app.voucher_redemptions set discount_minor = 1 where id = ${r3!.id}`, "AW070");
+    await expectSqlState(admin`delete from app.voucher_redemptions where id = ${r3!.id}`, "AW070");
+    // a paused partner's offers cannot be redeemed
+    await q(mk, sql`update app.partners set status = 'paused' where id = ${pt!.id}::uuid`);
+    await expectSqlState(redeem(rc, two!.id, null, null), "AW098");
+    // isolation
+    expect(await q(op, sql`select id from app.partners where id = ${pt!.id}::uuid`)).toHaveLength(0);
+    expect(await q(rc, sql`select id from app.partners where id = ${pt!.id}::uuid`)).toHaveLength(1);
+    expect(await q(O2.owner.id, sql`select id from app.voucher_redemptions where id = ${r3!.id}::uuid`)).toHaveLength(0);
+  });
+});

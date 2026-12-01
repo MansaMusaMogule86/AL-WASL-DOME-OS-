@@ -1883,7 +1883,11 @@
       "payoutsPrepared": "تم تحضير دفعات نهاية الشهر.",
       "payoutApproved": "تم تسجيل الاعتماد.",
       "payoutPaid": "تم تسجيل الدفعة كمدفوعة.",
-      "payoutCancelled": "تم إلغاء الدفعة وأصبحت عمولاتها متاحة مجدداً."
+      "payoutCancelled": "تم إلغاء الدفعة وأصبحت عمولاتها متاحة مجدداً.",
+      "partnerCreated": "تمت إضافة الشريك.",
+      "offerCreated": "تمت إضافة العرض.",
+      "voucherRedeemed": "تم استبدال القسيمة وتسجيلها.",
+      "voucherVoided": "تم إلغاء الاستبدال."
     },
     "errors": {
       "generic": "حدث خطأ ما. لم يتم تغيير أي شيء.",
@@ -1931,7 +1935,9 @@
       "nothingToPay": "لا توجد عمولات معتمدة للدفع.",
       "belowMinimumPayout": "الرصيد أقل من الحد الأدنى للدفعة.",
       "secondApproverRequired": "يجب أن يعتمد شخص ثانٍ مختلف.",
-      "commissionInPayout": "هذه العمولة ضمن دفعة — ألغِ الدفعة أولاً."
+      "commissionInPayout": "هذه العمولة ضمن دفعة — ألغِ الدفعة أولاً.",
+      "offerNotValid": "هذا العرض غير صالح اليوم.",
+      "voucherAlreadyRedeemed": "تم استبدال هذه القسيمة من قبل."
     },
     "reservations": {
       "title": "الحجوزات",
@@ -3403,6 +3409,49 @@
     "byPitch": "حسب الملعب",
     "bookingsN": "{n, plural, one {حجز واحد} other {# حجوزات}}",
     "noData": "لا توجد حجوزات عن طريق الإحالة في هذه الفترة.",
-    "performanceFootnote": "تُستثنى الحجوزات الملغاة والمنتهية وحالات عدم الحضور من قيمة الحجوزات. تظهر العمولة في الشهر الذي استُحقت فيه (عند لعب الحجز)."
+    "performanceFootnote": "تُستثنى الحجوزات الملغاة والمنتهية وحالات عدم الحضور من قيمة الحجوزات. تظهر العمولة في الشهر الذي استُحقت فيه (عند لعب الحجز).",
+    "partnersTitle": "الشركاء",
+    "partnersSubtitle": "برامج الشركاء التي يقبل المرفق عروضها — تطبيقات القسائم ومنصات الحجز وبطاقات الخصم والشركات.",
+    "goVouchers": "استبدال قسيمة",
+    "ptActive": "الشركاء النشطون",
+    "ptMonth": "الاستبدالات هذا الشهر",
+    "ptGiven": "الخصومات الممنوحة",
+    "ptOwed": "مستحق لك على الشركاء",
+    "ptGivenShort": "الخصومات",
+    "ptOwedShort": "المستحق لك",
+    "noPartners": "لا يوجد شركاء بعد — أضف الأول أدناه.",
+    "agreement": "الاتفاقية",
+    "offersN": "العروض الفعّالة",
+    "redemptions": "الاستبدالات",
+    "thisMonthN": "{n} هذا الشهر",
+    "openEnded": "مفتوحة",
+    "agreementExpired": "انتهت الاتفاقية",
+    "agreementEndingSoon": "تنتهي خلال شهر",
+    "partnerName": "الشريك",
+    "partnerKind": "النوع",
+    "website": "الموقع الإلكتروني",
+    "agreementStart": "بداية الاتفاقية",
+    "agreementEnd": "نهاية الاتفاقية",
+    "partnerTerms": "الشروط (ما تم الاتفاق عليه)",
+    "newPartner": "شريك جديد",
+    "addPartner": "إضافة شريك",
+    "partnersFootnote": "أنظمة الشركاء غير متصلة: يُدخل الموظفون العروض والرموز والمبالغ. «المستحق لك» هو ما وافق الشركاء على دفعه عن كل استبدال — حصّله مع كشف حسابهم.",
+    "partnerKinds": {
+      "voucher_program": "برنامج قسائم",
+      "booking_platform": "منصة حجز",
+      "discount_program": "برنامج خصومات",
+      "corporate": "شركة",
+      "other": "أخرى"
+    },
+    "partnerStatuses": {
+      "active": "نشط",
+      "paused": "متوقف مؤقتاً",
+      "ended": "منتهٍ"
+    },
+    "setPartnerStatus": {
+      "active": "تفعيل",
+      "paused": "إيقاف مؤقت",
+      "ended": "إنهاء"
+    }
   }
 }

@@ -1883,7 +1883,11 @@
       "payoutsPrepared": "Month-end payouts prepared.",
       "payoutApproved": "Approval recorded.",
       "payoutPaid": "Payout recorded as paid.",
-      "payoutCancelled": "Payout cancelled; its commissions are free again."
+      "payoutCancelled": "Payout cancelled; its commissions are free again.",
+      "partnerCreated": "Partner added.",
+      "offerCreated": "Offer added.",
+      "voucherRedeemed": "Voucher redeemed and recorded.",
+      "voucherVoided": "Redemption voided."
     },
     "errors": {
       "generic": "Something went wrong. Nothing was changed.",
@@ -1931,7 +1935,9 @@
       "nothingToPay": "There are no approved commissions to pay.",
       "belowMinimumPayout": "The balance is below the minimum payout.",
       "secondApproverRequired": "A second, different person must approve.",
-      "commissionInPayout": "This commission is in a payout — cancel the payout first."
+      "commissionInPayout": "This commission is in a payout — cancel the payout first.",
+      "offerNotValid": "This offer is not valid today.",
+      "voucherAlreadyRedeemed": "This voucher was already redeemed."
     },
     "reservations": {
       "title": "Reservations",
@@ -3403,6 +3409,49 @@
     "byPitch": "By pitch",
     "bookingsN": "{n, plural, one {# booking} other {# bookings}}",
     "noData": "No referred bookings in this period.",
-    "performanceFootnote": "Cancelled, expired and no-show bookings are excluded from booking value. Commission is shown for the month it was earned (when the booking was played)."
+    "performanceFootnote": "Cancelled, expired and no-show bookings are excluded from booking value. Commission is shown for the month it was earned (when the booking was played).",
+    "partnersTitle": "Partners",
+    "partnersSubtitle": "Partner programmes whose offers the venue honours — voucher apps, booking platforms, discount cards and companies.",
+    "goVouchers": "Redeem a voucher",
+    "ptActive": "Active partners",
+    "ptMonth": "Redemptions this month",
+    "ptGiven": "Discounts given",
+    "ptOwed": "Partners owe you",
+    "ptGivenShort": "Discounts",
+    "ptOwedShort": "Owed to you",
+    "noPartners": "No partners yet — add the first one below.",
+    "agreement": "Agreement",
+    "offersN": "Live offers",
+    "redemptions": "Redemptions",
+    "thisMonthN": "{n} this month",
+    "openEnded": "open-ended",
+    "agreementExpired": "Agreement expired",
+    "agreementEndingSoon": "Ends within a month",
+    "partnerName": "Partner",
+    "partnerKind": "Type",
+    "website": "Website",
+    "agreementStart": "Agreement start",
+    "agreementEnd": "Agreement end",
+    "partnerTerms": "Terms (what was agreed)",
+    "newPartner": "New partner",
+    "addPartner": "Add partner",
+    "partnersFootnote": "Partner systems are not connected: offers, codes and amounts are entered by staff. “Owed to you” is what partners agreed to pay back per redemption — collect it with their statement.",
+    "partnerKinds": {
+      "voucher_program": "Voucher programme",
+      "booking_platform": "Booking platform",
+      "discount_program": "Discount programme",
+      "corporate": "Corporate",
+      "other": "Other"
+    },
+    "partnerStatuses": {
+      "active": "Active",
+      "paused": "Paused",
+      "ended": "Ended"
+    },
+    "setPartnerStatus": {
+      "active": "Activate",
+      "paused": "Pause",
+      "ended": "End"
+    }
   }
 }

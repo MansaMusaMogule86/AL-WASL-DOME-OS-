@@ -53,6 +53,8 @@ const MAP: Record<string, ApiError> = {
   AW095: { status: 409, code: "BELOW_MINIMUM_PAYOUT", title: "The balance is below the minimum payout." },
   AW096: { status: 409, code: "SECOND_APPROVER_REQUIRED", title: "A second, different person must approve." },
   AW097: { status: 409, code: "COMMISSION_IN_PAYOUT", title: "The commission is in a payout." },
+  AW098: { status: 409, code: "OFFER_NOT_VALID", title: "The offer is not valid today." },
+  AW099: { status: 409, code: "VOUCHER_ALREADY_REDEEMED", title: "This voucher was already redeemed." },
   "22023": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
   "22P02": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
 };
