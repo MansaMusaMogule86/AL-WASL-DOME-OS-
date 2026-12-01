@@ -100,6 +100,7 @@ begin
   end loop;
 end $$;
 create trigger refunds_demo_flag before insert on app.refunds for each row execute function app_private.force_demo_in_demo_org();
+create trigger finance_settings_touch before update on app.finance_settings for each row execute function app_private.touch_updated_at();
 grant insert (organization_id, refund_approval_minor, updated_by) on app.finance_settings to authenticated;
 grant update (refund_approval_minor, updated_by) on app.finance_settings to authenticated;
 create policy finance_settings_insert on app.finance_settings for insert to authenticated

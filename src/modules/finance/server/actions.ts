@@ -83,7 +83,7 @@ const OPS: Record<string, Op> = {
       catch { ctx.addIssue({ code: "custom", message: "money" }); return z.NEVER; } }) }),
     run: (c, d) => sql`insert into app.finance_settings (organization_id, refund_approval_minor, updated_by)
       values (${c.orgId}::uuid, ${d.threshold}::bigint, ${c.actor.userId}::uuid)
-      on conflict (organization_id) do update set refund_approval_minor = excluded.refund_approval_minor, updated_by = excluded.updated_by, updated_at = now()
+      on conflict (organization_id) do update set refund_approval_minor = excluded.refund_approval_minor, updated_by = excluded.updated_by
       returning organization_id`,
     ok: "saved", to: () => REFUNDS,
   }),

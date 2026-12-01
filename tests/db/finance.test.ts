@@ -131,6 +131,10 @@ describe("refunds", () => {
     await expectSqlState(q(ac, sql`select app.reverse_payment(${p!.id}::uuid, 'DEMO mistake')`), "AW107");
     // threshold setting
     await expectSqlState(q(rc, sql`insert into app.finance_settings (organization_id, refund_approval_minor, updated_by) values (${B.orgId}::uuid, 1, ${rc}::uuid)`), "42501");
+    // the page's upsert (as the accountant)
+    await q(ac, sql`insert into app.finance_settings (organization_id, refund_approval_minor, updated_by) values (${B.orgId}::uuid, 30000, ${ac}::uuid)
+      on conflict (organization_id) do update set refund_approval_minor = excluded.refund_approval_minor, updated_by = excluded.updated_by returning organization_id`);
+    expect((await admin`select refund_approval_minor from app.finance_settings where organization_id = ${B.orgId}`)[0]!.refund_approval_minor).toBe("30000");
     expect(await q(rc, sql`update app.finance_settings set refund_approval_minor = 1, updated_by = ${rc}::uuid where organization_id = ${B.orgId}::uuid returning 1`)).toHaveLength(0);
   });
 });
