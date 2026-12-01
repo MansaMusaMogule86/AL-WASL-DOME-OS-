@@ -968,7 +968,9 @@
       "affOpen": "Open overview",
       "affBookings": "{n, plural, one {# booking} other {# bookings}}",
       "affNoneInPeriod": "No referred bookings in this period.",
-      "affPerformance": "See performance analytics"
+      "affPerformance": "See performance analytics",
+      "affRules": "Commission rules",
+      "affNoRanking": "No ranking yet"
     },
     "ai": {
       "title": "Al Wasl Intelligence",

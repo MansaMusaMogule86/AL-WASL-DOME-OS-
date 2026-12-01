@@ -160,7 +160,7 @@ export function AffiliateOverviewWidget({ locale, summary }: { locale: "en" | "a
             <Link2Icon className="size-3" aria-hidden />{t("widgets.affCodes")}
           </Link>
           <Link href={`${base}/rules`} className="inline-flex h-7 items-center gap-1 rounded-control border px-2.5 text-xs font-medium hover:bg-muted">
-            <PercentIcon className="size-3" aria-hidden />{t("widgets.commissionRules")}
+            <PercentIcon className="size-3" aria-hidden />{t("widgets.affRules")}
           </Link>
           <Link href={base} className="ms-auto inline-flex h-7 items-center gap-1 text-xs font-medium underline-offset-2 hover:underline">
             {t("widgets.affOpen")}<ArrowUpRightIcon className="size-3 rtl:-scale-x-100" aria-hidden />
@@ -217,7 +217,7 @@ export function TopAffiliatesWidget({ locale, summary }: { locale: "en" | "ar"; 
         </ol>
       ) : (
         <div className="grid flex-1 place-content-center gap-1.5 rounded-control border border-dashed bg-surface p-3.5 text-center text-xs">
-          <p className="font-medium text-foreground">{t("widgets.topAffiliatesEmptyTitle")}</p>
+          <p className="font-medium text-foreground">{t("widgets.affNoRanking")}</p>
           <p className="text-muted-foreground">{summary ? t("widgets.affNoneInPeriod") : t("widgets.affNoAccess")}</p>
         </div>
       )}

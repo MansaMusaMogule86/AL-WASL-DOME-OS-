@@ -968,7 +968,9 @@
       "affOpen": "فتح النظرة العامة",
       "affBookings": "{n, plural, one {حجز واحد} other {# حجوزات}}",
       "affNoneInPeriod": "لا توجد حجوزات عن طريق الإحالة في هذه الفترة.",
-      "affPerformance": "عرض تحليلات الأداء"
+      "affPerformance": "عرض تحليلات الأداء",
+      "affRules": "قواعد العمولة",
+      "affNoRanking": "لا يوجد ترتيب بعد"
     },
     "ai": {
       "title": "ذكاء الوصل",
