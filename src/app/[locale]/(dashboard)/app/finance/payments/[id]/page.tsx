@@ -40,6 +40,8 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
         <Link className="text-sm underline-offset-2 hover:underline" href={`/${locale}/app/finance/payments`}>← {t("payTitle")}</Link>
         <div className="flex gap-2">
           <PrintButton label={tb("print")} />
+          {p.status === "recorded" && can(actor, "refunds.issue") ? (
+            <Link className={smallBtn} href={`/${locale}/app/finance/refunds?receipt=${p.receiptNumber}`}>{t("refundThis")}</Link>) : null}
           {bal && bal.balanceMinor !== "0" && can(actor, "payments.collect") && p.status === "recorded" ? (
             <Link className={smallBtn} href={`/${locale}/app/finance/payments?ref=${bal.reference}`}>{t("collectRest", { amount: fmt(bal.balanceMinor) })}</Link>
           ) : null}

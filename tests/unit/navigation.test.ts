@@ -58,7 +58,7 @@ describe("navigation registry (D-041)", () => {
   // Customers & memberships (D-052): customers.read — not marketing (segment-level only).
   const CUSTOMERS_LIVE = ["credits", "crm", "guardians", "loyalty", "memberships", "packages"];
   // Academy billing (D-055): invoices.read — owner, manager, accountant, receptionist (payments desk), auditor.
-  const BILLING_LIVE = ["academyBalances", "academyInvoices", "invoices", "payments"];   // + finance pages gated by invoices.read (D-060)
+  const BILLING_LIVE = ["academyBalances", "academyInvoices", "invoices", "payments", "refunds"];   // + finance pages gated by invoices.read (D-060)
   // Communications desk (D-056): communications.read — every staff role except marketing.
   const COMMS_LIVE = ["academyComms", "inbox", "whatsapp"];
   const MARKETING_LIVE = ["automations", "campaigns", "coupons", "promotions", "retention"];

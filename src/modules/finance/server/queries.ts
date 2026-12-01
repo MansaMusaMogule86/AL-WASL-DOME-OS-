@@ -155,3 +155,49 @@ export async function getBookingInvoice(actor: StaffActor, id: string) {
     credits: credits.map((c) => ({ id: String(c.id), number: String(c.number), issueDate: String(day(c.issue_date)), reason: String(c.reason), totalMinor: minor(c.total_minor) })),
   };
 }
+
+export interface RefundRow {
+  id: string; number: string; amountMinor: string; method: string; reason: string; status: string; requestedAt: string; requestedBy: string | null;
+  requestedById: string | null; decidedAt: string | null; decidedBy: string | null; decisionNote: string | null; receiptNumber: string; paymentId: string;
+  payer: string | null; bookingReference: string | null; creditNote: string | null;
+}
+
+export async function listRefunds(actor: StaffActor, status?: string) {
+  const rows = await run(actor, sql`
+    select r.*, p.receipt_number, b.reference as booking_reference, coalesce(cu.full_name, b.contact_name, ac.name_en) as payer,
+           rq.full_name as requested_name, dc.full_name as decided_name, cn.number as credit_note_number
+      from app.refunds r join app.payments p on p.id = r.payment_id
+      left join app.bookings b on b.id = p.booking_id left join app.customers cu on cu.id = p.customer_id left join app.academies ac on ac.id = p.academy_id
+      left join app.profiles rq on rq.id = r.requested_by left join app.profiles dc on dc.id = r.decided_by left join app.credit_notes cn on cn.id = r.credit_note_id
+     where r.organization_id = ${org(actor)} ${status ? sql`and r.status = ${status}` : sql``}
+     order by (r.status = 'pending_approval') desc, r.requested_at desc limit 200`);
+  return rows.map((r): RefundRow => ({ id: String(r.id), number: String(r.number), amountMinor: minor(r.amount_minor), method: String(r.method),
+    reason: String(r.reason), status: String(r.status), requestedAt: iso(r.requested_at), requestedBy: str(r.requested_name), requestedById: str(r.requested_by),
+    decidedAt: r.decided_at ? iso(r.decided_at) : null, decidedBy: str(r.decided_name), decisionNote: str(r.decision_note), receiptNumber: String(r.receipt_number),
+    paymentId: String(r.payment_id), payer: str(r.payer), bookingReference: str(r.booking_reference), creditNote: str(r.credit_note_number) }));
+}
+
+export async function refundTotals(actor: StaffActor) {
+  const [r] = await run(actor, sql`
+    select coalesce(sum(amount_minor) filter (where status = 'completed' and date_trunc('month', decided_at at time zone 'Asia/Dubai') = date_trunc('month', now() at time zone 'Asia/Dubai')), 0)::bigint as month,
+           count(*) filter (where status = 'completed' and date_trunc('month', decided_at at time zone 'Asia/Dubai') = date_trunc('month', now() at time zone 'Asia/Dubai'))::int as n_month,
+           count(*) filter (where status = 'pending_approval')::int as pending,
+           coalesce(sum(amount_minor) filter (where status = 'pending_approval'), 0)::bigint as pending_amount,
+           (select refund_approval_minor from app.finance_settings where organization_id = ${org(actor)}) as threshold
+      from app.refunds where organization_id = ${org(actor)}`);
+  return { monthMinor: minor(r?.month), countMonth: Number(r?.n_month ?? 0), pending: Number(r?.pending ?? 0), pendingMinor: minor(r?.pending_amount),
+    thresholdMinor: r?.threshold == null ? "50000" : String(r.threshold) };
+}
+
+/** A payment by receipt number with what can still be refunded. */
+export async function refundablePayment(actor: StaffActor, receipt: string) {
+  const [r] = await run(actor, sql`
+    select p.id, p.receipt_number, p.amount_minor, p.method, p.received_on, p.status, b.reference as booking_reference,
+           coalesce(cu.full_name, b.contact_name, ac.name_en) as payer,
+           p.amount_minor - coalesce((select sum(x.amount_minor) from app.refunds x where x.payment_id = p.id and x.status <> 'rejected'), 0) as left_minor
+      from app.payments p left join app.bookings b on b.id = p.booking_id left join app.customers cu on cu.id = p.customer_id
+      left join app.academies ac on ac.id = p.academy_id
+     where p.organization_id = ${org(actor)} and p.receipt_number = ${receipt.toUpperCase()}`);
+  return r ? { id: String(r.id), receiptNumber: String(r.receipt_number), amountMinor: minor(r.amount_minor), method: String(r.method),
+    receivedOn: String(day(r.received_on)), status: String(r.status), bookingReference: str(r.booking_reference), payer: str(r.payer), leftMinor: minor(r.left_minor) } : null;
+}

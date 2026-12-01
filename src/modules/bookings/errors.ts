@@ -60,6 +60,7 @@ const MAP: Record<string, ApiError> = {
   AW101: { status: 409, code: "COUPON_NOT_VALID", title: "This coupon is not valid today." },
   AW102: { status: 409, code: "COUPON_BELOW_MINIMUM", title: "The booking is below the coupon's minimum value." },
   AW103: { status: 409, code: "COUPON_CUSTOMER_LIMIT", title: "This customer has already used this coupon." },
+  AW107: { status: 409, code: "PAYMENT_HAS_REFUNDS", title: "This payment has refunds and cannot be reversed." },
   AW106: { status: 409, code: "AUTOMATION_NOT_DUE", title: "This automated message is no longer due." },
   AW105: { status: 422, code: "NOT_IN_AUDIENCE", title: "The customer is not in this campaign's audience or has no marketing consent." },
   AW104: { status: 422, code: "PROMOTION_NO_PRICES", title: "The promotion does not overlap any price of the chosen pitches." },

@@ -9,3 +9,4 @@ export * from "./billing";
 export * from "./engagement";
 export * from "./affiliates";
 export * from "./marketing";
+export * from "./finance";

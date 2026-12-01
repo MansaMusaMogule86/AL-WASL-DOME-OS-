@@ -31,6 +31,8 @@ const op = <S extends z.ZodType>(o: { permission: Permission; schema: S; run: (c
 
 const PAYMENTS = "app/finance/payments";
 const INVOICES = "app/finance/invoices";
+const REFUNDS = "app/finance/refunds";
+const receipt = z.preprocess((v) => String(v ?? "").trim().toUpperCase(), z.string().regex(/^[A-Z0-9-]{1,12}-[0-9]{4}-[0-9]{5}$/));
 
 const OPS: Record<string, Op> = {
   "pay.booking": op({
@@ -62,6 +64,28 @@ const OPS: Record<string, Op> = {
     permission: "credit_notes.issue", schema: z.object({ invoiceId: uuid, amount: money, reason: z.string().trim().min(3).max(500) }),
     run: (_c, d) => sql`select app.issue_credit_note(${d.invoiceId}::uuid, ${d.amount}::bigint, ${d.reason}) as id`,
     ok: "creditNoteIssued", to: (_r, d) => `${INVOICES}/${d.invoiceId}`,
+  }),
+  "refund.request": op({
+    permission: "refunds.issue",
+    schema: z.object({ receipt, amount: money, method, reason: z.string().trim().min(3).max(500) }),
+    run: (c, d) => sql`select app.request_refund((select id from app.payments where organization_id = ${c.orgId}::uuid and receipt_number = ${d.receipt}),
+      ${d.amount}::bigint, ${d.method}, ${d.reason}) as id`,
+    ok: "refundRecorded", to: () => REFUNDS,
+  }),
+  "refund.decide": op({
+    permission: "refunds.approve", schema: z.object({ refundId: uuid, approve: z.enum(["0", "1"]), note: optText(500) }),
+    run: (_c, d) => sql`select app.decide_refund(${d.refundId}::uuid, ${d.approve === "1"}, ${d.note}) as id`,
+    ok: "refundDecided", to: () => REFUNDS,
+  }),
+  "refund.threshold": op({
+    permission: "refunds.approve", schema: z.object({ threshold: z.preprocess((v) => v ?? "", z.string().trim()).transform((v, ctx) => {
+      try { const m = parseMajor(v, "AED").amountMinor; if (m < 0n) throw new Error("neg"); return m.toString(); }
+      catch { ctx.addIssue({ code: "custom", message: "money" }); return z.NEVER; } }) }),
+    run: (c, d) => sql`insert into app.finance_settings (organization_id, refund_approval_minor, updated_by)
+      values (${c.orgId}::uuid, ${d.threshold}::bigint, ${c.actor.userId}::uuid)
+      on conflict (organization_id) do update set refund_approval_minor = excluded.refund_approval_minor, updated_by = excluded.updated_by, updated_at = now()
+      returning organization_id`,
+    ok: "saved", to: () => REFUNDS,
   }),
   "pay.reverse": op({
     permission: "invoices.issue", schema: z.object({ paymentId: uuid, reason: z.string().trim().min(3).max(500) }),

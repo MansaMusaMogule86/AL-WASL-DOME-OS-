@@ -1897,7 +1897,9 @@
       "campaignClosed": "Campaign closed.",
       "automationSkipped": "Skipped — it won't come due again.",
       "invoiceDraftCreated": "Draft invoice created — check it and issue it.",
-      "creditNoteIssued": "Credit note issued."
+      "creditNoteIssued": "Credit note issued.",
+      "refundRecorded": "Refund recorded.",
+      "refundDecided": "Decision saved."
     },
     "errors": {
       "generic": "Something went wrong. Nothing was changed.",
@@ -1955,7 +1957,8 @@
       "promotionNoPrices": "The promotion does not overlap any normal price of the chosen pitches.",
       "pricingConflict": "Another promotion or price already covers some of these pitches and hours. End it first or pick other times.",
       "notInAudience": "This customer is not in the campaign's audience or has no marketing consent.",
-      "automationNotDue": "This message is no longer due (already sent, skipped or out of date)."
+      "automationNotDue": "This message is no longer due (already sent, skipped or out of date).",
+      "paymentHasRefunds": "This payment has refunds, so it cannot be reversed."
     },
     "reservations": {
       "title": "Reservations",
@@ -3915,6 +3918,42 @@
     "net": "Net",
     "vatIncluded": "Price includes VAT {rate}",
     "issueCredit": "Issue credit note",
-    "creditHint": "A credit note reduces what is owed (e.g. goodwill). To give money back, use Refunds."
+    "creditHint": "A credit note reduces what is owed (e.g. goodwill). To give money back, use Refunds.",
+    "refTitle": "Refunds",
+    "refSubtitle": "Give money back against a payment — with a reason, a number and, for large amounts, a second person's approval.",
+    "refMonth": "Refunded this month",
+    "refCountMonth": "Refunds this month",
+    "refPending": "Waiting for approval",
+    "refThreshold": "Approval needed above",
+    "refAwaiting": "Waiting for approval ({n})",
+    "refRequestedBy": "Requested by {who}, {when}",
+    "refApprove": "Approve & complete",
+    "refReject": "Reject",
+    "refOtherApprover": "Needs another approver",
+    "refWaiting": "Waiting for a manager / accountant",
+    "refNew": "New refund",
+    "refFind": "Find payment",
+    "refFindHint": "Enter the receipt number of the payment to refund (also from a receipt's page).",
+    "refNotFound": "No payment with this receipt number.",
+    "refNothingLeft": "Nothing left to refund on this payment (fully refunded or reversed).",
+    "refLeftLine": "Paid {paid} · can still refund {left}",
+    "refHow": "Refunded by",
+    "refReasonPh": "e.g. booking cancelled by the venue",
+    "refApprovalHint": "Refunds above {amount} wait for a second person's approval.",
+    "refRecord": "Record refund",
+    "refAll": "All refunds",
+    "refNone": "No refunds yet.",
+    "refNumber": "Refund",
+    "refCredit": "Credit note {n}",
+    "refStatus": {
+      "completed": "Completed",
+      "pending_approval": "Waiting",
+      "rejected": "Rejected"
+    },
+    "refThresholdLabel": "Approval needed above (AED)",
+    "refThresholdHint": "0 = every refund needs approval",
+    "save": "Save",
+    "refFootnote": "No payment provider is connected (D-010): the money is given back at the desk or by transfer, and recorded here. If the payment was on an invoice, a credit note is issued automatically. Refunds are never edited.",
+    "refundThis": "Refund"
   }
 }

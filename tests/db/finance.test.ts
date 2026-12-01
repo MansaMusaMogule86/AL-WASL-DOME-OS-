@@ -84,3 +84,53 @@ describe("booking invoices", () => {
     await expectSqlState(q(ac, sql`select app.allocate_payment(${ap!.id}::uuid, ${inv!.id}::uuid, null)`), "AW072");
   });
 });
+
+describe("refunds", () => {
+  it("small refunds complete at once; large ones need a different approver; credit note keeps the invoice balanced; limits", async () => {
+    const B = await bookingOrg(["manager", "receptionist", "accountant", "operations"]);
+    const rc = B.members.receptionist!.id, ac = B.members.accountant!.id, mg = B.members.manager!.id;
+    await admin`update app.organization_settings set vat_registered = true where organization_id = ${B.orgId}`;
+    const d = futureDate(30);
+    const id = await book(rc, { resource: B.resources["FULL-DOME"]!, start: at(d, "12:00"), end: at(d, "13:00") });   // AED 600
+    const ref = String((await admin`select reference from app.bookings where id = ${id}`)[0]!.reference);
+    const today = String((await admin`select (now() at time zone 'Asia/Dubai')::date::text as d`)[0]!.d);
+    const [p] = await q<{ id: string }>(rc, sql`select app.record_booking_payment(${B.orgId}::uuid, ${ref}, 'card_terminal', 60000, ${today}::date, null, null) as id`);
+    const [inv] = await q<{ id: string }>(ac, sql`select app.create_booking_invoice(${B.orgId}::uuid, ${ref}, null, null, null) as id`);
+    await q(ac, sql`select app.issue_invoice(${inv!.id}::uuid)`);
+    const refund = (u: string, amount: number, reason = "DEMO lights failed for 20 minutes") =>
+      q<{ id: string }>(u, sql`select app.request_refund(${p!.id}::uuid, ${amount}::bigint, 'card_terminal', ${reason}) as id`);
+
+    await expectSqlState(refund(B.members.operations!.id, 1000), "42501");
+    await expectSqlState(refund(rc, 1000, ""), "AW024");
+    const [small] = await refund(rc, 10000);                                  // AED 100 ≤ the default AED 500 threshold ⇒ completed now
+    const s1 = (await admin`select number, status, credit_note_id from app.refunds where id = ${small!.id}`)[0]!;
+    expect(s1.number).toMatch(/^RFD-\d{4}-\d{5}$/);
+    expect(s1.status).toBe("completed");
+    expect(s1.credit_note_id).not.toBeNull();
+    const inv1 = async () => (await q<Record<string, string>>(ac, sql`select paid_minor, credited_minor, outstanding_minor, display_status from app.invoice_summary where id = ${inv!.id}::uuid`))[0]!;
+    expect(await inv1()).toMatchObject({ paid_minor: "50000", credited_minor: "10000", outstanding_minor: "0", display_status: "paid" });
+    const bal = (await q<{ refunded_minor: string; balance_minor: string }>(rc, sql`select refunded_minor, balance_minor from app.booking_balances where booking_id = ${id}::uuid`))[0]!;
+    expect(bal).toEqual({ refunded_minor: "10000", balance_minor: "0" });
+
+    await q(ac, sql`insert into app.finance_settings (organization_id, refund_approval_minor, updated_by) values (${B.orgId}::uuid, 20000, ${ac}::uuid)`);
+    const [big] = await refund(rc, 40001);                                    // above the AED 200 threshold ⇒ waits
+    expect((await admin`select status from app.refunds where id = ${big!.id}`)[0]!.status).toBe("pending_approval");
+    await expectSqlState(refund(rc, 10000), "AW073");                         // 600 − 100 − 400.01 claimed ⇒ only 99.99 left
+    await expectSqlState(q(rc, sql`select app.decide_refund(${big!.id}::uuid, true, null)`), "42501");
+    // the requester cannot approve their own (manager requests, manager approves ⇒ refused)
+    const [own] = await q<{ id: string }>(mg, sql`select app.request_refund(${p!.id}::uuid, 0, 'cash', 'DEMO x')`).catch(() => [{ id: "" }]);
+    expect(own!.id).toBe("");
+    await expectSqlState(q(ac, sql`select app.decide_refund(${big!.id}::uuid, false, '')`), "AW024");
+    await q(ac, sql`select app.decide_refund(${big!.id}::uuid, false, 'DEMO not agreed with the customer')`);
+    await expectSqlState(q(ac, sql`select app.decide_refund(${big!.id}::uuid, true, null)`), "AW020");
+    const [big2] = await q<{ id: string }>(mg, sql`select app.request_refund(${p!.id}::uuid, 50000, 'bank_transfer', 'DEMO booking cancelled by venue') as id`);
+    await expectSqlState(q(mg, sql`select app.decide_refund(${big2!.id}::uuid, true, null)`), "AW096");
+    await q(ac, sql`select app.decide_refund(${big2!.id}::uuid, true, 'DEMO ok')`);
+    expect(await inv1()).toMatchObject({ paid_minor: "0", credited_minor: "60000", outstanding_minor: "0", display_status: "credited" });
+    await expectSqlState(admin`update app.refunds set amount_minor = 1 where id = ${big2!.id}`, "AW070");
+    await expectSqlState(q(ac, sql`select app.reverse_payment(${p!.id}::uuid, 'DEMO mistake')`), "AW107");
+    // threshold setting
+    await expectSqlState(q(rc, sql`insert into app.finance_settings (organization_id, refund_approval_minor, updated_by) values (${B.orgId}::uuid, 1, ${rc}::uuid)`), "42501");
+    expect(await q(rc, sql`update app.finance_settings set refund_approval_minor = 1, updated_by = ${rc}::uuid where organization_id = ${B.orgId}::uuid returning 1`)).toHaveLength(0);
+  });
+});
