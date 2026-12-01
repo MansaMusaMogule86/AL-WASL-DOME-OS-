@@ -143,6 +143,44 @@ const OPS: Record<string, Op> = {
     run: (_c, d) => sql`select app.void_pos_sale(${d.saleId}::uuid, ${d.reason}) as id`,
     ok: "saleVoided", to: (_r, _d, b) => safeBack(b.split("?")[0]!),
   }),
+  "expense.record": op({
+    permission: "expenses.record",
+    schema: z.object({ date, category: z.enum(["utilities", "maintenance", "staff", "rent", "marketing", "supplies", "equipment", "cleaning", "professional_fees",
+      "bank_fees", "stock_purchase", "other"]), supplier: z.string().trim().min(2).max(160),
+      supplierTrn: z.preprocess((v) => String(v ?? "").replace(/\s/g, ""), z.union([z.literal(""), z.string().regex(/^[0-9]{15}$/)])).transform((v) => (v === "" ? null : v)),
+      description: optText(500), supplierInvoice: optText(60), total: money, vat: optPrice, vatMode: z.enum(["none", "standard", "amount"]),
+      method: z.enum(["cash", "bank_transfer", "card", "cheque", "other"]), fromDrawer: z.preprocess((v) => v === "on" || v === "1", z.boolean()) }),
+    run: (c, d) => sql`select app.record_expense(${c.orgId}::uuid, ${d.date}::date, ${d.category}, ${d.supplier}, ${d.supplierTrn}, ${d.description},
+      ${d.supplierInvoice}, ${d.total}::bigint, ${d.vatMode === "amount" ? d.vat ?? "0" : d.vatMode === "none" ? "0" : null}::bigint,
+      ${d.vatMode === "standard" ? 500 : null}::int, ${d.method}, ${d.fromDrawer}) as id`,
+    ok: "expenseRecorded", to: () => "app/finance/expenses",
+  }),
+  "expense.void": op({
+    permission: "expenses.record", schema: z.object({ expenseId: uuid, reason: z.string().trim().min(3).max(500) }),
+    run: (_c, d) => sql`select app.void_expense(${d.expenseId}::uuid, ${d.reason}) as id`,
+    ok: "expenseVoided", to: () => "app/finance/expenses",
+  }),
+  "cash.open": op({
+    permission: "cash.manage", schema: z.object({ register: optText(60), float: price }),
+    run: (c, d) => sql`select app.open_cash_session(${c.orgId}::uuid, ${d.register}, ${d.float}::bigint) as id`,
+    ok: "drawerOpened", to: () => "app/finance/reconciliation",
+  }),
+  "cash.close": op({
+    permission: "cash.manage", schema: z.object({ sessionId: uuid, counted: price, note: optText(500) }),
+    run: (_c, d) => sql`select app.close_cash_session(${d.sessionId}::uuid, ${d.counted}::bigint, ${d.note}) as id`,
+    ok: "drawerClosed", to: () => "app/finance/reconciliation",
+  }),
+  "cash.approve": op({
+    permission: "invoices.issue", schema: z.object({ sessionId: uuid, note: z.string().trim().min(3).max(500) }),
+    run: (_c, d) => sql`select app.approve_cash_session(${d.sessionId}::uuid, ${d.note}) as id`,
+    ok: "drawerApproved", to: () => "app/finance/reconciliation",
+  }),
+  "cash.variance": op({
+    permission: "invoices.issue", schema: z.object({ limit: price }),
+    run: (c, d) => sql`insert into app.finance_settings (organization_id, cash_variance_minor, updated_by) values (${c.orgId}::uuid, ${d.limit}::bigint, ${c.actor.userId}::uuid)
+      on conflict (organization_id) do update set cash_variance_minor = excluded.cash_variance_minor, updated_by = excluded.updated_by returning organization_id`,
+    ok: "saved", to: () => "app/finance/reconciliation",
+  }),
   "pay.reverse": op({
     permission: "invoices.issue", schema: z.object({ paymentId: uuid, reason: z.string().trim().min(3).max(500) }),
     run: (_c, d) => sql`select app.reverse_payment(${d.paymentId}::uuid, ${d.reason}) as id`,

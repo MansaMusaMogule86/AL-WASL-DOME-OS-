@@ -188,3 +188,67 @@ describe("products, stock and point of sale", () => {
     await expectSqlState(q(C.members.receptionist!.id, sql`select app.create_pos_sale(${C.orgId}::uuid, ${`{${water!.id}}`}::uuid[], '{1}'::int[], 'cash', null, null)`), "AW023");
   });
 });
+
+describe("expenses", () => {
+  it("numbered, input VAT computed or entered, immutable, voided with a reason, permissions", async () => {
+    const B = await bookingOrg(["manager", "receptionist", "accountant", "auditor"]);
+    const ac = B.members.accountant!.id, rc = B.members.receptionist!.id;
+    const today = String((await admin`select (now() at time zone 'Asia/Dubai')::date::text as d`)[0]!.d);
+    const rec = (u: string, total: number, vat: number | null, rate: number | null, method = "bank_transfer", drawer = false, on = today) =>
+      q<{ id: string }>(u, sql`select app.record_expense(${B.orgId}::uuid, ${on}::date, 'utilities', 'DEMO DEWA', '100000000000003', 'DEMO electricity',
+        'INV-778', ${total}::bigint, ${vat}::bigint, ${rate}::int, ${method}, ${drawer}) as id`);
+    await expectSqlState(rec(rc, 10500, null, 500), "42501");
+    const [e1] = await rec(ac, 10500, null, 500);                                       // AED 105 incl. 5 % ⇒ VAT 5.00
+    const [x] = await admin`select number, vat_minor, net_minor, paid_from_drawer from app.expenses where id = ${e1!.id}`;
+    expect(x!.number).toMatch(/^EXP-\d{4}-\d{5}$/);
+    expect([Number(x!.vat_minor), Number(x!.net_minor), x!.paid_from_drawer]).toEqual([500, 10000, false]);
+    const [e2] = await rec(ac, 2000, 0, null, "cash", true);
+    expect((await admin`select paid_from_drawer from app.expenses where id = ${e2!.id}`)[0]!.paid_from_drawer).toBe(true);
+    await expectSqlState(rec(ac, 100, 101, null), "AW073");
+    await expectSqlState(rec(ac, 100, null, null, "bank_transfer", false, "2999-01-01"), "AW013");
+    await expectSqlState(admin`update app.expenses set total_minor = 1 where id = ${e1!.id}`, "AW070");
+    await expectSqlState(q(ac, sql`select app.void_expense(${e1!.id}::uuid, '')`), "AW024");
+    await q(ac, sql`select app.void_expense(${e1!.id}::uuid, 'DEMO duplicate entry')`);
+    expect(await q(B.members.auditor!.id, sql`select id from app.expenses where organization_id = ${B.orgId}::uuid`)).toHaveLength(2);   // finance.export reads
+    expect(await q(rc, sql`select id from app.expenses where organization_id = ${B.orgId}::uuid`)).toHaveLength(0);
+  });
+});
+
+describe("cash drawer and exports", () => {
+  it("blind count: expected = float + cash receipts − cash refunds − drawer expenses; big variance needs another person; one open drawer; audited export", async () => {
+    const B = await bookingOrg(["manager", "receptionist", "accountant", "auditor", "operations"]);
+    const rc = B.members.receptionist!.id, ac = B.members.accountant!.id, mg = B.members.manager!.id;
+    const today = String((await admin`select (now() at time zone 'Asia/Dubai')::date::text as d`)[0]!.d);
+    const [s] = await q<{ id: string }>(rc, sql`select app.open_cash_session(${B.orgId}::uuid, 'Main desk', 50000) as id`);   // AED 500 float
+    await expectSqlState(q(rc, sql`select app.open_cash_session(${B.orgId}::uuid, 'main desk', 0)`), "23505");
+    await expectSqlState(q(B.members.operations!.id, sql`select app.open_cash_session(${B.orgId}::uuid, 'Bar', 0)`), "42501");
+    const d = futureDate(32);
+    const bk = await book(rc, { resource: B.resources["PITCH-1"]!, start: at(d, "10:00"), end: at(d, "11:00") });
+    const ref = String((await admin`select reference from app.bookings where id = ${bk}`)[0]!.reference);
+    const [p] = await q<{ id: string }>(rc, sql`select app.record_booking_payment(${B.orgId}::uuid, ${ref}, 'cash', 20000, ${today}::date, null, null) as id`);
+    await q(rc, sql`select app.record_booking_payment(${B.orgId}::uuid, ${ref}, 'card_terminal', 0 + 0 + 1, ${today}::date, null, null)`).catch(() => null);
+    await q(rc, sql`select app.request_refund(${p!.id}::uuid, 5000, 'cash', 'DEMO goodwill')`);
+    await q(ac, sql`select app.record_expense(${B.orgId}::uuid, ${today}::date, 'supplies', 'DEMO shop', null, null, null, 1500, 0, null, 'cash', true)`);
+    // the counting person does not see the expected amount
+    await expectSqlState(q(rc, sql`select * from app.cash_session_expected(${s!.id}::uuid)`), "42501");
+    const [exp] = await q<{ expected: string }>(mg, sql`select expected from app.cash_session_expected(${s!.id}::uuid)`);
+    expect(Number(exp!.expected)).toBe(50000 + 20000 - 5000 - 1500);                    // 635.00
+    await expectSqlState(q(rc, sql`select app.close_cash_session(${s!.id}::uuid, 60000, '')`), "AW024");   // short by 35 > 20 ⇒ reason needed
+    const [st] = await q<{ s: string }>(rc, sql`select app.close_cash_session(${s!.id}::uuid, 60000, 'DEMO till short — under review') as s`);
+    expect(st!.s).toBe("pending_approval");
+    const row = async () => (await admin`select status, expected_minor, variance_minor from app.cash_sessions where id = ${s!.id}`)[0]!;
+    expect(await row()).toMatchObject({ status: "pending_approval", expected_minor: "63500", variance_minor: "-3500" });
+    await expectSqlState(q(rc, sql`select app.approve_cash_session(${s!.id}::uuid, 'ok')`), "42501");
+    await q(mg, sql`select app.approve_cash_session(${s!.id}::uuid, 'DEMO counted again, coins missing')`);
+    expect((await row()).status).toBe("closed");
+    await expectSqlState(admin`update app.cash_sessions set counted_minor = 1 where id = ${s!.id}`, "AW070");
+    // small variance closes at once
+    const [s2] = await q<{ id: string }>(rc, sql`select app.open_cash_session(${B.orgId}::uuid, 'Main desk', 10000) as id`);
+    const [st2] = await q<{ s: string }>(rc, sql`select app.close_cash_session(${s2!.id}::uuid, 10100, null) as s`);
+    expect(st2!.s).toBe("closed");
+    // exports: permission + audit row
+    await expectSqlState(q(rc, sql`select app.record_export(${B.orgId}::uuid, 'vat', '2026-12')`), "42501");
+    await q(B.members.auditor!.id, sql`select app.record_export(${B.orgId}::uuid, 'vat', '2026-12')`);
+    expect((await admin`select count(*)::int as n from app.audit_logs where organization_id = ${B.orgId} and action = 'finance.export'`)[0]!.n).toBe(1);
+  });
+});

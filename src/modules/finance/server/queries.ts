@@ -259,3 +259,63 @@ export async function salesToday(actor: StaffActor) {
       from app.pos_sales where organization_id = ${org(actor)} and (created_at at time zone 'Asia/Dubai')::date = (now() at time zone 'Asia/Dubai')::date`);
   return { count: Number(r?.n ?? 0), totalMinor: minor(r?.total) };
 }
+
+export const EXPENSE_CATEGORIES = ["utilities", "maintenance", "staff", "rent", "marketing", "supplies", "equipment", "cleaning", "professional_fees",
+  "bank_fees", "stock_purchase", "other"] as const;
+
+export async function listExpenses(actor: StaffActor, month?: string) {
+  const rows = await run(actor, sql`
+    select e.*, p.full_name as staff_name from app.expenses e left join app.profiles p on p.id = e.created_by
+     where e.organization_id = ${org(actor)} ${month ? sql`and to_char(e.expense_date, 'YYYY-MM') = ${month}` : sql``}
+     order by e.expense_date desc, e.created_at desc limit 300`);
+  return rows.map((r) => ({ id: String(r.id), number: String(r.number), date: String(day(r.expense_date)), category: String(r.category),
+    supplier: String(r.supplier), supplierTrn: str(r.supplier_trn), description: str(r.description), supplierInvoice: str(r.supplier_invoice),
+    totalMinor: minor(r.total_minor), vatMinor: minor(r.vat_minor), netMinor: minor(r.net_minor), method: String(r.method), fromDrawer: Boolean(r.paid_from_drawer),
+    status: String(r.status), voidReason: str(r.void_reason), staffName: str(r.staff_name) }));
+}
+
+export interface CashSession {
+  id: string; register: string; openedAt: string; openedBy: string | null; floatMinor: string; closedAt: string | null; closedBy: string | null;
+  closedById: string | null; countedMinor: string | null; expectedMinor: string | null; varianceMinor: string | null; closeNote: string | null;
+  status: string; approvedBy: string | null; approvalNote: string | null;
+}
+export async function listCashSessions(actor: StaffActor) {
+  const rows = await run(actor, sql`
+    select s.*, o.full_name as opened_name, c.full_name as closed_name, a.full_name as approved_name from app.cash_sessions s
+      left join app.profiles o on o.id = s.opened_by left join app.profiles c on c.id = s.closed_by left join app.profiles a on a.id = s.approved_by
+     where s.organization_id = ${org(actor)} order by (s.status = 'open') desc, (s.status = 'pending_approval') desc, s.opened_at desc limit 30`);
+  return rows.map((r): CashSession => ({ id: String(r.id), register: String(r.register), openedAt: iso(r.opened_at), openedBy: str(r.opened_name),
+    floatMinor: minor(r.float_minor), closedAt: r.closed_at ? iso(r.closed_at) : null, closedBy: str(r.closed_name), closedById: str(r.closed_by),
+    countedMinor: str(r.counted_minor), expectedMinor: str(r.expected_minor), varianceMinor: str(r.variance_minor), closeNote: str(r.close_note),
+    status: String(r.status), approvedBy: str(r.approved_name), approvalNote: str(r.approval_note) }));
+}
+
+export async function sessionExpected(actor: StaffActor, id: string) {
+  const [r] = await run(actor, sql`select * from app.cash_session_expected(${id}::uuid)`);
+  return r ? { receiptsMinor: minor(r.receipts), refundsMinor: minor(r.refunds), expensesMinor: minor(r.expenses), expectedMinor: minor(r.expected) } : null;
+}
+
+/** Day by day (Dubai): money in by method and source, refunds out, drawer expenses — the last N days. */
+export async function dailyReconciliation(actor: StaffActor, days = 14) {
+  const rows = await run(actor, sql`
+    with d as (select generate_series((now() at time zone 'Asia/Dubai')::date - ${days - 1}::int, (now() at time zone 'Asia/Dubai')::date, interval '1 day')::date as day),
+    p as (select received_on as day, method, case when booking_id is not null then 'booking' when sale_id is not null then 'sale' else 'academy' end as src, amount_minor
+            from app.payments where organization_id = ${org(actor)} and status = 'recorded'),
+    r as (select (decided_at at time zone 'Asia/Dubai')::date as day, method, amount_minor from app.refunds where organization_id = ${org(actor)} and status = 'completed'),
+    e as (select expense_date as day, total_minor from app.expenses where organization_id = ${org(actor)} and status = 'recorded' and paid_from_drawer)
+    select d.day,
+           coalesce((select sum(amount_minor) from p where p.day = d.day and method = 'cash'), 0)::bigint as cash,
+           coalesce((select sum(amount_minor) from p where p.day = d.day and method = 'card_terminal'), 0)::bigint as card,
+           coalesce((select sum(amount_minor) from p where p.day = d.day and method not in ('cash','card_terminal')), 0)::bigint as other,
+           coalesce((select sum(amount_minor) from p where p.day = d.day and src = 'booking'), 0)::bigint as bookings,
+           coalesce((select sum(amount_minor) from p where p.day = d.day and src = 'sale'), 0)::bigint as pos,
+           coalesce((select sum(amount_minor) from p where p.day = d.day and src = 'academy'), 0)::bigint as academies,
+           coalesce((select sum(amount_minor) from r where r.day = d.day), 0)::bigint as refunds,
+           coalesce((select sum(amount_minor) from r where r.day = d.day and method = 'cash'), 0)::bigint as cash_refunds,
+           coalesce((select sum(total_minor) from e where e.day = d.day), 0)::bigint as drawer_expenses,
+           (select count(*) from p where p.day = d.day)::int as receipts
+      from d order by d.day desc`);
+  return rows.map((r) => ({ day: String(day(r.day)), cashMinor: minor(r.cash), cardMinor: minor(r.card), otherMinor: minor(r.other),
+    bookingsMinor: minor(r.bookings), posMinor: minor(r.pos), academiesMinor: minor(r.academies), refundsMinor: minor(r.refunds),
+    cashRefundsMinor: minor(r.cash_refunds), drawerExpensesMinor: minor(r.drawer_expenses), receipts: Number(r.receipts) }));
+}
