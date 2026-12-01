@@ -78,3 +78,50 @@ describe("coupons", () => {
     expect(await q(op, sql`select id from app.coupons where organization_id = ${B.orgId}::uuid`)).toHaveLength(0);
   });
 });
+
+describe("promotions", () => {
+  it("lowers prices through the booking engine; clipped to days/hours; no overlap; ending restores prices; results", async () => {
+    const B = await bookingOrg(["manager", "receptionist", "marketing"]);
+    const mg = B.members.manager!.id, rc = B.members.receptionist!.id, mk = B.members.marketing!.id;
+    const d = futureDate(23);
+    const wd = Number((await admin`select extract(isodow from ${d}::date)::int as w`)[0]!.w);
+    const create = (u: string, o: { kind?: string; pct?: number | null; price?: number | null; days?: number[]; start?: string; end?: string; res?: string[]; from?: string; to?: string } = {}) =>
+      q<{ id: string }>(u, sql`select app.create_promotion(${B.orgId}::uuid, 'DEMO happy hour', ${o.kind ?? "percent"}, ${o.pct === undefined ? 2500 : o.pct}::int,
+        ${o.price ?? null}::bigint, ${`{${(o.days ?? [wd]).join(",")}}`}::smallint[], ${o.start ?? "10:00"}::time, ${o.end ?? "18:00"}::time,
+        ${o.from ?? d}::date, ${o.to ?? d}::date, ${`{${(o.res ?? [B.resources["PITCH-1"]!]).join(",")}}`}::uuid[], null) as id`);
+    await expectSqlState(create(mk), "42501");                                         // marketing alone cannot change prices
+    await expectSqlState(create(rc), "42501");
+    const [p] = await create(mg);
+    // two rules: 10:00–17:00 off-peak (10000 → 7500) and 17:00–18:00 peak (15000 → 11250)
+    const rules = await admin`select start_time::text as s, end_time::text as e, price_per_slot_minor::int as p, priority, weekdays::int[] as w
+      from app.pricing_rules where promotion_id = ${p!.id} order by start_time`;
+    expect(rules.map((r) => [r.s, r.e, r.p, r.priority])).toEqual([["10:00:00", "17:00:00", 7500, 100], ["17:00:00", "18:00:00", 11250, 100]]);
+    expect(rules[0]!.w).toEqual([wd]);
+    // a second promotion on the same slot collides; a non-overlapping one fails with AW104
+    await expectSqlState(create(mg, { start: "16:00", end: "20:00" }), "AW030");
+    await expectSqlState(create(mg, { start: "02:00", end: "07:00" }), "AW104");
+    await expectSqlState(create(mg, { from: "2020-01-01", to: "2020-01-02" }), "22023");
+
+    const price = async (id: string) => Number((await admin`select price_total_minor from app.bookings where id = ${id}`)[0]!.price_total_minor);
+    const b1 = await book(rc, { resource: B.resources["PITCH-1"]!, start: at(d, "09:00"), end: at(d, "11:00") });   // 2 normal + 2 promo slots
+    expect(await price(b1)).toBe(2 * 10000 + 2 * 7500);
+    const b2 = await book(rc, { resource: B.resources["PITCH-2"]!, start: at(d, "10:00"), end: at(d, "11:00") });   // other pitch: normal
+    expect(await price(b2)).toBe(2 * 10000);
+    const [r] = await q<{ bookings: number; slots: number; revenue_minor: string; discount_minor: string }>(mk, sql`select * from app.promotion_results(${B.orgId}::uuid)`);
+    expect([r!.bookings, r!.slots, Number(r!.revenue_minor), Number(r!.discount_minor)]).toEqual([1, 2, 15000, 5000]);
+    expect(await q(mk, sql`select id from app.promotions where id = ${p!.id}::uuid`)).toHaveLength(1);
+
+    await expectSqlState(q(mg, sql`select app.end_promotion(${p!.id}::uuid, '')`), "AW024");
+    await q(mg, sql`select app.end_promotion(${p!.id}::uuid, 'DEMO pitch maintenance')`);
+    await expectSqlState(q(mg, sql`select app.end_promotion(${p!.id}::uuid, 'again')`), "AW020");
+    const b3 = await book(rc, { resource: B.resources["PITCH-1"]!, start: at(d, "12:00"), end: at(d, "13:00") });
+    expect(await price(b3)).toBe(2 * 10000);                                              // normal price is back
+    expect(await price(b1)).toBe(35000);                                                  // earlier booking keeps its price
+    // fixed price on two pitches; another org cannot target these pitches
+    const [f] = await create(mg, { kind: "price", pct: null, price: 5000, res: [B.resources["PITCH-2"]!, B.resources["PITCH-3"]!], start: "08:00", end: "12:00" });
+    expect((await admin`select count(*)::int as n from app.pricing_rules where promotion_id = ${f!.id} and price_per_slot_minor = 5000`)[0]!.n).toBe(2);
+    const C = await bookingOrg(["manager"]);
+    await expectSqlState(q(C.members.manager!.id, sql`select app.create_promotion(${C.orgId}::uuid, 'x', 'percent', 1000, null, '{1}'::smallint[], '10:00', '11:00',
+      ${d}::date, ${d}::date, ${`{${B.resources["PITCH-1"]!}}`}::uuid[], null)`), "AW023");
+  });
+});

@@ -116,3 +116,48 @@ export async function listCouponRedemptions(actor: StaffActor, limit = 50) {
     voided: r.voided_at != null, voidReason: str(r.void_reason),
   }));
 }
+
+export interface PromoRule { resource: string; days: number[]; start: string; end: string; wasMinor: string; nowMinor: string; slotMinutes: number }
+export interface PromotionRow {
+  id: string; name: string; kind: string; percentBps: number | null; priceMinor: string | null; weekdays: number[]; start: string; end: string;
+  validFrom: string; validTo: string; resources: string[]; status: string; endedAt: string | null; endReason: string | null; notes: string | null;
+  rules: PromoRule[]; bookings: number; slots: number; revenueMinor: string; discountMinor: string;
+}
+const hhmm = (v: unknown) => String(v).slice(0, 5);
+const smallints = (v: unknown) => (Array.isArray(v) ? v.map(Number) : String(v ?? "").replace(/[{}]/g, "").split(",").filter(Boolean).map(Number));
+
+/** Promotions with the price changes they made ("was → now") and what was booked at the promotional price. */
+export async function listPromotions(actor: StaffActor) {
+  const [promos, rules, results] = await Promise.all([
+    run(actor, sql`
+      select p.*, array(select coalesce(f.code, '?') from unnest(p.resource_ids) x left join app.facility_resources f on f.id = x order by f.code) as codes
+        from app.promotions p where p.organization_id = ${org(actor)} order by (p.status = 'active') desc, p.valid_from desc, p.created_at desc limit 100`),
+    run(actor, sql`
+      select pr.promotion_id, f.code, f.slot_minutes, pr.weekdays, pr.start_time, pr.end_time, pr.price_per_slot_minor as now_minor, base.price_per_slot_minor as was_minor
+        from app.pricing_rules pr join app.pricing_rules base on base.id = pr.promotion_base_rule_id join app.facility_resources f on f.id = pr.resource_id
+       where pr.organization_id = ${org(actor)} and pr.promotion_id is not null order by f.code, pr.start_time`),
+    run(actor, sql`select * from app.promotion_results(${org(actor)})`),
+  ]);
+  return promos.map((p): PromotionRow => {
+    const r = results.find((x) => x.promotion_id === p.id);
+    return {
+      id: String(p.id), name: String(p.name), kind: String(p.kind), percentBps: p.percent_bps == null ? null : Number(p.percent_bps), priceMinor: str(p.price_minor),
+      weekdays: smallints(p.weekdays), start: hhmm(p.start_time), end: hhmm(p.end_time), validFrom: String(p.valid_from).slice(0, 10),
+      validTo: String(p.valid_to).slice(0, 10), resources: (p.codes as string[]) ?? [], status: String(p.status), endedAt: p.ended_at ? iso(p.ended_at) : null,
+      endReason: str(p.end_reason), notes: str(p.notes),
+      rules: rules.filter((x) => x.promotion_id === p.id).map((x) => ({ resource: String(x.code), days: smallints(x.weekdays), start: hhmm(x.start_time),
+        end: hhmm(x.end_time), wasMinor: String(x.was_minor), nowMinor: String(x.now_minor), slotMinutes: Number(x.slot_minutes) })),
+      bookings: Number(r?.bookings ?? 0), slots: Number(r?.slots ?? 0), revenueMinor: String(r?.revenue_minor ?? 0), discountMinor: String(r?.discount_minor ?? 0),
+    };
+  });
+}
+
+/** Bookable pitches with their normal (non-promotional) price range, for choosing promotion targets. */
+export async function promotionTargets(actor: StaffActor) {
+  const rows = await run(actor, sql`
+    select f.id, f.code, f.name_en, f.name_ar, f.slot_minutes, min(pr.price_per_slot_minor) as lo, max(pr.price_per_slot_minor) as hi
+      from app.facility_resources f join app.pricing_rules pr on pr.resource_id = f.id and pr.status = 'active' and pr.promotion_id is null
+     where f.organization_id = ${org(actor)} and f.status = 'active' group by f.id order by f.code`);
+  return rows.map((r) => ({ id: String(r.id), code: String(r.code), nameEn: String(r.name_en), nameAr: String(r.name_ar), slotMinutes: Number(r.slot_minutes),
+    loMinor: String(r.lo), hiMinor: String(r.hi) }));
+}

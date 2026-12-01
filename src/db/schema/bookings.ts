@@ -120,6 +120,8 @@ export const pricingRules = app.table("pricing_rules", {
   isDemo: boolean("is_demo").notNull(),
   createdAt: ts("created_at").notNull(),
   updatedAt: ts("updated_at").notNull(),
+  promotionId: uuid("promotion_id"),
+  promotionBaseRuleId: uuid("promotion_base_rule_id"),
 });
 
 export const recurringBookings = app.table("recurring_bookings", {

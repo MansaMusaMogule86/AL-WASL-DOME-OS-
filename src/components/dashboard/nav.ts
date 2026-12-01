@@ -156,7 +156,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       live("inbox", "inbox", "/app/marketing/inbox", "communications.read"),
       live("whatsapp", "whatsapp", "/app/marketing/whatsapp", "communications.read"),
       planned("campaigns", "campaigns", "10"),
-      planned("promotions", "promotions", "10"),
+      live("promotions", "promotions", "/app/marketing/promotions", "marketing.read"),
       live("coupons", "coupons", "/app/marketing/coupons", "marketing.read"),
       planned("automations", "automations", "10"),
       planned("retention", "retention", "10"),

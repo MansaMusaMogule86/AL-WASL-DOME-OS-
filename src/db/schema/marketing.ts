@@ -2,7 +2,7 @@
  * Drizzle mirror of the marketing migrations (D-059, 2410+). SQL is the source of truth;
  * tests/db/schema-drift.test.ts fails on any divergence.
  */
-import { bigint, boolean, char, date, integer, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, char, date, integer, smallint, text, time, timestamp, uuid } from "drizzle-orm/pg-core";
 import { app } from "./organizations";
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
@@ -46,4 +46,28 @@ export const couponRedemptions = app.table("coupon_redemptions", {
   voidedBy: uuid("voided_by"),
   voidReason: text("void_reason"),
   isDemo: boolean("is_demo").notNull(),
+});
+
+export const promotions = app.table("promotions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: org(),
+  name: text("name").notNull(),
+  kind: text("kind").notNull(),
+  percentBps: integer("percent_bps"),
+  priceMinor: bigint("price_minor", { mode: "bigint" }),
+  weekdays: smallint("weekdays").array().notNull(),
+  startTime: time("start_time").notNull(),
+  endTime: time("end_time").notNull(),
+  validFrom: date("valid_from").notNull(),
+  validTo: date("valid_to").notNull(),
+  resourceIds: uuid("resource_ids").array().notNull(),
+  status: text("status").notNull(),
+  endedAt: ts("ended_at"),
+  endedBy: uuid("ended_by"),
+  endReason: text("end_reason"),
+  notes: text("notes"),
+  isDemo: boolean("is_demo").notNull(),
+  createdBy: uuid("created_by"),
+  createdAt: ts("created_at").notNull(),
+  updatedAt: ts("updated_at").notNull(),
 });

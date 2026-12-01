@@ -1890,7 +1890,9 @@
       "voucherVoided": "Redemption voided.",
       "couponCreated": "Coupon created.",
       "couponRedeemed": "Coupon applied to the booking.",
-      "couponVoided": "Coupon use voided."
+      "couponVoided": "Coupon use voided.",
+      "promotionCreated": "Promotion created — new bookings get the promo price.",
+      "promotionEnded": "Promotion ended; normal prices are back."
     },
     "errors": {
       "generic": "Something went wrong. Nothing was changed.",
@@ -1944,7 +1946,8 @@
       "couponUnknown": "There is no coupon with this code.",
       "couponNotValid": "This coupon is not valid today.",
       "couponBelowMinimum": "The booking is below the coupon's minimum value.",
-      "couponCustomerLimit": "This customer has already used this coupon."
+      "couponCustomerLimit": "This customer has already used this coupon.",
+      "promotionNoPrices": "The promotion does not overlap any normal price of the chosen pitches."
     },
     "reservations": {
       "title": "Reservations",
@@ -3636,6 +3639,59 @@
       "usedUp": "Used up",
       "off": "Off"
     },
-    "couponsFootnote": "The discount is recorded against the booking. Charge the reduced amount at the desk; online payment will apply coupons automatically later."
+    "couponsFootnote": "The discount is recorded against the booking. Charge the reduced amount at the desk; online payment will apply coupons automatically later.",
+    "promosTitle": "Promotions",
+    "promosSubtitle": "Time-limited price changes — e.g. off-peak happy hours. The booking engine applies them to every new quote and booking automatically.",
+    "pRunning": "Running now",
+    "pBooked": "Bookings at promo price",
+    "pRevenue": "Promo bookings value",
+    "pDiscount": "Discount given",
+    "pNone": "No promotions yet.",
+    "pStates": {
+      "running": "Running",
+      "scheduled": "Scheduled",
+      "finished": "Finished",
+      "ended": "Ended early"
+    },
+    "pEveryDay": "Every day",
+    "pDay": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "pPctOff": "{pct} off the normal price",
+    "pFixedPrice": "{amount} per slot",
+    "pEndedBecause": "Ended early: {reason}",
+    "pBookings": "Bookings",
+    "pRevenueShort": "Value",
+    "pDiscountShort": "Discount",
+    "pPrices": "Price changes of {name}",
+    "pPitch": "Pitch",
+    "pWhen": "When",
+    "pWas": "Normal price",
+    "pNow": "Promo price",
+    "pPerSlot": "per {n} min",
+    "pEnd": "End promotion now",
+    "pEndConfirm": "End promotion",
+    "pNew": "New promotion",
+    "pNewHint": "Pick pitches, days and hours. Only times that already have a normal price are changed; bookings already made keep their price.",
+    "pNamePh": "Weekday morning happy hour",
+    "pKindPercent": "Percentage off",
+    "pKindPrice": "Fixed price per slot",
+    "pPercentHint": "For percentage off, e.g. 25 (max 90)",
+    "pPriceLabel": "Promo price (AED)",
+    "pPriceHint": "For a fixed price per slot",
+    "pFrom": "From",
+    "pTo": "Until",
+    "pToHint": "00:00 = midnight",
+    "pDays": "Days",
+    "pPitches": "Pitches",
+    "pNoPitches": "No priced pitches found.",
+    "pCreate": "Create promotion",
+    "promosFootnote": "A promotion only lowers or sets prices through the booking engine's price rules. Two promotions cannot overlap on the same pitch and time. Prices are recorded; payment collection starts in Phase 04."
   }
 }

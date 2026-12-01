@@ -47,6 +47,9 @@ const op = <S extends z.ZodType>(o: { permission: Permission; schema: S; run: (c
 const withParam = (back: string, k: string, v: string) => `${back}${back.includes("?") ? "&" : "?"}${k}=${v}`;
 
 const COUPONS = "app/marketing/coupons";
+const PROMOS = "app/marketing/promotions";
+const time = z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/);
+const list = (v: unknown) => (Array.isArray(v) ? v : v == null || v === "" ? [] : [v]);
 
 const OPS: Record<string, Op> = {
   "coupon.create": op({
@@ -77,6 +80,23 @@ const OPS: Record<string, Op> = {
     permission: "marketing.manage", schema: z.object({ redemptionId: uuid, reason: z.string().trim().min(3).max(500) }),
     run: (_c, d) => sql`select app.void_coupon_redemption(${d.redemptionId}::uuid, ${d.reason}) as id`,
     ok: "couponVoided", to: () => COUPONS,
+  }),
+  "promo.create": op({
+    permission: "pricing.manage",
+    schema: z.object({ name: z.string().trim().min(2).max(120), kind: z.enum(["percent", "price"]), percent: percentBps, price: money(true),
+      weekdays: z.preprocess(list, z.array(z.coerce.number().int().min(1).max(7)).min(1).max(7)), start: time, end: time,
+      validFrom: date, validTo: date, resources: z.preprocess(list, z.array(uuid).min(1).max(50)), notes: optText(1000) })
+      .refine((d) => (d.kind === "percent" ? d.percent != null && d.percent <= 9000 : d.price != null))
+      .refine((d) => d.validTo >= d.validFrom && (d.end === "00:00" || d.end > d.start)),
+    run: (c, d) => sql`select app.create_promotion(${c.orgId}::uuid, ${d.name}, ${d.kind}, ${d.kind === "percent" ? d.percent : null}::int,
+      ${d.kind === "price" ? d.price : null}::bigint, ${`{${[...new Set(d.weekdays)].sort().join(",")}}`}::smallint[], ${d.start}::time, ${d.end}::time,
+      ${d.validFrom}::date, ${d.validTo}::date, ${`{${d.resources.join(",")}}`}::uuid[], ${d.notes}) as id`,
+    ok: "promotionCreated", to: () => PROMOS,
+  }),
+  "promo.end": op({
+    permission: "pricing.manage", schema: z.object({ promotionId: uuid, reason: z.string().trim().min(3).max(500) }),
+    run: (_c, d) => sql`select app.end_promotion(${d.promotionId}::uuid, ${d.reason}) as id`,
+    ok: "promotionEnded", to: () => PROMOS,
   }),
   "msg.log": op({
     permission: "communications.manage",
@@ -112,7 +132,11 @@ export async function marketingAction(form: FormData) {
   const ret = String(form.get("back") ?? "app/marketing/whatsapp");
   if (!def) back(locale, ret, { error: "validation" });
   if (!(await checkRateLimit("mutation", actor.userId))) back(locale, ret, { error: "rateLimited" });
-  const input: Record<string, unknown> = Object.fromEntries([...form.entries()].filter(([k]) => !["locale", "op", "back"].includes(k) && !k.startsWith("$")));
+  const input: Record<string, unknown> = {};
+  for (const [k, v] of form.entries()) {
+    if (["locale", "op", "back"].includes(k) || k.startsWith("$")) continue;
+    input[k] = k in input ? [...list(input[k]), v] : v;   // repeated fields (checkbox groups) become arrays
+  }
   const parsed = def!.schema.safeParse(input);
   if (!parsed.success) back(locale, ret, { error: "validation" });
   let target = ret;

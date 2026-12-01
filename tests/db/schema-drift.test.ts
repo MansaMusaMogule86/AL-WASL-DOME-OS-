@@ -34,6 +34,7 @@ describe("Drizzle schema matches the database", () => {
         "smallint[]": "_int2",
         "text[]": "_text",
         "date[]": "_date",
+        "uuid[]": "_uuid",
         boolean: "bool",
         char: "bpchar",
       };
