@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-01 (hosted DB migrated to 2460; D-057 mini pitches, D-058 affiliates, D-059 marketing; Phase 02 awaiting B-02)_
+_Last updated: 2026-12-01 (hosted DB migrated to 2550; D-057 mini pitches, D-058 affiliates, D-059 marketing, D-060 finance; Phase 02 awaiting B-02)_
 
 | Phase | Status |
 |---|---|
@@ -18,6 +18,7 @@ _Last updated: 2026-12-01 (hosted DB migrated to 2460; D-057 mini pitches, D-058
 | In-app notification centre | **IMPLEMENTED (2026-11-29)** — D-049, migration 1400. Bell + `/app/notifications` + preferences + REST. Email/WhatsApp delivery not built (provider authorization, Phase 07) |
 | Affiliates & commissions, partners, vouchers | **IMPLEMENTED on the DEMO organization (2026-12-01)** — D-058, migrations 2300–2350, nine pages under `/app/affiliates`; applied to the hosted DB and tested live page by page. Commission base / VAT to be confirmed by the accountant |
 | Marketing & communications — Gmail inbox, WhatsApp, campaigns, promotions, coupons, automations, retention | **IMPLEMENTED on the DEMO organization (2026-12-01)** — D-059, migrations 2400–2460, seven pages under `/app/marketing`; applied to the hosted DB and tested live page by page. No provider connected: messages are prepared + logged and open in the staff member's own app |
+| Finance — revenue dashboard, invoices, payments, refunds, point of sale, inventory, add-ons, expenses, reconciliation, financial reports | **IMPLEMENTED on the DEMO organization (2026-12-01)** — D-060, migrations 2500–2550, ten pages under `/app/finance`; applied to the hosted DB and tested live page by page. No payment provider (D-010); ledger postings and VAT points await the accountant ⚖ |
 | 03–11 | Otherwise not started. Execution order: IMPLEMENTATION_ROADMAP.md |
 
 ## Hosted database migrations (2026-11-30) — owner-authorized ("APPLY THEM ALL OF THEM")
@@ -48,6 +49,18 @@ on their own physical unit (`OUT-2`, same rules and prices as Outdoor 1); the ho
 B-02 still needs the signed layout, prices and VAT before a real import. The overview's Live Pitch Status is now a site map
 (dome with 3 pitches across | outdoor pitches | party area): live state per zone, countdowns, today's booking timeline with a
 now marker, booked share of today, and insights (pitches free now, Full Dome availability, booking ending soon, next arrival).
+
+## Finance (2026-12-01, D-060) — evidence
+- Pages (each built, deployed and tested live, EN/AR, phone width; two-person flows with demo.owner + demo.accountant):
+  payments (+ receipt), invoices (+ booking tax invoice), refunds, point of sale, add-ons, inventory, expenses,
+  reconciliation, revenue dashboard, financial reports (+ CSV export API `/api/v1/finance/export`).
+- DB tests (`tests/db/finance.test.ts`): part payments and limits, confirmation of held bookings, reversal; VAT-inclusive
+  invoice lines (600 → 571.43 + 28.57), one invoice per booking, payment application, credit notes; refunds under/over the
+  threshold, second approver, credit note on invoiced payments, immutability; products / stock / POS (stock limits, VAT per
+  line, booking link without price change, void); expenses; blind-count cash drawer with variance approval; audited export.
+- Hosted DEMO data: desk payments on past bookings, one booking invoice, a refund, a product catalogue with opening stock
+  and sales, five November expenses. Live-test documents (LIVETEST…) stay as reversed / voided / credited DEMO records
+  because document numbers must stay gap-free.
 
 ## Marketing & communications (2026-12-01, D-059) — evidence
 - Pages (each built, deployed and tested on the live site before the next, EN/AR, phone width): WhatsApp desk, Gmail inbox

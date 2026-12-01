@@ -71,7 +71,7 @@ describe("navigation registry (D-041)", () => {
 
   it("accountant and auditor get audit but no staff management beyond their grants", () => {
     // reporting needs audit.read; roles needs staff.read.
-    expect(keys(visibleNav(grants("accountant"))).sort()).toEqual([...ACADEMY_LIVE, ...BILLING_LIVE, ...COMMS_LIVE, ...AFFILIATES_LIVE, ...OPERATIONS_LIVE, ...SPORTS_LIVE, ...CUSTOMERS_LIVE, "audit", "calendar", "expenses", "facilities", "financialReports", "inventory", "notifications", "overview", "reporting"].sort());
+    expect(keys(visibleNav(grants("accountant"))).sort()).toEqual([...ACADEMY_LIVE, ...BILLING_LIVE, ...COMMS_LIVE, ...AFFILIATES_LIVE, ...OPERATIONS_LIVE, ...SPORTS_LIVE, ...CUSTOMERS_LIVE, "audit", "calendar", "expenses", "facilities", "financialReports", "notifications", "overview", "reporting"].sort());
     expect(keys(visibleNav(grants("auditor"))).sort()).toEqual([...MARKETING_LIVE, ...ACADEMY_LIVE, ...BILLING_LIVE, ...COMMS_LIVE, ...AFFILIATES_LIVE, ...OPERATIONS_LIVE, ...SPORTS_LIVE, ...CUSTOMERS_LIVE, "audit", "calendar", "facilities", "financialReports", "notifications", "overview", "reporting", "roles", "staff"].sort());
   });
 

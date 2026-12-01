@@ -591,3 +591,33 @@ The owner asked to build "Academy communications", "Loyalty" and "Customer credi
   campaign for the same group. Totals need `marketing.read`; names need `customers.read` or `marketing.manage` (PDPL).
 - ⚖ Open: provider authorization for real sending / inbox sync (Phase 07); D-016 hosting region / PDPL for marketing data.
 
+### D-060 Finance section without a payment provider (2026-12-01, owner request)
+
+- Built on the owner's request ("develop the finance section") page by page, each deployed and tested live before the next.
+  Extends the academy billing documents (D-055) instead of a parallel model. Migrations 2500 (booking payments), 2510
+  (booking invoices), 2520 (refunds), 2530 (products, stock, POS), 2540 (expenses, cash drawer, audited exports), 2550
+  (grants aligned to PERMISSION_MATRIX). Ten pages under `/app/finance`.
+- **No provider (D-010 open, rule 13):** money is taken at the desk (cash, card terminal, transfer, cheque) and recorded;
+  nothing charges a card or calls a gateway. Receipts RCT-, invoices INV-, credit notes CN-, refunds RFD-, sales POS-,
+  expenses EXP- are gap-free per year and immutable; corrections are reversals, credit notes, refunds or voids with a reason.
+- **Payments:** a payment belongs to exactly one of academy / booking / POS sale. A booking can be paid in parts up to its
+  price; fully paying a held booking confirms it through the engine's own `transition_booking` (booking price never changed).
+- **Invoices:** booking invoices are tax invoices with VAT-INCLUSIVE lines (booking prices include VAT): VAT = gross × r /
+  (1 + r) half-up, net = gross − VAT. Issuing applies the booking's payments; later payments apply automatically.
+- **Refunds:** against a payment, never more than what is left; above a threshold (default AED 500, configurable) a
+  DIFFERENT approver (refunds.approve) completes it. If the payment was on an invoice a credit note is issued automatically
+  and the invoice's paid amount is reduced by the refund. A payment with refunds can no longer be reversed.
+- **POS / add-ons / inventory:** products (add-ons and goods, VAT-inclusive price); stock = immutable movements; a sale
+  refuses more than the stock on hand; add-ons for a game are a sale linked to the booking. Same-day void returns stock and
+  reverses the receipt; older sales are refunded.
+- **Expenses:** input VAT entered or computed; "paid from the drawer" reduces expected cash.
+- **Reconciliation:** cash drawer sessions with a BLIND count (expected = float + cash receipts − cash refunds − drawer
+  expenses, shown only to supervisors); a variance above AED 20 (configurable) needs a different approver; day-by-day table.
+- **Revenue dashboard / reports:** derived from documents only (no estimates): collected vs. booked, VAT summary (output in
+  invoices, credit notes, POS and un-invoiced booking payments; input on expenses), management summary on a cash basis,
+  aged receivables, CSV exports (finance.export, each written to audit_logs).
+- New permissions: refunds.issue, refunds.approve, pos.sell, inventory.manage, expenses.record, cash.manage, finance.export
+  (grants per PERMISSION_MATRIX).
+- ⚖ Open: double-entry ledger postings (Phase 04 ledger), tax point for bookings, tax-invoice fields and e-invoicing, input-VAT
+  recovery, the venue TRN (not on file — invoices show "TRN missing"); payment provider D-010 for card / online payments.
+
