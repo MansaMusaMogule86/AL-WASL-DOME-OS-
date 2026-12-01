@@ -197,3 +197,35 @@ export async function campaignRecipients(actor: StaffActor, id: string) {
   return rows.map((r) => ({ customerId: String(r.customer_id), name: String(r.full_name), phone: str(r.phone), email: str(r.email),
     messageId: str(r.message_id), messagedAt: r.messaged_at ? iso(r.messaged_at) : null, body: str(r.message_body), bookedAfter: Boolean(r.booked_after) }));
 }
+
+export type AutomationKind = "booking_reminder" | "thank_you" | "membership_expiring" | "win_back" | "birthday";
+export const AUTOMATION_KINDS: AutomationKind[] = ["booking_reminder", "thank_you", "membership_expiring", "win_back", "birthday"];
+
+/** Saved automation rules plus counts (due now, sent / skipped in 30 days). */
+export async function automationOverview(actor: StaffActor) {
+  const [rules, counts] = await Promise.all([
+    run(actor, sql`select r.*, c.code as coupon_code, p.full_name as staff_name from app.automation_rules r left join app.coupons c on c.id = r.coupon_id
+      left join app.profiles p on p.id = r.updated_by where r.organization_id = ${org(actor)}`),
+    run(actor, sql`select * from app.automation_counts(${org(actor)})`),
+  ]);
+  return AUTOMATION_KINDS.map((kind) => {
+    const r = rules.find((x) => x.kind === kind);
+    const c = counts.find((x) => x.kind === kind);
+    return { kind, saved: Boolean(r), enabled: Boolean(r?.enabled), body: str(r?.body), couponId: str(r?.coupon_id), couponCode: str(r?.coupon_code),
+      updatedAt: r?.updated_at ? iso(r.updated_at) : null, updatedBy: str(r?.staff_name),
+      due: Number(c?.due ?? 0), sent30: Number(c?.sent_30 ?? 0), skipped30: Number(c?.skipped_30 ?? 0) };
+  });
+}
+
+/** Messages due now (names / numbers: marketing.manage or communications.manage). */
+export async function automationQueue(actor: StaffActor) {
+  const rows = await run(actor, sql`select * from app.automation_queue(${org(actor)})`);
+  return rows.map((r) => ({ key: String(r.automation_key), kind: String(r.kind) as AutomationKind, customerId: str(r.customer_id), name: str(r.contact_name),
+    phone: String(r.phone), context: str(r.context), body: String(r.body) }));
+}
+
+/** The automated message just logged (to open it in WhatsApp). */
+export async function automationMessage(actor: StaffActor, id: string) {
+  const [r] = await run(actor, sql`select * from app.automation_message(${org(actor)}, ${id}::uuid)`);
+  return r ? { phone: String(r.phone), body: String(r.body), name: str(r.contact_name) } : null;
+}

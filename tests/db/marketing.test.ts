@@ -178,3 +178,57 @@ describe("campaigns", () => {
     await expectSqlState(q(mk, sql`select app.log_campaign_message(${k!.id}::uuid, ${yes}::uuid)`), "AW020");
   });
 });
+
+describe("automations", () => {
+  it("due queue per rule; consent only for marketing kinds; logged or skipped once; reception can work it; marketing only edits rules", async () => {
+    const B = await bookingOrg(["manager", "receptionist", "marketing", "operations"]);
+    const mk = B.members.marketing!.id, rc = B.members.receptionist!.id, op = B.members.operations!.id, mg = B.members.manager!.id;
+    const today = String((await admin`select (now() at time zone 'Asia/Dubai')::date::text as d`)[0]!.d);
+    const md = today.slice(5);
+    const mkc = async (name: string, phone: string, consent: boolean, dob: string | null = null) =>
+      (await admin`insert into app.customers (organization_id, full_name, phone, marketing_consent, consent_at, date_of_birth, created_by)
+        values (${B.orgId}, ${name}, ${phone}, ${consent}, ${consent ? new Date() : null}, ${dob}, ${mg}) returning id`)[0]!.id as string;
+    const fan = await mkc("DEMO Omar Fan", "+971500000000", true, `1995-${md}`);     // the fixture booking phone; birthday today
+    const quiet = await mkc("DEMO Quiet Nour", "+971502220000", false, `1990-${md}`); // no consent ⇒ no birthday message
+    const plan = (await admin`insert into app.membership_plans (organization_id, name_en) values (${B.orgId}, 'DEMO Gold') returning id`)[0]!.id as string;
+    await admin`insert into app.memberships (organization_id, customer_id, plan_id, card_number, starts_on, ends_on)
+      values (${B.orgId}, ${quiet}, ${plan}, 'M-AUTO0001', ${today}::date - 25, ${today}::date + 3)`;
+    // one booking starting in 2 h (reminder), one that ended 2 h ago (thank-you)
+    const shift = async (id: string, from: string, status: string | null) => admin.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`update app.booking_resource_allocations set period = tstzrange(now() + ${from}::interval, now() + ${from}::interval + interval '1 hour') where booking_id = ${id}`;
+      await tx`update app.bookings set period = tstzrange(now() + ${from}::interval, now() + ${from}::interval + interval '1 hour') ${status ? tx`, status = ${status}` : tx``} where id = ${id}`;
+    });
+    const soon = await book(rc, { resource: B.resources["PITCH-1"]!, start: at(futureDate(26), "10:00"), end: at(futureDate(26), "11:00") });
+    const past = await book(rc, { resource: B.resources["PITCH-2"]!, start: at(futureDate(26), "10:00"), end: at(futureDate(26), "11:00") });
+    await shift(soon, "2 hours", null);
+    await shift(past, "-3 hours", "completed");
+
+    const rule = (u: string, kind: string, body: string) => q(u, sql`insert into app.automation_rules (organization_id, kind, body, updated_by)
+      values (${B.orgId}::uuid, ${kind}, ${body}, ${u}::uuid)`);
+    await expectSqlState(rule(rc, "booking_reminder", "x x"), "42501");
+    for (const [k, body] of [["booking_reminder", "Hi {first_name}, see you {date} at {time} on {pitch} ({reference})."], ["thank_you", "Thanks {first_name}!"],
+      ["membership_expiring", "{first_name}, your membership ends {ends_on}."], ["win_back", "We miss you {first_name}"], ["birthday", "Happy birthday {first_name}!"]] as const) {
+      await rule(mk, k, body);
+    }
+    await expectSqlState(q(op, sql`select * from app.automation_queue(${B.orgId}::uuid)`), "42501");
+    const queue = await q<{ automation_key: string; kind: string; body: string; phone: string }>(rc, sql`select * from app.automation_queue(${B.orgId}::uuid)`);
+    expect(queue.map((x) => x.kind).sort()).toEqual(["birthday", "booking_reminder", "membership_expiring", "thank_you"]);
+    const remind = queue.find((x) => x.kind === "booking_reminder")!;
+    expect(remind.body).toMatch(/^Hi Omar, see you \d{2} \w{3} at \d{2}:\d{2} on DEMO PITCH-1 \(BK-/);
+    expect(queue.find((x) => x.kind === "membership_expiring")!.phone).toBe("+971502220000");   // service message without consent
+    const [counts] = await q<{ due: number }>(mk, sql`select * from app.automation_counts(${B.orgId}::uuid) where kind = 'birthday'`);
+    expect(counts!.due).toBe(1);
+
+    const [m] = await q<{ id: string }>(rc, sql`select app.log_automation_message(${B.orgId}::uuid, ${remind.automation_key}) as id`);
+    expect((await admin`select automation_key, customer_id from app.communications where id = ${m!.id}`)[0]).toMatchObject({ automation_key: remind.automation_key, customer_id: fan });
+    await expectSqlState(q(rc, sql`select app.log_automation_message(${B.orgId}::uuid, ${remind.automation_key})`), "23505");
+    const bday = queue.find((x) => x.kind === "birthday")!.automation_key;
+    await q(mk, sql`select app.skip_automation_message(${B.orgId}::uuid, ${bday})`);
+    await expectSqlState(q(mk, sql`select app.log_automation_message(${B.orgId}::uuid, ${bday})`), "AW106");
+    expect((await q(rc, sql`select * from app.automation_queue(${B.orgId}::uuid)`)).map((x) => x.kind).sort()).toEqual(["membership_expiring", "thank_you"]);
+    // disabling a rule removes its items
+    await q(mk, sql`update app.automation_rules set enabled = false, updated_by = ${mk}::uuid where organization_id = ${B.orgId}::uuid and kind = 'thank_you'`);
+    expect((await q(rc, sql`select * from app.automation_queue(${B.orgId}::uuid)`)).map((x) => x.kind)).toEqual(["membership_expiring"]);
+  });
+});

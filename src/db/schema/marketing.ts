@@ -88,3 +88,23 @@ export const campaigns = app.table("campaigns", {
   createdAt: ts("created_at").notNull(),
   updatedAt: ts("updated_at").notNull(),
 });
+
+export const automationRules = app.table("automation_rules", {
+  organizationId: org(),
+  kind: text("kind").notNull(),
+  enabled: boolean("enabled").notNull(),
+  body: text("body").notNull(),
+  couponId: uuid("coupon_id"),
+  isDemo: boolean("is_demo").notNull(),
+  updatedBy: uuid("updated_by"),
+  createdAt: ts("created_at").notNull(),
+  updatedAt: ts("updated_at").notNull(),
+});
+
+export const automationSkips = app.table("automation_skips", {
+  organizationId: org(),
+  automationKey: text("automation_key").notNull(),
+  skippedBy: uuid("skipped_by"),
+  skippedAt: ts("skipped_at").notNull(),
+  isDemo: boolean("is_demo").notNull(),
+});
