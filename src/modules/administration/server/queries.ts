@@ -105,13 +105,13 @@ export async function facilityReport(actor: StaffActor, fromIso: string, toIso: 
 
 /** D-064: customer portal settings (defaults when never saved). */
 export async function getPortalSettings(actor: StaffActor) {
-  const rows = (await asCurrentUser(actor.claims, (tx) => tx.execute(sql`select enabled, booking_days, max_active, cancel_hours, welcome_en, welcome_ar,
+  const rows = (await asCurrentUser(actor.claims, (tx) => tx.execute(sql`select enabled, booking_days, max_active, cancel_hours, welcome_en, welcome_ar, online_payment,
       (select count(*)::int from app.facility_resources r where r.organization_id = ${actor.organization.organizationId}::uuid and r.is_online_bookable and r.status = 'active') as online_resources,
       (select count(*)::int from app.customers c where c.organization_id = ${actor.organization.organizationId}::uuid and c.user_id is not null) as accounts
     from (select 1) x left join app.portal_settings s on s.organization_id = ${actor.organization.organizationId}::uuid`))) as unknown as Record<string, unknown>[];
   const r = rows[0] ?? {};
   return { enabled: Boolean(r.enabled), bookingDays: Number(r.booking_days ?? 14), maxActive: Number(r.max_active ?? 3), cancelHours: Number(r.cancel_hours ?? 24),
-    welcomeEn: (r.welcome_en as string | null) ?? "", welcomeAr: (r.welcome_ar as string | null) ?? "", onlineResources: Number(r.online_resources ?? 0), accounts: Number(r.accounts ?? 0) };
+    welcomeEn: (r.welcome_en as string | null) ?? "", welcomeAr: (r.welcome_ar as string | null) ?? "", onlinePayment: String(r.online_payment ?? "off"), onlineResources: Number(r.online_resources ?? 0), accounts: Number(r.accounts ?? 0) };
 }
 
 export async function listResourcesForPortal(actor: StaffActor) {

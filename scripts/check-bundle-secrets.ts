@@ -21,6 +21,8 @@ const SERVER_ONLY_ENV = [
   "SUPABASE_SERVICE_ROLE_KEY",
   "UPSTASH_REDIS_REST_TOKEN",
   "AI_API_KEY",
+  "STRIPE_SECRET_KEY",
+  "STRIPE_WEBHOOK_SECRET",
   "SENTRY_AUTH_TOKEN",
   "ADMIN_DATABASE_URL",
 ];
@@ -31,6 +33,8 @@ const patterns: [string, RegExp][] = [
   ["service-role env name", /SUPABASE_SERVICE_ROLE_KEY/],
   ["app_server role password", /app_server:[^@\s"']+@/],
   ["OpenRouter API key", /sk-or-v1-[A-Za-z0-9]{20,}/],
+  ["Stripe secret key", /\b(sk|rk)_(test|live)_[A-Za-z0-9]{16,}/],
+  ["Stripe webhook secret", /whsec_[A-Za-z0-9]{16,}/],
   ["private key block", /-----BEGIN (?:RSA |EC )?PRIVATE KEY-----/],
 ];
 

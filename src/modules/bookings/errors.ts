@@ -73,6 +73,7 @@ const MAP: Record<string, ApiError> = {
   AW113: { status: 409, code: "PHONE_LOCKED", title: "Upcoming bookings use the current phone number." },
   AW114: { status: 422, code: "OUTSIDE_BOOKING_WINDOW", title: "This date is outside the online booking window." },
   AW115: { status: 409, code: "TOO_MANY_BOOKINGS", title: "The limit of upcoming online bookings is reached." },
+  AW117: { status: 409, code: "ONLINE_PAYMENT_MODE", title: "This payment option is not available at this venue." },
   AW116: { status: 409, code: "TOO_LATE_TO_CANCEL", title: "This booking can no longer be cancelled online." },
   "22023": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },
   "22P02": { status: 422, code: "VALIDATION_FAILED", title: "The request is invalid." },

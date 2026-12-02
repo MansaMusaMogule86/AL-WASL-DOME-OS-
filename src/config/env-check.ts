@@ -23,6 +23,10 @@ export const serverEnvSchema = z.object({
   AI_API_KEY: opt(z.string().min(10)),
   /** Ordered, comma-separated model ids: primary first, then fallbacks. */
   AI_MODELS: opt(z.string().min(2)),
+  /** D-065: Stripe Checkout (sandbox keys; live keys need STRIPE_LIVE_AUTHORIZED=yes). */
+  STRIPE_SECRET_KEY: opt(z.string().min(10)),
+  STRIPE_WEBHOOK_SECRET: opt(z.string().min(10)),
+  STRIPE_LIVE_AUTHORIZED: opt(z.string()),
   SENTRY_DSN: opt(z.string().url()),
   /** Set to "1" only in local/E2E environments without Redis. */
   RATE_LIMIT_DISABLED: opt(z.enum(["0", "1"])),
@@ -39,6 +43,9 @@ export function readServerEnv(): Record<string, string | undefined> {
     AI_BASE_URL: process.env.AI_BASE_URL,
     AI_API_KEY: process.env.AI_API_KEY,
     AI_MODELS: process.env.AI_MODELS,
+    STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+    STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+    STRIPE_LIVE_AUTHORIZED: process.env.STRIPE_LIVE_AUTHORIZED,
     SENTRY_DSN: process.env.SENTRY_DSN,
     RATE_LIMIT_DISABLED: process.env.RATE_LIMIT_DISABLED,
   };

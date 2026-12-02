@@ -689,3 +689,19 @@ Owner choice: "Customer portal only" — D-047 stays (no public marketing / land
   shared `app_private.availability_core`; customer cancellation uses `app_private.cancel_booking_core` (the same statements
   as `transition_booking`).
 - Staff: Settings → "Customer portal" (organization.settings) and "Pitches customers can book online" (facilities.manage).
+
+## D-065 — Online card payments: Stripe Checkout, off until configured (2026-12-02, owner) — resolves D-010 for the adapter
+Owner choice: **Stripe**. Built dormant: nothing is charged until the owner adds keys AND switches the mode on.
+- Hosted Stripe Checkout (no card data in this system), plain `fetch` client (`src/modules/payments/stripe.ts`).
+  Server-only env: `STRIPE_SECRET_KEY` (sandbox `sk_test_…`; a live key is refused unless `STRIPE_LIVE_AUTHORIZED=yes`,
+  the owner's written go-live authorization, rule 13), `STRIPE_WEBHOOK_SECRET`. Both are in the bundle-secret scan.
+- Venue mode (Settings → Customer portal): off | optional ("Pay online" for unpaid portal bookings) | required (a portal
+  booking is held as `pending_payment` for 40 min and the customer goes straight to Checkout; unpaid holds expire).
+- Migration 2610: `online_payments` (one row per Checkout Session, exact amount due), payment method `online_card`.
+  `app.portal_pay_start/attach/failed` run as the customer. The webhook `POST /api/v1/payments/stripe/webhook` verifies
+  the `Stripe-Signature` (HMAC-SHA256, 5-min window) and then calls `app_webhook.stripe_settle` — the only function in its
+  own schema, usable only by `app_server` (no service-role key). It settles only a session this system opened, for exactly
+  the stored amount and currency; idempotent per event and session; records a normal receipt (audited as `system` with the
+  Stripe event id), confirms a fully paid pending booking, applies the payment to an issued booking invoice. Money that
+  arrives for an expired/cancelled booking is recorded and flagged `needs_refund` (refunds stay the two-person flow, D-060).
+- Not verified against Stripe yet: no keys in this environment. Sandbox end-to-end (Phase 04 AC) runs once test keys exist.

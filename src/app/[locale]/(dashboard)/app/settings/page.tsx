@@ -6,6 +6,9 @@ import { authorize } from "@/lib/auth/actor";
 import { saveOnlineResourcesAction, savePortalSettingsAction, saveSettingsAction } from "@/modules/administration/server/actions";
 import { getOrgSettings, getPortalSettings, listResourcesForPortal } from "@/modules/administration/server/queries";
 import { can } from "@/lib/auth/actor";
+import { serverEnv } from "@/config/env.server";
+import { siteUrl } from "@/lib/site";
+import { stripeConfig } from "@/modules/payments/stripe";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("nav"))("items.settings") };
@@ -24,6 +27,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const manageFacilities = can(actor, "facilities.manage");
   const [s, portal, resources] = await Promise.all([getOrgSettings(actor), getPortalSettings(actor), manageFacilities ? listResourcesForPortal(actor) : Promise.resolve([])]);
   const tp = await getTranslations("portalAdmin");
+  const stripe = stripeConfig(serverEnv());
   const error = one(sp.error);
 
   return (
@@ -86,7 +90,15 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               <Field label={tp("bookingDays")} htmlFor="bookingDays"><Input id="bookingDays" name="bookingDays" type="number" min={1} max={90} defaultValue={portal.bookingDays} required /></Field>
               <Field label={tp("maxActive")} htmlFor="maxActive"><Input id="maxActive" name="maxActive" type="number" min={1} max={20} defaultValue={portal.maxActive} required /></Field>
               <Field label={tp("cancelHours")} htmlFor="cancelHours"><Input id="cancelHours" name="cancelHours" type="number" min={0} max={168} defaultValue={portal.cancelHours} required /></Field>
-              <span />
+              <Field label={tp("paymentMode")} htmlFor="onlinePayment">
+                <Select id="onlinePayment" name="onlinePayment" defaultValue={portal.onlinePayment}>
+                  {(["off", "optional", "required"] as const).map((m) => <option key={m} value={m}>{tp(`modes.${m}`)}</option>)}
+                </Select>
+              </Field>
+              <p className="text-xs text-muted-foreground sm:col-span-2" data-testid="stripe-status">
+                {stripe ? tp("stripeReady", { mode: tp(stripe.live ? "live" : "test") }) : tp("stripeMissing")}{" "}
+                {tp("webhookHint", { url: `${siteUrl().origin}/api/v1/payments/stripe/webhook` })}
+              </p>
               <Field label={tp("welcomeEn")} htmlFor="welcomeEn"><Input id="welcomeEn" name="welcomeEn" maxLength={500} defaultValue={portal.welcomeEn} /></Field>
               <Field label={tp("welcomeAr")} htmlFor="welcomeAr"><Input id="welcomeAr" name="welcomeAr" maxLength={500} defaultValue={portal.welcomeAr} dir="rtl" /></Field>
               <p className="text-xs text-muted-foreground sm:col-span-2">{tp("help")}</p>

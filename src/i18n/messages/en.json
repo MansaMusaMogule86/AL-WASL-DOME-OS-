@@ -2976,7 +2976,8 @@
       "cash": "Cash",
       "card_terminal": "Card terminal",
       "cheque": "Cheque",
-      "other": "Other"
+      "other": "Other",
+      "online_card": "Online card (Stripe)"
     },
     "aging": {
       "current": "Not due",
@@ -4564,7 +4565,8 @@
       "joined": "Welcome! Your customer profile is ready.",
       "saved": "Saved.",
       "booked": "Booked! See you on the pitch.",
-      "cancelled": "The booking was cancelled."
+      "cancelled": "The booking was cancelled.",
+      "paid": "Thank you! Your payment was received — the booking updates within a minute."
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",
@@ -4588,8 +4590,18 @@
       "notFound": "Not found.",
       "invalidTransition": "This booking cannot be changed now.",
       "idempotencyConflict": "Please reload the page and try again.",
-      "internal": "Something went wrong. Please try again."
-    }
+      "internal": "Something went wrong. Please try again.",
+      "paymentCancelled": "The payment was cancelled. Your booking is unpaid.",
+      "paymentUnavailable": "Online payment is not available right now. Please try again later or pay at the venue.",
+      "onlinePaymentMode": "This payment option is not available at this venue.",
+      "bookingCancelled": "This booking can no longer be paid.",
+      "amountInvalid": "There is nothing left to pay on this booking."
+    },
+    "payOnline": "Pay online",
+    "payByCard": "Next you pay securely by card (Stripe). The pitch is held for you while you pay; unpaid holds are released automatically.",
+    "paymentUnavailableNow": "Online payment is temporarily unavailable, so online booking is paused. Please call reception.",
+    "payOnlineLater": "You can also pay online from My bookings.",
+    "bookAndPay": "Book and pay"
   },
   "portalAdmin": {
     "title": "Customer portal (online booking)",
@@ -4603,6 +4615,17 @@
     "help": "Customers sign up at /sign-up and pay at the venue until online payments are switched on. Only pitches marked “online bookable” in Facilities are offered, at their online prices.",
     "save": "Save portal settings",
     "onlinePitches": "Pitches customers can book online",
-    "saveOnline": "Save online pitches"
+    "saveOnline": "Save online pitches",
+    "paymentMode": "Online payment",
+    "modes": {
+      "off": "Off — pay at the venue",
+      "optional": "Optional — customers may pay online",
+      "required": "Required — pay online to book"
+    },
+    "stripeReady": "Stripe connected ({mode} mode).",
+    "stripeMissing": "Stripe is not configured: add STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET on the server. Until then online payment stays off for customers.",
+    "test": "test",
+    "live": "live",
+    "webhookHint": "Stripe webhook URL: {url} (events: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.expired)."
   }
 }

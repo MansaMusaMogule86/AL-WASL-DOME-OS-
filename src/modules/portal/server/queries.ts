@@ -49,3 +49,10 @@ export async function portalInvoices(c: CustomerActor) {
     currency: String(r.currency), status: String(r.status), bookingReference: (r.booking_reference as string | null) ?? null,
   }));
 }
+
+/** D-065: venue payment mode (off | optional | required). */
+export async function portalPaymentMode(c: CustomerActor): Promise<"off" | "optional" | "required"> {
+  const [r] = await run(c, sql`select app.portal_payment_mode(${c.venue.organizationId}::uuid) as m`);
+  const m = String(r?.m ?? "off");
+  return m === "optional" || m === "required" ? m : "off";
+}

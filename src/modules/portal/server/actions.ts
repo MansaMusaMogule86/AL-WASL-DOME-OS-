@@ -11,7 +11,11 @@ import { checkRateLimit, clientIp } from "@/lib/security/rate-limit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { localeField } from "@/modules/authentication/schemas";
 import { errorKey } from "@/modules/bookings/errors";
-import { requireCustomer, requirePortalUser } from "./auth";
+import { serverEnv } from "@/config/env.server";
+import { siteUrl } from "@/lib/site";
+import { createCheckoutSession, stripeConfig } from "@/modules/payments/stripe";
+import { requireCustomer, requirePortalUser, type CustomerActor } from "./auth";
+import { portalPaymentMode } from "./queries";
 
 /** D-064 customer portal actions: Zod-validated, every rule re-checked in SQL (app.portal_*). Return translation keys only. */
 const phone = z.string().trim().transform((v) => v.replace(/[\s-]/g, "")).pipe(z.string().regex(/^\+[1-9][0-9]{6,14}$/));
@@ -24,6 +28,33 @@ function back(locale: string, path: string, status: Record<string, string>): nev
   for (const [k, v] of Object.entries(status)) qs.set(k, v);
   revalidatePath(`/${locale}/account`, "layout");
   redirect(`/${locale}/${SAFE.test(p ?? "") ? p : "account"}?${qs}`);
+}
+
+/** D-065: opens a Stripe Checkout for the open balance of the customer's booking and returns its URL (null on failure). */
+async function startCheckout(c: CustomerActor, locale: "en" | "ar", bookingId: string): Promise<string | null> {
+  const cfg = stripeConfig(serverEnv());
+  if (!cfg) return null;
+  const exec = async (q: ReturnType<typeof sql>) => (await asCurrentUser(c.claims, (tx) => tx.execute(q))) as unknown as Record<string, unknown>[];
+  const [p] = await exec(sql`select * from app.portal_pay_start(${bookingId}::uuid)`);
+  if (!p) return null;
+  const id = String(p.online_payment_id);
+  try {
+    const base = siteUrl().origin;
+    const session = await createCheckoutSession(cfg, {
+      idempotencyKey: `alwasl-${id}`, amountMinor: BigInt(String(p.amount_minor)), currency: String(p.currency),
+      name: `Booking ${String(p.reference)}`, description: `${String(p.resource_en)} — ${new Date(String(p.starts_at)).toISOString().slice(0, 16).replace("T", " ")} UTC`,
+      email: (p.email as string | null) ?? null, locale,
+      successUrl: `${base}/${locale}/account/bookings?ok=paid`, cancelUrl: `${base}/${locale}/account/bookings?error=paymentCancelled`,
+      expiresAt: new Date(Date.now() + 31 * 60_000),
+      metadata: { online_payment_id: id, booking_reference: String(p.reference) },
+    });
+    await exec(sql`select app.portal_pay_attach(${id}::uuid, ${session.id}, ${session.url}, ${session.expiresAt.toISOString()}::timestamptz)`);
+    return session.url;
+  } catch (e) {
+    console.error("[stripe] checkout failed", (e as Error).message);
+    await exec(sql`select app.portal_pay_failed(${id}::uuid)`).catch(() => {});
+    return null;
+  }
 }
 
 export async function portalAction(form: FormData) {
@@ -58,13 +89,35 @@ export async function portalAction(form: FormData) {
       if (!d.success) back(locale, retBook, { error: "validation" });
       const start = zonedTimeToInstant(parseBusinessDate(d.data.date), d.data.start);
       const end = new Date(start.getTime() + d.data.minutes * 60_000);
+      const mode = await portalPaymentMode(c);
+      const payFirst = mode === "required";
+      if (payFirst && !stripeConfig(serverEnv())) back(locale, retBook, { error: "paymentUnavailable" });
+      let bookingId = "";
       try {
-        await exec(sql`select app.portal_book(${d.data.resource}::uuid, ${start.toISOString()}::timestamptz, ${end.toISOString()}::timestamptz,
-          ${d.data.key}, ${d.data.notes ?? null})`);
+        const rows = (await exec(sql`select app.${sql.raw(payFirst ? "portal_book_online" : "portal_book")}(${d.data.resource}::uuid,
+          ${start.toISOString()}::timestamptz, ${end.toISOString()}::timestamptz, ${d.data.key}, ${d.data.notes ?? null}) as id`)) as unknown as { id: string }[];
+        bookingId = String(rows[0]?.id ?? "");
       } catch (e) {
         back(locale, retBook, { error: errorKey(e) });
       }
+      if (payFirst) {
+        const url = await startCheckout(c, locale, bookingId);
+        if (url) redirect(url);
+        back(locale, "account/bookings", { error: "paymentUnavailable" });
+      }
       back(locale, "account/bookings", { ok: "booked" });
+    }
+    if (op === "pay") {
+      const d = z.object({ booking: z.uuid() }).safeParse(Object.fromEntries(form));
+      if (!d.success) back(locale, "account/bookings", { error: "validation" });
+      let url: string | null = null;
+      try {
+        url = await startCheckout(c, locale, d.data.booking);
+      } catch (e) {
+        back(locale, "account/bookings", { error: errorKey(e) });
+      }
+      if (url) redirect(url);
+      back(locale, "account/bookings", { error: "paymentUnavailable" });
     }
     if (op === "cancel") {
       const d = z.object({ booking: z.uuid(), reason: z.string().trim().max(300).optional() }).safeParse(Object.fromEntries(form));

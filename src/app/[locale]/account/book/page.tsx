@@ -10,7 +10,9 @@ import { addDays, businessDateOf, formatDateTime, parseBusinessDate } from "@/li
 import { cn } from "@/lib/utils";
 import { portalAction } from "@/modules/portal/server/actions";
 import { requireCustomer } from "@/modules/portal/server/auth";
-import { portalAvailability, portalMe, portalResources } from "@/modules/portal/server/queries";
+import { portalAvailability, portalMe, portalPaymentMode, portalResources } from "@/modules/portal/server/queries";
+import { serverEnv } from "@/config/env.server";
+import { stripeConfig } from "@/modules/payments/stripe";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("portal"))("nav.book") };
@@ -25,7 +27,9 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
   const c = await requireCustomer(locale);
   const t = await getTranslations("portal");
   const sp = await searchParams;
-  const [me, resources] = await Promise.all([portalMe(c), portalResources(c)]);
+  const [me, resources, mode] = await Promise.all([portalMe(c), portalResources(c), portalPaymentMode(c)]);
+  const payReady = stripeConfig(serverEnv()) !== null;
+  const payFirst = mode === "required";
   const today = businessDateOf(new Date());
   const days = Array.from({ length: Math.min(me.settings.booking_days, 30) + 1 }, (_, i) => addDays(today, i));
   const resource = resources.find((r) => r.id === one(sp.resource)) ?? resources[0];
@@ -116,8 +120,13 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
                   <Field label={t("notes")} htmlFor="notes">
                     <input id="notes" name="notes" maxLength={500} className="h-9 rounded-control border border-input bg-background px-3 text-sm" dir="auto" />
                   </Field>
-                  <p className="text-xs text-muted-foreground sm:col-span-2">{t("payAtVenue", { hours: me.settings.cancel_hours })}</p>
-                  <Button type="submit" variant="brand" className="sm:col-span-2" data-testid="portal-book-submit">{t("confirmBooking")}</Button>
+                  <p className="text-xs text-muted-foreground sm:col-span-2">
+                    {payFirst ? (payReady ? t("payByCard") : t("paymentUnavailableNow")) : t("payAtVenue", { hours: me.settings.cancel_hours })}
+                    {!payFirst && mode === "optional" && payReady ? ` ${t("payOnlineLater")}` : ""}
+                  </p>
+                  <Button type="submit" variant="brand" className="sm:col-span-2" disabled={payFirst && !payReady} data-testid="portal-book-submit">
+                    {payFirst ? t("bookAndPay") : t("confirmBooking")}
+                  </Button>
                 </form>
               )}
             </Panel>

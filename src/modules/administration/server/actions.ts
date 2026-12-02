@@ -53,6 +53,7 @@ const portalInput = z.object({
   cancelHours: z.coerce.number().int().min(0).max(168),
   welcomeEn: z.string().max(500).optional(),
   welcomeAr: z.string().max(500).optional(),
+  onlinePayment: z.enum(["off", "optional", "required"]).default("off"),
 });
 
 /** D-064: customer portal switch and limits (organization.settings; audited). */
@@ -70,7 +71,7 @@ export async function savePortalSettingsAction(form: FormData) {
   let outcome = "ok=saved";
   try {
     await asCurrentUser(actor.claims, (tx) => tx.execute(sql`select app.set_portal_settings(${actor.organization.organizationId}::uuid, ${s.enabled},
-      ${s.bookingDays}, ${s.maxActive}, ${s.cancelHours}, ${s.welcomeEn ?? null}, ${s.welcomeAr ?? null})`));
+      ${s.bookingDays}, ${s.maxActive}, ${s.cancelHours}, ${s.welcomeEn ?? null}, ${s.welcomeAr ?? null}, ${s.onlinePayment})`));
   } catch {
     outcome = "error=generic";
   }
