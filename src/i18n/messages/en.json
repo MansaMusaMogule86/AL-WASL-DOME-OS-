@@ -4552,7 +4552,8 @@
       "invalid": "Please fill in every field (password at least 10 characters).",
       "rateLimited": "Too many attempts — please wait a few minutes.",
       "weakPassword": "Please choose a stronger password.",
-      "genericError": "We could not create the account. Try again, or sign in if you already have one."
+      "genericError": "We could not create the account. Try again, or sign in if you already have one.",
+      "invalidEmail": "This e-mail address cannot be used. Please check it or use another one."
     },
     "password": "Password",
     "passwordHint": "At least 10 characters",

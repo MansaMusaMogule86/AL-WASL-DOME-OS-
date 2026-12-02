@@ -90,7 +90,11 @@ export async function customerSignUpAction(_prev: { error?: string; ok?: boolean
     email: d.data.email.toLowerCase(), password: d.data.password,
     options: { data: { full_name: d.data.fullName, locale: d.data.locale } },
   });
-  if (error) return { error: error.code === "weak_password" ? "weakPassword" : "genericError" };
+  if (error) {
+    const code = error.code === "weak_password" ? "weakPassword" : error.code === "email_address_invalid" ? "invalidEmail"
+      : error.status === 429 || error.code === "over_email_send_rate_limit" ? "rateLimited" : "genericError";
+    return { error: code };
+  }
   if (!data.session) return { ok: true };   // e-mail confirmation required
   redirect(`/${d.data.locale}/account/join`);
 }
