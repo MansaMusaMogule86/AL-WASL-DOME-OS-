@@ -90,14 +90,14 @@ Ledger, documents, sequences, VAT, cash sessions, POS, products/inventory basics
 gateway adapter (D-010 chosen provider, sandbox), reconciliation, exports.
 AC: ledger balance property tests; accountant review of postings ⚖; sandbox end-to-end payment + refund; cash close with variance approval.
 
-## Phase 05 — Public website & customer booking portal
+## Phase 05 — Public website & customer booking portal — PORTAL BUILT (D-064, D-065); public SEO site not built by owner choice (D-047)
 SEO site (en/ar), availability, checkout with holds + hosted payment, account (bookings, invoices, wallet, family), GA4 consent-gated.
 AC: E2E booking/payment/cancel in sandbox; Lighthouse ≥ 90 perf/a11y on mobile; legal pages approved ⚖.
 
 ## Phase 06 — Football games, events, tournaments, organizer portal — BUILT on the DEMO venue (D-050, D-051, D-061)
-## Phase 07 — Gmail, WhatsApp, Resend, communications center (Trigger.dev adoption D-009) — PARTLY: prepare + log desks (D-056, D-059); provider sending pending authorization
+## Phase 07 — Gmail, WhatsApp, Resend, communications center (Trigger.dev adoption D-009) — BUILT: prepare + log desks (D-056, D-059) and Resend / WhatsApp Cloud API sending (D-066), dormant until keys + venue switch
 ## Phase 08 — Affiliates, commissions, partners, vouchers (L0 manual flows for ENTERTAINER/Playo/Esaad/Fazaa) — BUILT on the DEMO venue (D-058)
-## Phase 09 — Al Wasl Intelligence, reporting, analytics — PARTLY: revenue dashboard + financial reports (D-060); AI Intelligence not started
+## Phase 09 — Al Wasl Intelligence, reporting, analytics — BUILT: revenue dashboard + financial reports (D-060), Al Wasl Intelligence (D-062/D-063)
 ## Phase 10 — Marketing automation, loyalty, retention, wallet passes, accounting sync — BUILT on the DEMO venue (D-056, D-059); wallet passes and accounting sync pending
 ## Phase 11 — Data migration, security hardening, performance, training, controlled launch
 Each of Phases 06–11 receives a full task/AC breakdown in a decision record at its start, based on the then-current state.

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { StatTile } from "@/components/billing/billing-ui";
 import { BookingNotice, one, type Search } from "@/components/bookings/ops-ui";
+import { SendButton } from "@/components/messaging/send-button";
 import { fmtWhen, gmailComposeHref, linkBtn, mailtoHref, whatsappHref } from "@/components/engagement/engagement-ui";
 import { fillTemplate, MarketingForm, textarea } from "@/components/marketing/marketing-ui";
 import { formGrid, smallBtn, submitBtn, TextField } from "@/components/sports/sports-ui";
@@ -67,6 +68,8 @@ export async function MessageDesk({ actor, locale, channel, sp }: { actor: Staff
           <a className={linkBtn} target={channel === "whatsapp" ? "_blank" : undefined} rel="noopener noreferrer"
             href={open(addr(loggedThread)!, justLogged.subject, justLogged.body)}>{channel === "whatsapp" ? t("openWhatsapp") : t("openGmail")}</a>
           {channel === "email" ? <a className={`${linkBtn} ms-2`} href={mailtoHref(addr(loggedThread)!, justLogged.subject, justLogged.body)}>{t("otherMailApp")}</a> : null}
+          <SendButton actor={actor} locale={locale} communicationId={justLogged.id} channel={channel}
+            back={`${backHere}${backHere.includes("?") ? "&" : "?"}logged=${justLogged.id}`} sendError={one(sp.sendError)} />
         </Alert>
       ) : null}
 

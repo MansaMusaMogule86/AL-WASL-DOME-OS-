@@ -782,7 +782,7 @@
     },
     "phase05": {
       "name": "Public website & customer booking",
-      "note": "Not started — no public site by design until this phase (D-047)."
+      "note": "Customer portal: sign-up, online booking, bookings, invoices, profile; Stripe Checkout (dormant until keys). No public marketing site by choice (D-047)."
     },
     "phase06": {
       "name": "Games, events, tournaments, organizer portal",
@@ -790,7 +790,7 @@
     },
     "phase07": {
       "name": "Gmail, WhatsApp, communications",
-      "note": "Desks prepare and log messages. Pending: provider connection with written authorization (nothing is sent automatically)."
+      "note": "Desks prepare and log messages; Resend e-mail and WhatsApp Cloud API sending built, dormant until keys and the venue switch."
     },
     "phase08": {
       "name": "Affiliates, partners, vouchers",
@@ -1972,7 +1972,8 @@
       "requestUpdated": "Request updated.",
       "requestCharged": "Charged — receipt issued.",
       "extraRequested": "Request sent to the venue.",
-      "extraCancelled": "Request cancelled."
+      "extraCancelled": "Request cancelled.",
+      "messageSent": "Message sent."
     },
     "errors": {
       "generic": "Something went wrong. Nothing was changed.",
@@ -2034,7 +2035,10 @@
       "paymentHasRefunds": "This payment has refunds, so it cannot be reversed.",
       "notEnoughStock": "There is not enough stock for this sale.",
       "saleNotToday": "Only today's sales can be voided — refund older sales instead.",
-      "tooLateToRequest": "This item needs more notice before the start."
+      "tooLateToRequest": "This item needs more notice before the start.",
+      "sendFailed": "The provider did not accept the message.",
+      "sendingOff": "Sending is not switched on for this channel.",
+      "alreadySent": "This message was already sent."
     },
     "reservations": {
       "title": "Reservations",
@@ -4627,5 +4631,24 @@
     "test": "test",
     "live": "live",
     "webhookHint": "Stripe webhook URL: {url} (events: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.expired)."
+  },
+  "delivery": {
+    "sendEmail": "Send now by e-mail",
+    "sendWhatsapp": "Send now via WhatsApp Business",
+    "sentBySystem": "✓ Sent by the system",
+    "title": "Messaging providers",
+    "subtitle": "Send logged messages and booking confirmations through Resend (e-mail) and the WhatsApp Cloud API. Off until switched on here and the server keys are set.",
+    "email": "Send e-mails through Resend",
+    "whatsapp": "Send WhatsApp messages through the WhatsApp Cloud API",
+    "confirmations": "Send booking confirmations to customers who book online",
+    "template": "WhatsApp confirmation template (approved in Meta)",
+    "templateHint": "Body parameters in order: 1 name, 2 booking reference, 3 pitch, 4 date and time. Without a template, confirmations go by e-mail only.",
+    "templateLang": "Template language code",
+    "ready": "configured",
+    "missing": "not configured",
+    "emailStatus": "Resend: {state}",
+    "whatsappStatus": "WhatsApp Cloud API: {state}",
+    "save": "Save messaging settings",
+    "windowNote": "WhatsApp only accepts free text within 24 hours of the customer's last message; otherwise use the staff's own WhatsApp."
   }
 }

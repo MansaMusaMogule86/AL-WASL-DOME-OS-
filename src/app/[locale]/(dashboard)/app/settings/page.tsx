@@ -9,6 +9,8 @@ import { can } from "@/lib/auth/actor";
 import { serverEnv } from "@/config/env.server";
 import { siteUrl } from "@/lib/site";
 import { stripeConfig } from "@/modules/payments/stripe";
+import { saveDeliverySettingsAction } from "@/modules/messaging/server/actions";
+import { deliveryState } from "@/modules/messaging/server/send";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("nav"))("items.settings") };
@@ -28,6 +30,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const [s, portal, resources] = await Promise.all([getOrgSettings(actor), getPortalSettings(actor), manageFacilities ? listResourcesForPortal(actor) : Promise.resolve([])]);
   const tp = await getTranslations("portalAdmin");
   const stripe = stripeConfig(serverEnv());
+  const delivery = await deliveryState(actor);
+  const td = await getTranslations("delivery");
   const error = one(sp.error);
 
   return (
@@ -121,6 +125,27 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 <div><button type="submit" className="inline-flex h-9 items-center rounded-control border px-4 text-sm font-medium hover:bg-muted">{tp("saveOnline")}</button></div>
               </form>
             ) : null}
+          </Panel>
+          <Panel className="grid gap-3 p-4" data-testid="delivery-settings">
+            <div className="grid gap-0.5">
+              <h2 className="font-semibold">{td("title")}</h2>
+              <p className="text-xs text-muted-foreground">{td("subtitle")}</p>
+              <p className="text-xs" data-testid="delivery-status">
+                {td("emailStatus", { state: td(delivery.emailReady ? "ready" : "missing") })} · {td("whatsappStatus", { state: td(delivery.whatsappReady ? "ready" : "missing") })}
+              </p>
+            </div>
+            <form action={saveDeliverySettingsAction} className="grid max-w-2xl gap-3 sm:grid-cols-2">
+              <input type="hidden" name="locale" value={locale} />
+              <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="email" defaultChecked={delivery.emailEnabled} className="size-4" /> {td("email")}</label>
+              <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="whatsapp" defaultChecked={delivery.whatsappEnabled} className="size-4" /> {td("whatsapp")}</label>
+              <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="confirmations" defaultChecked={delivery.bookingConfirmations} className="size-4" /> {td("confirmations")}</label>
+              <Field label={td("template")} htmlFor="template" hint={td("templateHint")}><Input id="template" name="template" defaultValue={delivery.whatsappTemplate} pattern="[a-z0-9_]*" dir="ltr" /></Field>
+              <Field label={td("templateLang")} htmlFor="templateLang"><Input id="templateLang" name="templateLang" defaultValue={delivery.whatsappTemplateLang} pattern="[a-z]{2}(_[A-Z]{2})?" dir="ltr" /></Field>
+              <p className="text-xs text-muted-foreground sm:col-span-2">{td("windowNote")}</p>
+              <div className="sm:col-span-2">
+                <button type="submit" className="inline-flex h-9 items-center rounded-control bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-brand-hover">{td("save")}</button>
+              </div>
+            </form>
           </Panel>
         </>
       )}

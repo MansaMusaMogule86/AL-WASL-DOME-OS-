@@ -27,6 +27,12 @@ export const serverEnvSchema = z.object({
   STRIPE_SECRET_KEY: opt(z.string().min(10)),
   STRIPE_WEBHOOK_SECRET: opt(z.string().min(10)),
   STRIPE_LIVE_AUTHORIZED: opt(z.string()),
+  /** D-066: outbound messaging providers (off until configured and switched on per venue). */
+  RESEND_API_KEY: opt(z.string().min(10)),
+  MAIL_FROM: opt(z.string().min(3).max(200)),
+  WHATSAPP_ACCESS_TOKEN: opt(z.string().min(10)),
+  WHATSAPP_PHONE_NUMBER_ID: opt(z.string().regex(/^\d{5,30}$/)),
+  WHATSAPP_API_VERSION: opt(z.string().regex(/^v\d{2}\.\d$/)),
   SENTRY_DSN: opt(z.string().url()),
   /** Set to "1" only in local/E2E environments without Redis. */
   RATE_LIMIT_DISABLED: opt(z.enum(["0", "1"])),
@@ -46,6 +52,11 @@ export function readServerEnv(): Record<string, string | undefined> {
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
     STRIPE_LIVE_AUTHORIZED: process.env.STRIPE_LIVE_AUTHORIZED,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    MAIL_FROM: process.env.MAIL_FROM,
+    WHATSAPP_ACCESS_TOKEN: process.env.WHATSAPP_ACCESS_TOKEN,
+    WHATSAPP_PHONE_NUMBER_ID: process.env.WHATSAPP_PHONE_NUMBER_ID,
+    WHATSAPP_API_VERSION: process.env.WHATSAPP_API_VERSION,
     SENTRY_DSN: process.env.SENTRY_DSN,
     RATE_LIMIT_DISABLED: process.env.RATE_LIMIT_DISABLED,
   };

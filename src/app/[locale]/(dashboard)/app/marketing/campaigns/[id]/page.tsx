@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SendButton } from "@/components/messaging/send-button";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { locale as rootLocale } from "next/root-params";
@@ -51,6 +52,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
           <span className="me-2">{t("openNow")}</span>
           <a className={linkBtn} target="_blank" rel="noopener noreferrer" href={openHref(logged)}>{c.channel === "whatsapp" ? t("openWhatsapp") : t("openGmail")}</a>
           {c.channel === "email" ? <a className={`${linkBtn} ms-2`} href={mailtoHref(logged.email!, c.subject, logged.body ?? "")}>{t("otherMailApp")}</a> : null}
+          <SendButton actor={actor} locale={locale} communicationId={logged.messageId!} channel={c.channel} back={`${back}?logged=${logged.messageId}`} sendError={one(sp.sendError)} />
         </div>
       ) : null}
       <div className="grid gap-3 sm:grid-cols-4">

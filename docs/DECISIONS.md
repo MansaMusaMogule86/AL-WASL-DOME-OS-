@@ -705,3 +705,20 @@ Owner choice: **Stripe**. Built dormant: nothing is charged until the owner adds
   Stripe event id), confirms a fully paid pending booking, applies the payment to an issued booking invoice. Money that
   arrives for an expired/cancelled booking is recorded and flagged `needs_refund` (refunds stay the two-person flow, D-060).
 - Not verified against Stripe yet: no keys in this environment. Sandbox end-to-end (Phase 04 AC) runs once test keys exist.
+
+## D-066 — Message delivery via Resend (e-mail) and WhatsApp Cloud API, off until configured (2026-12-02, owner)
+Owner choice: build both providers ready-to-connect. Supersedes the "nothing is sent by the system" limitation of
+D-056 / D-059 only where the venue switches a channel on AND the server has the keys; otherwise the desks keep working as
+prepare + log.
+- Server-only env: `RESEND_API_KEY`, `MAIL_FROM` (domain verified in Resend), `WHATSAPP_ACCESS_TOKEN`,
+  `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION` (default v22.0). Keys are in the bundle-secret scan.
+- Migration 2620: `delivery_settings` (per venue: e-mail on/off, WhatsApp on/off, booking confirmations, approved WhatsApp
+  template + language; organization.settings) and `message_deliveries` (immutable; one `sent` row per message at most; failed
+  attempts keep the provider's reason). Every system-sent message is first a normal `communications` row.
+- Staff: "Send now" next to a just-logged outbound message on the WhatsApp desk, e-mail inbox and campaign recipients
+  (communications.manage). WhatsApp free text is accepted by Meta only within 24 h of the customer's last message
+  (error 131047 is shown plainly); outside it staff use their own WhatsApp or an approved template.
+- Customers: after a pay-at-venue portal booking, `app.portal_confirmation` generates the confirmation text in SQL (the
+  customer cannot set text or address), logs it and the app sends it: e-mail, and WhatsApp only through the approved
+  template (params: name, reference, pitch, date/time). Confirmation of Stripe-paid bookings is not sent automatically yet.
+- Not verified against Resend / Meta: no keys in this environment.

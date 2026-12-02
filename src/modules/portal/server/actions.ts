@@ -16,6 +16,7 @@ import { siteUrl } from "@/lib/site";
 import { createCheckoutSession, stripeConfig } from "@/modules/payments/stripe";
 import { requireCustomer, requirePortalUser, type CustomerActor } from "./auth";
 import { portalPaymentMode } from "./queries";
+import { sendPortalConfirmation } from "@/modules/messaging/server/send";
 
 /** D-064 customer portal actions: Zod-validated, every rule re-checked in SQL (app.portal_*). Return translation keys only. */
 const phone = z.string().trim().transform((v) => v.replace(/[\s-]/g, "")).pipe(z.string().regex(/^\+[1-9][0-9]{6,14}$/));
@@ -105,6 +106,7 @@ export async function portalAction(form: FormData) {
         if (url) redirect(url);
         back(locale, "account/bookings", { error: "paymentUnavailable" });
       }
+      await sendPortalConfirmation(c, bookingId, locale);   // D-066: best effort, only when switched on
       back(locale, "account/bookings", { ok: "booked" });
     }
     if (op === "pay") {

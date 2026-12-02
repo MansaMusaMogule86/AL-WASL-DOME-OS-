@@ -12,3 +12,4 @@ export * from "./marketing";
 export * from "./finance";
 export * from "./intelligence";
 export * from "./portal";
+export * from "./delivery";

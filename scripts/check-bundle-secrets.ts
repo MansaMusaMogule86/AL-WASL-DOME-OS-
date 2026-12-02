@@ -23,6 +23,8 @@ const SERVER_ONLY_ENV = [
   "AI_API_KEY",
   "STRIPE_SECRET_KEY",
   "STRIPE_WEBHOOK_SECRET",
+  "RESEND_API_KEY",
+  "WHATSAPP_ACCESS_TOKEN",
   "SENTRY_AUTH_TOKEN",
   "ADMIN_DATABASE_URL",
 ];
@@ -35,6 +37,7 @@ const patterns: [string, RegExp][] = [
   ["OpenRouter API key", /sk-or-v1-[A-Za-z0-9]{20,}/],
   ["Stripe secret key", /\b(sk|rk)_(test|live)_[A-Za-z0-9]{16,}/],
   ["Stripe webhook secret", /whsec_[A-Za-z0-9]{16,}/],
+  ["Resend API key", /\bre_[A-Za-z0-9]{8,}_[A-Za-z0-9]{16,}/],
   ["private key block", /-----BEGIN (?:RSA |EC )?PRIVATE KEY-----/],
 ];
 

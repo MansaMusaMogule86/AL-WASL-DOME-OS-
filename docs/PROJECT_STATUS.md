@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-01 (hosted DB migrated to 2570; D-062/D-063 Al Wasl Intelligence (OpenRouter); D-057 mini pitches, D-058 affiliates, D-059 marketing, D-060 finance, D-061 service requests; Phase 02 awaiting B-02)_
+_Last updated: 2026-12-02 (hosted DB migrated to 2620; D-064 customer portal, D-065 Stripe, D-066 messaging; D-062/D-063 Al Wasl Intelligence (OpenRouter); D-057 mini pitches, D-058 affiliates, D-059 marketing, D-060 finance, D-061 service requests; Phase 02 awaiting B-02)_
 
 | Phase | Status |
 |---|---|
@@ -21,6 +21,9 @@ _Last updated: 2026-12-01 (hosted DB migrated to 2570; D-062/D-063 Al Wasl Intel
 | Finance — revenue dashboard, invoices, payments, refunds, point of sale, inventory, add-ons, expenses, reconciliation, financial reports | **IMPLEMENTED on the DEMO organization (2026-12-01)** — D-060, migrations 2500–2550, ten pages under `/app/finance`; applied to the hosted DB and tested live page by page. No payment provider (D-010); ledger postings and VAT points await the accountant ⚖ |
 | Service requests (extras for parties, events, games, bookings) | **IMPLEMENTED on the DEMO organization (2026-12-01)** — D-061, migration 2560, `/app/requests` + party / event / organizer panels; tested live (organizer side by DB test — no DEMO organizer login on the hosted project) |
 | Al Wasl Intelligence (AI assistant) | **IMPLEMENTED (2026-12-01)** — D-062, migration 2570, `/app/intelligence` + dashboard panel. Typed read tools; writes are confirm-card proposals. D-063: OpenRouter (or any OpenAI-compatible router) with an ordered model fallback list. Live answers need `AI_API_KEY` + `AI_MODELS` in the Vercel environment; data processing by OpenRouter / model providers open under D-016 |
+| Customer portal (Phase 05, portal only) | **IMPLEMENTED (2026-12-02)** — D-064, migration 2600: sign-up, join, online booking, bookings, cancel, invoices, profile; owner settings. Tested live on the DEMO venue with `demo.customer@example.com` (EN/AR, phone width). SEO site intentionally not built (D-047) |
+| Online payments (Stripe Checkout) | **IMPLEMENTED, dormant (2026-12-02)** — D-065, migration 2610. Needs sandbox keys for the Phase 04 sandbox end-to-end; live keys need written authorization |
+| Messaging providers (Resend, WhatsApp Cloud API) | **IMPLEMENTED, dormant (2026-12-02)** — D-066, migration 2620. Needs keys, a verified sender domain and an approved WhatsApp template |
 | 03–11 | Otherwise not started. Execution order: IMPLEMENTATION_ROADMAP.md |
 
 ## Hosted database migrations (2026-11-30) — owner-authorized ("APPLY THEM ALL OF THEM")
