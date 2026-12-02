@@ -99,7 +99,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                   {(["off", "optional", "required"] as const).map((m) => <option key={m} value={m}>{tp(`modes.${m}`)}</option>)}
                 </Select>
               </Field>
-              <p className="text-xs text-muted-foreground sm:col-span-2" data-testid="stripe-status">
+              <p className="text-xs text-muted-foreground [overflow-wrap:anywhere] sm:col-span-2" data-testid="stripe-status">
                 {stripe ? tp("stripeReady", { mode: tp(stripe.live ? "live" : "test") }) : tp("stripeMissing")}{" "}
                 {tp("webhookHint", { url: `${siteUrl().origin}/api/v1/payments/stripe/webhook` })}
               </p>
